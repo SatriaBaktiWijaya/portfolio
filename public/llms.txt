@@ -1,0 +1,46 @@
+# Satria, Web Developer
+
+> Personal portfolio of Satria, a Web Developer focused on building clear, fast, and interactive web applications from interface design to full-stack systems.
+
+## Profile
+- Name: Satria
+- Role: Web Developer
+- Focus: Frontend engineering, interactive UI craft, WebGIS dashboards, developer tooling, full-stack web apps
+- Languages: English, Indonesian (Bilingual portfolio)
+
+## Selected Projects
+
+### 1. RiceGuard
+- Slug: /work/riceguard
+- Category: WebGIS & Food Security Analytics
+- Stack: React 19, Vite, TypeScript, Tailwind CSS v4, shadcn/ui, Leaflet, FastAPI, SQLAlchemy 2, Pandas
+- Summary: WebGIS and supply-demand analytics platform covering 38 Indonesian provinces, matching rice production surpluses with deficit regions for allocation planning.
+
+### 2. Field Shift
+- Slug: /work/field-shift
+- Category: NASA Space Apps Challenge 2026 / Agro-Climate Decision Support
+- Stack: React 19, TypeScript, Vite, Tailwind CSS v4, DeckGL, MapLibre GL, Recharts, FastAPI, Supabase PostgreSQL + PostGIS
+- Summary: Climate-aware crop rotation decision-support platform built for NASA Space Apps Challenge 2026, combining NASA HLS 30m NDVI, ECOSTRESS 70m ESI, NASA POWER 25-year El Nino/La Nina analogs, and CVaR risk scoring.
+
+### 3. Ngelaprak
+- Slug: /work/ngelaprak
+- Category: Developer & Academic Tooling
+- Stack: Python, python-docx, Automated IDE Capture Pipeline, Markdown/PDF Compilation
+- Summary: Automated computer science laboratory report generator compiling structured code, outputs, and IDE screenshots into formatted .docx and .pdf documents.
+
+### 4. Etalase Pertanian
+- Slug: /work/etalase-pertanian
+- Category: Agri-Commerce & Digital Catalog
+- Stack: Laravel, Vite, Tailwind CSS, Relational Product Catalog
+- Summary: Agricultural product showcase and digital storefront connecting farmers and buyers with structured harvest listings and regional availability.
+
+### 5. Kopi Loka
+- Slug: /work/kopi-loka
+- Category: Artisanal Roastery & Brand Experience
+- Stack: React, Vite, Custom Motion, Editorial Web Design
+- Summary: Specialty coffee and artisanal roastery web experience showcasing single-origin Indonesian beans, tasting notes, and roast profiles.
+
+## Contact
+- Website: /
+- Contact Section: /#contact
+- About Page: /about

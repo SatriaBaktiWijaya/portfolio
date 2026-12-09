@@ -1,0 +1,389 @@
+import { useEffect, useRef, useState, type RefObject } from 'react';
+
+export interface SkyClearBox {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+interface SkyCanvasProps {
+  seed?: number;
+  cell?: number;
+  drift?: number;
+  revealMs?: number;
+  paused?: boolean;
+  clearTargetRef?: RefObject<HTMLElement | null>;
+  edgeOnly?: boolean;
+  className?: string;
+}
+
+interface CloudCell {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  tone: number;
+  order: number;
+}
+
+interface CloudDot {
+  x: number;
+  y: number;
+  size: number;
+  order: number;
+}
+
+const patternCache = new WeakMap<CanvasRenderingContext2D, Map<string, CanvasPattern | null>>();
+const THRESHOLDS = [0.42, 0.49, 0.55, 0.61];
+
+function mulberry32(seed: number) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function hash2d(x: number, y: number, seed: number): number {
+  let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(seed, 982451653)) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+function valueNoise(x: number, y: number, seed: number): number {
+  const xi = Math.floor(x);
+  const yi = Math.floor(y);
+  const xf = x - xi;
+  const yf = y - yi;
+  const u = xf * xf * (3 - 2 * xf);
+  const v = yf * yf * (3 - 2 * yf);
+  const n00 = hash2d(xi, yi, seed);
+  const n10 = hash2d(xi + 1, yi, seed);
+  const n01 = hash2d(xi, yi + 1, seed);
+  const n11 = hash2d(xi + 1, yi + 1, seed);
+  return n00 + (n10 - n00) * u + (n01 + (n11 - n01) * u - (n00 + (n10 - n00) * u)) * v;
+}
+
+function fbm(x: number, y: number, seed: number): number {
+  return (
+    0.6 * valueNoise(x, y, seed) +
+    0.3 * valueNoise(x * 2, y * 2, seed + 1) +
+    0.1 * valueNoise(x * 4, y * 4, seed + 2)
+  );
+}
+
+function getCheckerPattern(
+  ctx: CanvasRenderingContext2D,
+  colorA: string,
+  colorB: string,
+  size: number,
+): CanvasPattern | string {
+  let map = patternCache.get(ctx);
+  if (!map) {
+    map = new Map();
+    patternCache.set(ctx, map);
+  }
+  const key = `${colorA}|${colorB}|${size}`;
+  const existing = map.get(key);
+  if (existing) return existing;
+
+  const tile = document.createElement('canvas');
+  tile.width = size * 2;
+  tile.height = size * 2;
+  const tctx = tile.getContext('2d');
+  if (!tctx) return colorA;
+
+  tctx.fillStyle = colorA;
+  tctx.fillRect(0, 0, size * 2, size * 2);
+  tctx.fillStyle = colorB;
+  tctx.fillRect(0, 0, size, size);
+  tctx.fillRect(size, size, size, size);
+
+  const pat = ctx.createPattern(tile, 'repeat');
+  if (map.size >= 32) map.clear();
+  map.set(key, pat);
+  return pat ?? colorA;
+}
+
+function buildSkyGeometry(
+  width: number,
+  height: number,
+  cell: number,
+  seed: number,
+  shift: number,
+  clearBox: SkyClearBox | null,
+  edgeOnly: boolean,
+): { cells: CloudCell[]; dots: CloudDot[] } {
+  const rand = mulberry32(seed);
+  const cells: CloudCell[] = [];
+  const dots: CloudDot[] = [];
+  const freq = 2.4 / Math.max(width, 320);
+
+  // Compute organic clear zone around centered hero content
+  const cx = clearBox ? clearBox.x + clearBox.w / 2 : width / 2;
+  const cy = clearBox ? clearBox.y + clearBox.h / 2 : height / 2;
+  const rx = clearBox ? Math.max(clearBox.w / 2 + cell * 2.5, width * 0.24) : width * 0.28;
+  const ry = clearBox ? Math.max(clearBox.h / 2 + cell * 2, height * 0.2) : height * 0.22;
+
+  for (let y = 0; y < height; y += cell) {
+    for (let x = 0; x < width; x += cell) {
+      const w = Math.min(cell, width - x);
+      const h = Math.min(cell, height - y);
+      const px = x + w / 2;
+      const py = y + h / 2;
+
+      // Elliptical normalized distance from hero copy center, perturbed by noise for pixel-organic clearing
+      const jitter = (hash2d(Math.round(px / cell), Math.round(py / cell), seed + 19) - 0.5) * 0.26;
+      const dx = (px - cx) / rx;
+      const dy = (py - cy) / ry;
+      const ellipseDist = Math.hypot(dx, dy) + jitter;
+
+      if (clearBox && ellipseDist < 1.0) {
+        continue;
+      }
+
+      if (edgeOnly) {
+        const edgeX = Math.min(px, width - px) / Math.max(width * 0.22, 120);
+        const edgeY = Math.min(py, height - py) / Math.max(height * 0.25, 90);
+        if (Math.min(edgeX, edgeY) + jitter > 0.95) continue;
+      }
+
+      const sx = px + shift;
+      const sy = py;
+      const coarse = valueNoise(sx * freq * 1.3, sy * freq * 1.3, seed + 7) > 0.6;
+      const block = cell * 3;
+      const qx = coarse ? Math.floor(sx / block) * block + block / 2 : sx;
+      const qy = coarse ? Math.floor(sy / block) * block + block / 2 : sy;
+      const val = fbm(qx * freq, qy * freq * 2.1, seed);
+      const tone = THRESHOLDS.filter((t) => val >= t).length;
+
+      if (tone > 0) {
+        const nx = (px - width / 2) / (width / 2);
+        const ny = (py - height / 2) / (height / 2);
+        const order = Math.min(
+          1,
+          (Math.hypot(nx, ny) / Math.SQRT2) * 0.8 + hash2d(x, y, seed + 3) * 0.2,
+        );
+        cells.push({ x, y, w, h, tone, order });
+      }
+    }
+  }
+
+  // Scattered high-sky crisp pixel cloud puffs near edges
+  const dotSize = Math.max(2, Math.round(cell * 0.28));
+  const dotStep = Math.max(dotSize + 1, Math.round(cell * 0.48));
+  const cloudCount = Math.max(4, Math.min(10, Math.round((width * height) / (cell * cell * 280))));
+
+  for (let i = 0; i < cloudCount; i++) {
+    const len = 12 + Math.floor(rand() * 16);
+    const amp = 2 + Math.floor(rand() * 4);
+    const baseX = rand() * width;
+    const baseY = rand() < 0.5 ? height * (0.04 + rand() * 0.16) : height * (0.76 + rand() * 0.2);
+
+    for (let col = 0; col < len; col++) {
+      const t = (col + 0.5) / len;
+      const arch = 1 - Math.abs(2 * t - 1) ** 1.4;
+      const colH = Math.max(1, Math.round(amp * arch));
+      for (let row = 0; row < colH; row++) {
+        if (rand() < 0.12) continue;
+        const xPos = shift
+          ? (((baseX + col * dotStep - shift) % width) + width) % width
+          : baseX + col * dotStep;
+        const yPos = baseY - row * dotStep;
+        if (xPos < 0 || xPos > width - dotSize || yPos < 0 || yPos > height - dotSize) continue;
+        if (clearBox) {
+          const dx = (xPos - cx) / rx;
+          const dy = (yPos - cy) / ry;
+          if (Math.hypot(dx, dy) < 1.05) continue;
+        }
+        dots.push({ x: xPos, y: yPos, size: dotSize, order: 0.72 + rand() * 0.28 });
+      }
+    }
+  }
+
+  return { cells, dots };
+}
+
+export function SkyCanvas({
+  seed = 42,
+  cell = 18,
+  drift = 90,
+  revealMs = 520,
+  paused = false,
+  clearTargetRef,
+  edgeOnly = false,
+  className = '',
+}: SkyCanvasProps) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [size, setSize] = useState({ w: 0, h: 0 });
+  const [clearBox, setClearBox] = useState<SkyClearBox | null>(null);
+  const [inkRevision, setInkRevision] = useState(0);
+
+  // Watch data-ink attribute changes on <html> for instant theme repaint
+  useEffect(() => {
+    const observer = new MutationObserver(() => {
+      setInkRevision((n) => n + 1);
+    });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-ink'],
+    });
+    return () => observer.disconnect();
+  }, []);
+
+  // Measure canvas & optional clear target box
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const measure = () => {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      setSize((prev) => (prev.w === w && prev.h === h ? prev : { w, h }));
+
+      if (clearTargetRef?.current) {
+        const cRect = canvas.getBoundingClientRect();
+        const tRect = clearTargetRef.current.getBoundingClientRect();
+        setClearBox({
+          x: tRect.left - cRect.left,
+          y: tRect.top - cRect.top,
+          w: tRect.width,
+          h: tRect.height,
+        });
+      }
+    };
+
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(canvas);
+    if (clearTargetRef?.current) ro.observe(clearTargetRef.current);
+    window.addEventListener('resize', measure);
+
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [clearTargetRef]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !ctx || size.w === 0 || size.h === 0) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(size.w * dpr);
+    canvas.height = Math.round(size.h * dpr);
+
+    const styles = getComputedStyle(canvas);
+    const palette = {
+      deep: styles.getPropertyValue('--sky-deep').trim() || '#0099ff',
+      mid: styles.getPropertyValue('--sky-mid').trim() || '#57c1ff',
+      pale: styles.getPropertyValue('--sky-pale').trim() || '#bce6ff',
+    };
+
+    const pSize = Math.max(1, Math.round((cell * dpr) / 10));
+    const toneStyles: Array<string | CanvasPattern> = [
+      'transparent',
+      palette.pale,
+      getCheckerPattern(ctx, palette.pale, palette.mid, pSize),
+      palette.mid,
+      getCheckerPattern(ctx, palette.mid, palette.deep, pSize),
+    ];
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const shouldAnimate = drift > 0 && !paused && !reducedMotion;
+
+    const drawFrame = (geom: { cells: CloudCell[]; dots: CloudDot[] }, progress: number) => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const paths = [new Path2D(), new Path2D(), new Path2D(), new Path2D(), new Path2D()];
+
+      for (const c of geom.cells) {
+        if (c.order > progress) continue;
+        paths[c.tone]?.rect(
+          Math.round(c.x * dpr),
+          Math.round(c.y * dpr),
+          Math.ceil(c.w * dpr),
+          Math.ceil(c.h * dpr),
+        );
+      }
+
+      for (let t = 1; t < paths.length; t++) {
+        ctx.fillStyle = toneStyles[t];
+        ctx.fill(paths[t]);
+      }
+
+      if (geom.dots.length > 0) {
+        const dotPath = new Path2D();
+        for (const d of geom.dots) {
+          if (d.order > progress) continue;
+          dotPath.rect(
+            Math.round(d.x * dpr),
+            Math.round(d.y * dpr),
+            Math.max(1, Math.round(d.size * dpr)),
+            Math.max(1, Math.round(d.size * dpr)),
+          );
+        }
+        ctx.fillStyle = palette.pale;
+        ctx.fill(dotPath);
+      }
+    };
+
+    const initialGeom = buildSkyGeometry(size.w, size.h, cell, seed, 0, clearBox, edgeOnly);
+
+    if (!shouldAnimate) {
+      drawFrame(initialGeom, 1);
+      return;
+    }
+
+    let isVisible = true;
+    const io = new IntersectionObserver(([entry]) => {
+      isVisible = entry.isIntersecting;
+      if (isVisible && !rafId) {
+        rafId = requestAnimationFrame(tick);
+      }
+    });
+    io.observe(canvas);
+
+    const startTime = performance.now();
+    let lastDraw = -Infinity;
+    let rafId = 0;
+    const frameInterval = 1000 / 24; // 24 FPS signature cadence
+    const speedPxPerSec = size.w / Math.max(drift, 1);
+
+    const tick = (now: number) => {
+      rafId = 0;
+      if (!isVisible) return;
+      rafId = requestAnimationFrame(tick);
+
+      if (now - lastDraw < frameInterval) return;
+      lastDraw = now;
+
+      const elapsed = now - startTime;
+      const rawProgress = revealMs > 0 ? Math.min(1, elapsed / revealMs) : 1;
+      const steppedProgress = rawProgress >= 1 ? 1 : Math.ceil(rawProgress * 6) / 6;
+      const shift = (elapsed / 1000) * speedPxPerSec;
+
+      const geom = buildSkyGeometry(size.w, size.h, cell, seed, shift, clearBox, edgeOnly);
+      drawFrame(geom, steppedProgress);
+    };
+
+    rafId = requestAnimationFrame(tick);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      io.disconnect();
+    };
+  }, [size, clearBox, cell, seed, drift, revealMs, paused, edgeOnly, inkRevision]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      className={`block h-full w-full pointer-events-none ${className}`}
+      style={{ imageRendering: 'pixelated' }}
+    />
+  );
+}
