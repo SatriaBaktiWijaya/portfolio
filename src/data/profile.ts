@@ -24,6 +24,28 @@ export const PROFILE = {
     en: 'Web Developer who ships with craft',
     id: 'Web Developer yang merancang dan mengeksekusi',
   },
+  heroBefore: {
+    en: {
+      line1: 'Web Developer',
+      line2: 'who ships with craft',
+    },
+    id: {
+      line1: 'Web Developer',
+      line2: 'yang berkarya nyata',
+    },
+  },
+  heroAfter: {
+    en: {
+      lead: 'Satria',
+      trail: 'builds',
+      line2: 'software with vision',
+    },
+    id: {
+      lead: 'Satria',
+      trail: 'merancang',
+      line2: 'produk penuh visi',
+    },
+  },
   heroSubtitle: {
     en: "I'm Satria. I build fast, thoughtful web applications from interactive React interfaces to spatial dashboards and full-stack systems.",
     id: 'Saya Satria. Saya membangun aplikasi web yang cepat dan terukur, mulai dari antarmuka React interaktif hingga dashboard spasial dan sistem full-stack.',

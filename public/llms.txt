@@ -16,11 +16,11 @@
 - Stack: React 19, Vite, TypeScript, Tailwind CSS v4, shadcn/ui, Leaflet, FastAPI, SQLAlchemy 2, Pandas
 - Summary: WebGIS and supply-demand analytics platform covering 38 Indonesian provinces, matching rice production surpluses with deficit regions for allocation planning.
 
-### 2. Field Shift
-- Slug: /work/field-shift
+### 2. ROTASI
+- Slug: /work/rotasi
 - Category: NASA Space Apps Challenge 2026 / Agro-Climate Decision Support
 - Stack: React 19, TypeScript, Vite, Tailwind CSS v4, DeckGL, MapLibre GL, Recharts, FastAPI, Supabase PostgreSQL + PostGIS
-- Summary: Climate-aware crop rotation decision-support platform built for NASA Space Apps Challenge 2026, combining NASA HLS 30m NDVI, ECOSTRESS 70m ESI, NASA POWER 25-year El Nino/La Nina analogs, and CVaR risk scoring.
+- Summary: Resilient Optimization Tool for Agro-Satellite Insights built for NASA Space Apps Challenge 2026, combining NASA HLS 30m NDVI, ECOSTRESS 70m ESI, NASA POWER 25-year El Nino/La Nina analogs, and CVaR risk scoring.
 
 ### 3. Ngelaprak
 - Slug: /work/ngelaprak

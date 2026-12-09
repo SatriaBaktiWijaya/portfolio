@@ -23,17 +23,17 @@ export const FAQ_ITEMS: FaqEntry[] = [
     actionTo: '/about',
   },
   {
-    id: 'riceguard-vs-fieldshift',
+    id: 'riceguard-vs-rotasi',
     question: {
-      en: 'How did RiceGuard and Field Shift differ technically?',
-      id: 'Apa perbedaan teknis antara RiceGuard dan Field Shift?',
+      en: 'How did RiceGuard and ROTASI differ technically?',
+      id: 'Apa perbedaan teknis antara RiceGuard dan ROTASI?',
     },
     answer: {
-      en: 'RiceGuard focuses on macro 38-province supply-demand allocation using Leaflet and a Pandas matching engine. Field Shift was built for NASA Space Apps Challenge 2026 at farm-plot scale using DeckGL + MapLibre GL 3D extrusions and satellite time-series (HLS NDVI and ECOSTRESS).',
-      id: 'RiceGuard berfokus pada alokasi surplus-defisit beras di 38 provinsi memakai Leaflet dan engine Pandas. Field Shift dibangun untuk NASA Space Apps Challenge 2026 di skala petak lahan menggunakan ekstrusi 3D DeckGL + MapLibre GL dan data deret waktu satelit NASA.',
+      en: 'RiceGuard focuses on macro 38-province supply-demand allocation using Leaflet and a Pandas matching engine. ROTASI (Resilient Optimization Tool for Agro-Satellite Insights) was built for NASA Space Apps Challenge 2026 at farm-plot scale using DeckGL + MapLibre GL 3D extrusions and satellite time-series (HLS NDVI and ECOSTRESS).',
+      id: 'RiceGuard berfokus pada alokasi surplus-defisit beras di 38 provinsi memakai Leaflet dan engine Pandas. ROTASI dibangun untuk NASA Space Apps Challenge 2026 di skala petak lahan menggunakan ekstrusi 3D DeckGL + MapLibre GL dan data deret waktu satelit NASA.',
     },
-    actionLabel: { en: 'Open Field Shift case study', id: 'Buka studi kasus Field Shift' },
-    actionTo: '/work/field-shift',
+    actionLabel: { en: 'Open ROTASI case study', id: 'Buka studi kasus ROTASI' },
+    actionTo: '/work/rotasi',
   },
   {
     id: 'craft',

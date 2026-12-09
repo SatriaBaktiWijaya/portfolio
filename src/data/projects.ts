@@ -15,6 +15,9 @@ export interface ProjectEntry {
   previewKind: ProjectPreviewKind;
   category: LocalizedText;
   role: LocalizedText;
+  cardTags: string[];
+  cardHeadline: LocalizedText;
+  cardSubline: LocalizedText;
   tagline: LocalizedText;
   summary: LocalizedText;
   challenge: LocalizedText;
@@ -47,6 +50,15 @@ export const PROJECTS: ProjectEntry[] = [
       en: 'Full-Stack Web Developer',
       id: 'Full-Stack Web Developer',
     },
+    cardTags: ['WebGIS', 'Full-Stack', 'Spatial Data'],
+    cardHeadline: {
+      en: 'Provincial rice balance analytics across 38 provinces',
+      id: 'Analitik neraca beras nasional lintas 38 provinsi',
+    },
+    cardSubline: {
+      en: 'RiceGuard, national supply-demand allocation',
+      id: 'RiceGuard, pemetaan alokasi surplus dan defisit',
+    },
     tagline: {
       en: 'Provincial rice balance analytics and surplus-to-deficit allocation mapping across all 38 Indonesian provinces.',
       id: 'Analitik neraca beras nasional dan rekomendasi alokasi surplus ke defisit di 38 provinsi Indonesia.',
@@ -77,12 +89,17 @@ export const PROJECTS: ProjectEntry[] = [
     },
     stack: ['React 19', 'TypeScript', 'Vite', 'Tailwind CSS v4', 'Leaflet', 'FastAPI', 'Pandas'],
     accentTint: '#eef7ff',
-    // Drop-in media slot: place /media/riceguard.mp4 & /media/riceguard.webp in public/media/ to enable video
-    media: undefined,
+    media: {
+      video: '/media/riceguard.mp4',
+      poster: '/media/riceguard.webp',
+    },
+    links: {
+      live: 'https://riceguard-larp.vercel.app/',
+    },
   },
   {
-    slug: 'field-shift',
-    title: 'Field Shift',
+    slug: 'rotasi',
+    title: 'ROTASI',
     year: '2026',
     previewKind: 'field-shift',
     category: {
@@ -92,6 +109,15 @@ export const PROJECTS: ProjectEntry[] = [
     role: {
       en: 'Frontend & Data Visualization Developer',
       id: 'Frontend & Data Visualization Developer',
+    },
+    cardTags: ['NASA Space Apps', '3D WebGIS', 'Climate'],
+    cardHeadline: {
+      en: 'Crop rotation decisions backed by NASA satellite data',
+      id: 'Keputusan rotasi tanaman berbasis data satelit NASA',
+    },
+    cardSubline: {
+      en: 'ROTASI, climate-risk modeling in 3D',
+      id: 'ROTASI, pemodelan risiko iklim 3D',
     },
     tagline: {
       en: 'Adapting farms with NASA satellite data to compare crop rotation strategies under El Nino and La Nina risk.',
@@ -123,7 +149,13 @@ export const PROJECTS: ProjectEntry[] = [
     },
     stack: ['React 19', 'TypeScript', 'Vite', 'DeckGL', 'MapLibre GL', 'Recharts', 'FastAPI', 'PostGIS'],
     accentTint: '#f0f9ff',
-    media: undefined,
+    media: {
+      video: '/media/rotasi.mp4',
+      poster: '/media/rotasi.webp',
+    },
+    links: {
+      live: 'https://nasa-spaceapp-three.vercel.app/#workspace?field=banyumas-purwokerto-selatan-karangklesem-01&q=Karangklesem+Representative+Field',
+    },
   },
   {
     slug: 'ngelaprak',
@@ -137,6 +169,15 @@ export const PROJECTS: ProjectEntry[] = [
     role: {
       en: 'Creator & Systems Developer',
       id: 'Kreator & Systems Developer',
+    },
+    cardTags: ['CLI Tool', 'Automation', 'Python'],
+    cardHeadline: {
+      en: 'Automated lab reports with native IDE captures',
+      id: 'Laporan praktikum otomatis dengan tangkapan IDE native',
+    },
+    cardSubline: {
+      en: 'Ngelaprak, workspace to Word and PDF pipeline',
+      id: 'Ngelaprak, konversi kode ke Word dan PDF',
     },
     tagline: {
       en: 'Automated computer science lab report pipeline compiling code, native IDE captures, and formatted Word/PDF outputs.',
@@ -168,8 +209,12 @@ export const PROJECTS: ProjectEntry[] = [
     },
     stack: ['Python', 'python-docx', 'Native AST/GDI Renderers', 'PDF Pipeline', 'CLI'],
     accentTint: '#f5f6f8',
-    media: undefined,
+    media: {
+      video: '/media/ngelaprak.mp4',
+      poster: '/media/ngelaprak.webp',
+    },
     links: {
+      live: 'https://nge-laprak.vercel.app/',
       repo: 'https://github.com/SatriaBaktiWijaya/NgeLaprak',
     },
   },
@@ -185,6 +230,15 @@ export const PROJECTS: ProjectEntry[] = [
     role: {
       en: 'Full-Stack Web Developer',
       id: 'Full-Stack Web Developer',
+    },
+    cardTags: ['Laravel', 'Agri-Commerce', 'Livewire'],
+    cardHeadline: {
+      en: 'Real-time harvest storefront for young farmers and HoReCa',
+      id: 'Etalase hasil panen presisi untuk petani dan HoReCa',
+    },
+    cardSubline: {
+      en: 'Etalase Pertanian, direct harvest matching',
+      id: 'Etalase Pertanian, katalog dan stok panen',
     },
     tagline: {
       en: 'Precision harvest storefront connecting young farmers, HoReCa buyers, and cooperative admins in real time.',
@@ -216,7 +270,13 @@ export const PROJECTS: ProjectEntry[] = [
     },
     stack: ['Laravel', 'Livewire', 'Vite', 'Tailwind CSS', 'Blade', 'Relational DB'],
     accentTint: '#f2f8f3',
-    media: undefined,
+    media: {
+      video: '/media/etalase-pertanian.mp4',
+      poster: '/media/etalase-pertanian.webp',
+    },
+    links: {
+      live: 'https://etapebanyumas.id/',
+    },
   },
   {
     slug: 'kopi-loka',
@@ -230,6 +290,15 @@ export const PROJECTS: ProjectEntry[] = [
     role: {
       en: 'Frontend Design Engineer',
       id: 'Frontend Design Engineer',
+    },
+    cardTags: ['Brand Web', 'Roastery', 'Interaction'],
+    cardHeadline: {
+      en: 'Origin transparency and sensory storytelling for coffee',
+      id: 'Transparansi origin dan pengalaman digital roastery kopi',
+    },
+    cardSubline: {
+      en: 'Kopi Loka, specialty beans and cafe booking',
+      id: 'Kopi Loka, profil sangrai dan reservasi meja',
     },
     tagline: {
       en: 'Specialty coffee roastery web experience built around origin transparency, roast profiles, and live cafe booking.',
@@ -261,8 +330,12 @@ export const PROJECTS: ProjectEntry[] = [
     },
     stack: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'Custom Motion', 'Design Tokens'],
     accentTint: '#fbf7f2',
-    media: undefined,
+    media: {
+      video: '/media/kopi-loka.mp4',
+      poster: '/media/kopi-loka.webp',
+    },
     links: {
+      live: 'https://kopi-loka.vercel.app/',
       repo: 'https://github.com/SatriaBaktiWijaya/kopi-loka',
     },
   },

@@ -1,25 +1,19 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Check, Copy, Pause, Play } from 'lucide-react';
+import { ArrowUpRight, Check, Copy } from 'lucide-react';
 import { useLang } from '@/context/LangContext';
-import { INK_PALETTES, useInk } from '@/context/InkContext';
 import { PROFILE } from '@/data/profile';
 import { PROJECTS } from '@/data/projects';
-import { SkyCanvas } from '@/components/craft/SkyCanvas';
-import { ProjectPreview } from '@/components/craft/ProjectPreviews';
+import { ScrollHero } from '@/components/craft/ScrollHero';
+import { ParallaxMedia } from '@/components/craft/ParallaxMedia';
+import { Recording } from '@/components/craft/Recording';
 import { AskPanel } from '@/components/craft/AskPanel';
 import { VisitorPass } from '@/components/craft/VisitorPass';
 import { PageTransition } from '@/components/layout/PageTransition';
 
 export function HomePage() {
   const { pick } = useLang();
-  const { ink, setInk } = useInk();
-  const heroCopyRef = useRef<HTMLDivElement | null>(null);
-  const [skyPaused, setSkyPaused] = useState(false);
   const [copied, setCopied] = useState(false);
-
-  const flagship = PROJECTS[0];
-  const restProjects = PROJECTS.slice(1);
 
   const handleCopyEmail = async () => {
     try {
@@ -34,201 +28,134 @@ export function HomePage() {
 
   return (
     <PageTransition>
-      {/* Hero with live 24fps Pixel-Dithered Sky framing centered copy */}
-      <section
-        aria-label="Hero"
-        className="relative flex min-h-[82vh] sm:min-h-[88vh] items-center justify-center overflow-hidden bg-white px-4 sm:px-8 pt-24 pb-16"
-      >
-        <div className="absolute inset-0">
-          <SkyCanvas
-            seed={104}
-            cell={18}
-            drift={96}
-            paused={skyPaused}
-            clearTargetRef={heroCopyRef}
-          />
-        </div>
+      <ScrollHero />
 
-        <div
-          ref={heroCopyRef}
-          className="relative z-10 mx-auto max-w-[780px] text-center px-5 py-8 sm:px-10 sm:py-10 rounded-3xl bg-white/90"
-        >
-          <h1
-            className="font-display italic font-medium tracking-[-0.02em] text-[var(--ink)] leading-[1.02]"
-            style={{ fontSize: 'clamp(2.85rem, 6.4vw, 5.25rem)' }}
-          >
-            {pick(PROFILE.heroTitle)}
-          </h1>
-          <p className="mx-auto mt-5 max-w-[540px] text-base sm:text-lg leading-relaxed text-[var(--ink-muted)]">
-            {pick(PROFILE.heroSubtitle)}
-          </p>
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-            <a
-              href="#work"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0b0d10] px-6 py-2.5 text-sm font-medium text-white hover:bg-neutral-800 transition-colors"
-            >
-              <span>{pick({ en: 'Explore selected work', id: 'Lihat karya pilihan' })}</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </a>
-            <Link
-              to="/about"
-              className="inline-flex min-h-[44px] items-center rounded-full border border-[var(--line-strong)] bg-white px-5 py-2.5 text-sm font-medium text-[var(--ink)] hover:bg-slate-50 transition-colors"
-            >
-              {pick({ en: 'About Satria', id: 'Tentang Satria' })}
-            </Link>
-          </div>
-        </div>
-
-        {/* Accessible motion & ink control bar for Hero Sky */}
-        <div className="absolute bottom-5 right-5 z-20 flex items-center gap-2 rounded-full border border-[var(--line-faded)] bg-white/95 px-2.5 py-1.5 shadow-xs">
-          <button
-            type="button"
-            onClick={() => setSkyPaused((p) => !p)}
-            aria-pressed={skyPaused}
-            aria-label={
-              skyPaused
-                ? pick({ en: 'Resume animated sky', id: 'Lanjutkan animasi langit' })
-                : pick({ en: 'Pause animated sky', id: 'Jeda animasi langit' })
-            }
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[var(--ink)] hover:bg-slate-100 transition-colors"
-          >
-            {skyPaused ? <Play className="h-3.5 w-3.5" aria-hidden="true" /> : <Pause className="h-3.5 w-3.5" aria-hidden="true" />}
-          </button>
-          <span className="h-4 w-px bg-[var(--line-faded)]" aria-hidden="true" />
-          <div className="flex items-center gap-1 pr-1" role="group" aria-label="Sky tone">
-            {INK_PALETTES.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => setInk(p.id)}
-                aria-pressed={ink === p.id}
-                aria-label={`${p.label} sky color`}
-                className={`h-5 w-5 rounded-full border transition-transform ${
-                  ink === p.id ? 'scale-110 border-[#0b0d10]' : 'border-black/15 hover:scale-105'
-                }`}
-                style={{ backgroundColor: p.swatch }}
-              />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Selected Work Showcase */}
+      {/* Selected Work Showcase: Screenshot-3 repeated left-card style with placeholder slots + Parallax */}
       <section id="work" className="mx-auto max-w-[1200px] px-4 sm:px-8 pt-16 sm:pt-24">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-          <div>
-            <h2 className="font-display italic font-medium text-4xl sm:text-5xl tracking-tight text-[var(--ink)]">
-              {pick({ en: 'Selected Work', id: 'Karya Pilihan' })}
-            </h2>
-            <p className="mt-2 text-sm sm:text-base text-[var(--ink-muted)] max-w-[520px]">
-              {pick({
-                en: 'Five web products spanning geospatial analytics, NASA satellite decision tools, automated document pipelines, and commerce.',
-                id: 'Lima proyek web mencakup analitik geospasial, alat bantu keputusan data satelit NASA, otomasi dokumen, dan platform niaga.',
-              })}
-            </p>
-          </div>
+          <h2 className="font-display italic font-medium text-5xl sm:text-6xl leading-[1.02] tracking-tight text-[var(--ink)]">
+            {pick({ en: 'Selected Work', id: 'Karya Pilihan' })}
+          </h2>
           <span className="font-mono-tech text-xs text-[var(--ink-faint)]">
             05 {pick({ en: 'PROJECTS', id: 'PROYEK' })}
           </span>
         </div>
 
-        {/* Flagship Wide Split Card: RiceGuard */}
-        <article
-          className="card-hover rounded-3xl p-5 sm:p-8 mb-8"
-          style={{ ['--card-surface' as string]: flagship.accentTint }}
-        >
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
-            <div className="lg:col-span-5 flex flex-col justify-between">
-              <div>
-                <div className="flex flex-wrap items-center gap-2 text-xs font-mono-tech text-[var(--ink-faint)]">
-                  <span>{flagship.year}</span>
-                  <span>/</span>
-                  <span>{pick(flagship.category)}</span>
-                </div>
-                <h3 className="mt-3 text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--ink)]">
-                  {flagship.title}
-                </h3>
-                <p className="mt-3 text-sm sm:text-base leading-relaxed text-[var(--ink-muted)]">
-                  {pick(flagship.tagline)}
-                </p>
-              </div>
-
-              <div className="mt-5 flex flex-wrap gap-1.5">
-                {flagship.stack.slice(0, 5).map((tech) => (
-                  <span
-                    key={tech}
-                    className="rounded-md bg-white px-2.5 py-1 text-xs font-medium text-slate-700 border border-[var(--line-faded)]"
-                  >
-                    {tech}
-                  </span>
-                ))}
-              </div>
-
-              <div className="mt-6">
-                <Link
-                  to={`/work/${flagship.slug}`}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0b0d10] px-5 py-2 text-sm font-medium text-white hover:bg-neutral-800 transition-colors"
-                >
-                  <span>{pick({ en: 'Read case study', id: 'Baca studi kasus' })}</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              </div>
-            </div>
-
-            <div className="lg:col-span-7 overflow-hidden rounded-2xl" style={{ aspectRatio: '16 / 10' }}>
-              <ProjectPreview project={flagship} interactive />
-            </div>
-          </div>
-        </article>
-
-        {/* Remaining 4 Projects in clean 2-column grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
-          {restProjects.map((project) => (
-            <article
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-14">
+          {PROJECTS.map((project, index) => (
+            <Link
               key={project.slug}
-              className="card-hover rounded-3xl p-5 sm:p-6 flex flex-col justify-between"
-              style={{ ['--card-surface' as string]: project.accentTint }}
+              to={`/work/${project.slug}`}
+              className={`group block ${index === 0 ? 'md:col-span-2' : ''}`}
             >
-              <div>
-                <div className="overflow-hidden rounded-2xl mb-5" style={{ aspectRatio: '16 / 10' }}>
-                  <ProjectPreview project={project} interactive />
-                </div>
+              {/* Rounded Media Box with Parallax + Top-Right Black Pill Arrow */}
+              <div
+                className={`relative overflow-hidden rounded-[24px] border border-black/8 ${
+                  index === 0 ? 'aspect-[16/10] md:aspect-[2/1]' : 'aspect-[16/10]'
+                }`}
+                style={{ backgroundColor: project.accentTint }}
+              >
+                <ParallaxMedia range={10} className="h-full w-full">
+                  {project.media?.video ? (
+                    <Recording
+                      src={project.media.video}
+                      poster={project.media.poster}
+                      playMode="viewport"
+                      aspectRatio="16 / 10"
+                      className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                    />
+                  ) : project.media?.poster ? (
+                    <img
+                      src={project.media.poster}
+                      alt={project.title}
+                      width={1280}
+                      height={800}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                    />
+                  ) : (
+                    <div className="relative h-full w-full flex flex-col items-center justify-center p-6 transition-transform duration-500 ease-out group-hover:scale-[1.03]">
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-6 rounded-2xl border border-dashed border-black/12"
+                      />
+                      <span className="font-display italic text-3xl sm:text-4xl text-[#0b0d10]/85">
+                        {project.title}
+                      </span>
+                      <span className="mt-2 font-mono-tech text-[11px] uppercase tracking-wider text-[var(--ink-faint)]">
+                        Placeholder · /media/{project.slug}.webp
+                      </span>
+                    </div>
+                  )}
+                </ParallaxMedia>
 
-                <div className="flex items-center justify-between gap-2 text-xs font-mono-tech text-[var(--ink-faint)]">
-                  <span>{pick(project.category)}</span>
-                  <span>{project.year}</span>
-                </div>
-
-                <h3 className="mt-2 text-xl sm:text-2xl font-semibold tracking-tight text-[var(--ink)]">
-                  {project.title}
-                </h3>
-
-                <p className="mt-2 text-sm leading-relaxed text-[var(--ink-muted)]">
-                  {pick(project.tagline)}
-                </p>
+                <span
+                  aria-hidden="true"
+                  className="absolute top-4 right-4 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#0b0d10] text-white shadow-sm transition-transform duration-300 group-hover:scale-105"
+                >
+                  <ArrowUpRight className="h-4 w-4" />
+                </span>
               </div>
 
-              <div className="mt-5 pt-4 border-t border-[var(--line-faded)] flex flex-wrap items-center justify-between gap-3">
+              {/* Minimal Editorial Copy Below Image (Tags -> Headline -> Subline) */}
+              <div className="mt-4">
                 <div className="flex flex-wrap gap-1.5">
-                  {project.stack.slice(0, 3).map((tech) => (
+                  {project.cardTags.map((tag) => (
                     <span
-                      key={tech}
-                      className="rounded-md bg-white px-2 py-0.5 text-[11px] font-medium text-slate-700 border border-[var(--line-faded)]"
+                      key={tag}
+                      className="rounded-md bg-[#f1f3f5] px-2.5 py-1 text-xs font-medium text-[#52525b]"
                     >
-                      {tech}
+                      {tag}
                     </span>
                   ))}
                 </div>
-                <Link
-                  to={`/work/${project.slug}`}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[var(--ink)] hover:text-[#0077e6] transition-colors"
-                >
-                  <span>{pick({ en: 'Case study', id: 'Studi kasus' })}</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
+                <h3 className="mt-3 text-xl sm:text-[26px] font-semibold leading-[1.2] tracking-[-0.02em] text-[#0b0d10] group-hover:text-[#0077e6] transition-colors">
+                  {pick(project.cardHeadline)}
+                </h3>
+                <p className="mt-1 text-sm text-[#71717a]">
+                  {pick(project.cardSubline)}
+                </p>
               </div>
-            </article>
+            </Link>
           ))}
+        </div>
+      </section>
+
+      {/* Bambuk Studio Inspired Full-Bleed Editorial Parallax Band */}
+      <section aria-label={pick({ en: 'Editorial statement', id: 'Pernyataan pendekatan' })} className="mx-auto max-w-[1280px] px-4 sm:px-8 pt-24 sm:pt-32">
+        <div className="relative overflow-hidden rounded-[28px] min-h-[420px] sm:min-h-[540px] flex items-end p-7 sm:p-14 bg-[#0f172a]">
+          <div className="absolute inset-0">
+            <ParallaxMedia range={14} className="h-full w-full">
+              {/* Atmospheric placeholder background ready to replace with /media/studio-banner.webp */}
+              <div
+                aria-hidden="true"
+                className="h-full w-full bg-[radial-gradient(ellipse_at_top_right,_#1d4ed8_0%,_#0f172a_55%,_#090d16_100%)]"
+              />
+            </ParallaxMedia>
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-black/15"
+            />
+          </div>
+
+          <span
+            aria-hidden="true"
+            className="absolute top-5 right-6 z-10 rounded-full border border-white/20 bg-black/35 px-3 py-1 font-mono-tech text-[11px] text-white/80"
+          >
+            Placeholder · /media/studio-banner.webp
+          </span>
+
+          <div className="relative z-10 max-w-[680px]">
+            <p className="text-xs sm:text-sm font-medium text-sky-200 tracking-wide">
+              {pick({ en: 'Why work together', id: 'Kenapa berkolaborasi' })}
+            </p>
+            <h2 className="mt-3 text-2xl sm:text-4xl font-medium leading-[1.18] tracking-[-0.02em] text-white">
+              {pick({
+                en: 'Combining interface craft, spatial clarity, and full-stack systems that continue creating value long after launch.',
+                id: 'Menggabungkan ketelitian antarmuka, kejelasan struktur data, dan sistem full-stack yang terus bernilai setelah rilis.',
+              })}
+            </h2>
+          </div>
         </div>
       </section>
 
@@ -236,7 +163,7 @@ export function HomePage() {
       <section id="craft" className="mx-auto max-w-[1200px] px-4 sm:px-8 pt-24 sm:pt-32">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
           <div className="lg:col-span-4">
-            <h2 className="font-display italic font-medium text-4xl sm:text-5xl tracking-tight text-[var(--ink)]">
+            <h2 className="font-display italic font-medium text-5xl sm:text-6xl leading-[1.02] tracking-tight text-[var(--ink)]">
               {pick({ en: 'How I Build', id: 'Prinsip Kerja' })}
             </h2>
             <p className="mt-3 text-sm sm:text-base leading-relaxed text-[var(--ink-muted)]">
@@ -270,7 +197,7 @@ export function HomePage() {
       {/* Interactive FAQ / Ask Panel */}
       <section id="faq" className="mx-auto max-w-[1200px] px-4 sm:px-8 pt-24 sm:pt-32">
         <div className="mb-8">
-          <h2 className="font-display italic font-medium text-4xl sm:text-5xl tracking-tight text-[var(--ink)]">
+          <h2 className="font-display italic font-medium text-5xl sm:text-6xl leading-[1.02] tracking-tight text-[var(--ink)]">
             {pick({ en: 'Questions & Answers', id: 'Tanya & Jawab' })}
           </h2>
         </div>
@@ -281,7 +208,7 @@ export function HomePage() {
       <section id="contact" className="mx-auto max-w-[1200px] px-4 sm:px-8 pt-24 sm:pt-32 pb-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           <div className="lg:col-span-6">
-            <h2 className="font-display italic font-medium text-4xl sm:text-5xl tracking-tight text-[var(--ink)]">
+            <h2 className="font-display italic font-medium text-5xl sm:text-6xl leading-[1.02] tracking-tight text-[var(--ink)]">
               {pick({ en: "Let's build something clear.", id: 'Mari bangun produk yang jelas.' })}
             </h2>
             <p className="mt-3 text-sm sm:text-base leading-relaxed text-[var(--ink-muted)] max-w-[460px]">

@@ -14,6 +14,7 @@ interface SkyCanvasProps {
   revealMs?: number;
   paused?: boolean;
   clearTargetRef?: RefObject<HTMLElement | null>;
+  dissolveProgressRef?: RefObject<number>;
   edgeOnly?: boolean;
   className?: string;
 }
@@ -35,7 +36,7 @@ interface CloudDot {
 }
 
 const patternCache = new WeakMap<CanvasRenderingContext2D, Map<string, CanvasPattern | null>>();
-const THRESHOLDS = [0.42, 0.49, 0.55, 0.61];
+const THRESHOLDS = [0.36, 0.43, 0.5, 0.57, 0.64];
 
 function mulberry32(seed: number) {
   let a = seed >>> 0;
@@ -116,17 +117,20 @@ function buildSkyGeometry(
   shift: number,
   clearBox: SkyClearBox | null,
   edgeOnly: boolean,
+  clearScale = 1,
 ): { cells: CloudCell[]; dots: CloudDot[] } {
   const rand = mulberry32(seed);
   const cells: CloudCell[] = [];
   const dots: CloudDot[] = [];
   const freq = 2.4 / Math.max(width, 320);
 
-  // Compute organic clear zone around centered hero content
+  // Compute organic clear zone around centered hero content (shrinks inward during dissolve)
   const cx = clearBox ? clearBox.x + clearBox.w / 2 : width / 2;
   const cy = clearBox ? clearBox.y + clearBox.h / 2 : height / 2;
-  const rx = clearBox ? Math.max(clearBox.w / 2 + cell * 2.5, width * 0.24) : width * 0.28;
-  const ry = clearBox ? Math.max(clearBox.h / 2 + cell * 2, height * 0.2) : height * 0.22;
+  const baseRx = clearBox ? Math.max(clearBox.w / 2 + cell * 0.8, width * 0.22) : width * 0.25;
+  const baseRy = clearBox ? Math.max(clearBox.h / 2 + cell * 0.6, height * 0.18) : height * 0.2;
+  const rx = Math.max(cell * 1.2, baseRx * clearScale);
+  const ry = Math.max(cell * 1.2, baseRy * clearScale);
 
   for (let y = 0; y < height; y += cell) {
     for (let x = 0; x < width; x += cell) {
@@ -136,7 +140,7 @@ function buildSkyGeometry(
       const py = y + h / 2;
 
       // Elliptical normalized distance from hero copy center, perturbed by noise for pixel-organic clearing
-      const jitter = (hash2d(Math.round(px / cell), Math.round(py / cell), seed + 19) - 0.5) * 0.26;
+      const jitter = (hash2d(Math.round(px / cell), Math.round(py / cell), seed + 19) - 0.5) * 0.28;
       const dx = (px - cx) / rx;
       const dy = (py - cy) / ry;
       const ellipseDist = Math.hypot(dx, dy) + jitter;
@@ -157,7 +161,8 @@ function buildSkyGeometry(
       const block = cell * 3;
       const qx = coarse ? Math.floor(sx / block) * block + block / 2 : sx;
       const qy = coarse ? Math.floor(sy / block) * block + block / 2 : sy;
-      const val = fbm(qx * freq, qy * freq * 2.1, seed);
+      const edgeProximity = Math.min(1, Math.max(0, (ellipseDist - 0.9) * 0.45));
+      const val = fbm(qx * freq, qy * freq * 2.1, seed) + edgeProximity * 0.18;
       const tone = THRESHOLDS.filter((t) => val >= t).length;
 
       if (tone > 0) {
@@ -214,6 +219,7 @@ export function SkyCanvas({
   revealMs = 520,
   paused = false,
   clearTargetRef,
+  dissolveProgressRef,
   edgeOnly = false,
   className = '',
 }: SkyCanvasProps) {
@@ -291,17 +297,31 @@ export function SkyCanvas({
       getCheckerPattern(ctx, palette.pale, palette.mid, pSize),
       palette.mid,
       getCheckerPattern(ctx, palette.mid, palette.deep, pSize),
+      palette.deep,
     ];
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const shouldAnimate = drift > 0 && !paused && !reducedMotion;
 
-    const drawFrame = (geom: { cells: CloudCell[]; dots: CloudDot[] }, progress: number) => {
+    const drawFrame = (
+      geom: { cells: CloudCell[]; dots: CloudDot[] },
+      revealCutoff: number,
+      dissolveCutoff: number,
+    ) => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const paths = [new Path2D(), new Path2D(), new Path2D(), new Path2D(), new Path2D()];
+      if (dissolveCutoff <= 0) return;
+
+      const paths = [
+        new Path2D(),
+        new Path2D(),
+        new Path2D(),
+        new Path2D(),
+        new Path2D(),
+        new Path2D(),
+      ];
 
       for (const c of geom.cells) {
-        if (c.order > progress) continue;
+        if (c.order > revealCutoff || c.order > dissolveCutoff) continue;
         paths[c.tone]?.rect(
           Math.round(c.x * dpr),
           Math.round(c.y * dpr),
@@ -315,10 +335,10 @@ export function SkyCanvas({
         ctx.fill(paths[t]);
       }
 
-      if (geom.dots.length > 0) {
+      if (geom.dots.length > 0 && dissolveCutoff > 0.3) {
         const dotPath = new Path2D();
         for (const d of geom.dots) {
-          if (d.order > progress) continue;
+          if (d.order > revealCutoff || d.order > dissolveCutoff) continue;
           dotPath.rect(
             Math.round(d.x * dpr),
             Math.round(d.y * dpr),
@@ -331,11 +351,32 @@ export function SkyCanvas({
       }
     };
 
-    const initialGeom = buildSkyGeometry(size.w, size.h, cell, seed, 0, clearBox, edgeOnly);
+    const getSteppedDissolve = () => {
+      const raw = dissolveProgressRef ? dissolveProgressRef.current : 0;
+      const clamped = Math.min(1, Math.max(0, raw));
+      return clamped >= 1 ? 1 : Math.floor(clamped * 12) / 12;
+    };
+
+    const drawStatic = () => {
+      const dStep = getSteppedDissolve();
+      const clearScale = Math.max(0.22, 1 - dStep * 0.85);
+      const geom = buildSkyGeometry(size.w, size.h, cell, seed, 0, clearBox, edgeOnly, clearScale);
+      drawFrame(geom, 1, 1 - dStep);
+    };
 
     if (!shouldAnimate) {
-      drawFrame(initialGeom, 1);
-      return;
+      drawStatic();
+      if (!dissolveProgressRef || reducedMotion) return;
+      let lastStep = getSteppedDissolve();
+      const onScroll = () => {
+        const nextStep = getSteppedDissolve();
+        if (nextStep !== lastStep) {
+          lastStep = nextStep;
+          drawStatic();
+        }
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      return () => window.removeEventListener('scroll', onScroll);
     }
 
     let isVisible = true;
@@ -349,6 +390,7 @@ export function SkyCanvas({
 
     const startTime = performance.now();
     let lastDraw = -Infinity;
+    let lastDissolve = -1;
     let rafId = 0;
     const frameInterval = 1000 / 24; // 24 FPS signature cadence
     const speedPxPerSec = size.w / Math.max(drift, 1);
@@ -358,16 +400,21 @@ export function SkyCanvas({
       if (!isVisible) return;
       rafId = requestAnimationFrame(tick);
 
-      if (now - lastDraw < frameInterval) return;
+      const dStep = getSteppedDissolve();
+      const dissolveChanged = dStep !== lastDissolve;
+
+      if (!dissolveChanged && now - lastDraw < frameInterval) return;
       lastDraw = now;
+      lastDissolve = dStep;
 
       const elapsed = now - startTime;
       const rawProgress = revealMs > 0 ? Math.min(1, elapsed / revealMs) : 1;
       const steppedProgress = rawProgress >= 1 ? 1 : Math.ceil(rawProgress * 6) / 6;
       const shift = (elapsed / 1000) * speedPxPerSec;
+      const clearScale = Math.max(0.22, 1 - dStep * 0.85);
 
-      const geom = buildSkyGeometry(size.w, size.h, cell, seed, shift, clearBox, edgeOnly);
-      drawFrame(geom, steppedProgress);
+      const geom = buildSkyGeometry(size.w, size.h, cell, seed, shift, clearBox, edgeOnly, clearScale);
+      drawFrame(geom, steppedProgress, 1 - dStep);
     };
 
     rafId = requestAnimationFrame(tick);
@@ -376,7 +423,7 @@ export function SkyCanvas({
       cancelAnimationFrame(rafId);
       io.disconnect();
     };
-  }, [size, clearBox, cell, seed, drift, revealMs, paused, edgeOnly, inkRevision]);
+  }, [size, clearBox, cell, seed, drift, revealMs, paused, edgeOnly, inkRevision, dissolveProgressRef]);
 
   return (
     <canvas

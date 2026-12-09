@@ -25,7 +25,47 @@ export function Navbar() {
   const { lang, toggleLang, pick } = useLang();
   const { pathname, hash } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [isScrolling, setIsScrolling] = useState(false);
+  const [navHovered, setNavHovered] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : false,
+  );
   const triggerRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = () => setReducedMotion(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    if (reducedMotion) {
+      setIsScrolling(false);
+      return;
+    }
+
+    let idleTimer = 0;
+    const onScroll = () => {
+      if (window.scrollY > 12) {
+        setIsScrolling((prev) => (prev ? prev : true));
+      } else {
+        setIsScrolling(false);
+      }
+      window.clearTimeout(idleTimer);
+      idleTimer = window.setTimeout(() => {
+        setIsScrolling(false);
+      }, 220);
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.clearTimeout(idleTimer);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, [reducedMotion]);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -49,13 +89,31 @@ export function Navbar() {
     { to: '/#faq', label: pick(PROFILE.nav.faq), active: pathname === '/' && hash === '#faq' },
   ];
 
+  const hideWhileScrolling = isScrolling && !menuOpen && !navHovered && !reducedMotion;
+
   return (
     <header className="fixed inset-x-0 top-0 z-50 pointer-events-none px-4 sm:px-8 pt-4 sm:pt-6">
-      <div className="mx-auto max-w-[1360px] flex items-center justify-between gap-3">
+      <div
+        onPointerEnter={() => setNavHovered(true)}
+        onPointerLeave={() => setNavHovered(false)}
+        className="mx-auto max-w-[1360px] flex items-center justify-between gap-3"
+        style={
+          reducedMotion
+            ? undefined
+            : {
+                opacity: hideWhileScrolling ? 0 : 1,
+                filter: hideWhileScrolling ? 'blur(6px)' : 'blur(0px)',
+                transform: hideWhileScrolling ? 'translate3d(0, -12px, 0)' : 'translate3d(0, 0, 0)',
+                transition: hideWhileScrolling
+                  ? 'opacity 150ms ease-out, filter 150ms ease-out, transform 150ms ease-out'
+                  : 'opacity 240ms cubic-bezier(0.22, 1, 0.36, 1), filter 240ms cubic-bezier(0.22, 1, 0.36, 1), transform 240ms cubic-bezier(0.22, 1, 0.36, 1)',
+              }
+        }
+      >
         {/* Left floating white pill navigation */}
         <nav
           aria-label={pick({ en: 'Primary navigation', id: 'Navigasi utama' })}
-          className="pointer-events-auto inline-flex items-center gap-1 rounded-full border border-[var(--line-faded)] bg-white/95 backdrop-blur-sm px-2.5 py-1.5 shadow-[0_4px_20px_rgba(11,13,16,0.06)]"
+          className={`${hideWhileScrolling ? 'pointer-events-none' : 'pointer-events-auto'} inline-flex items-center gap-1 rounded-full border border-[var(--line-faded)] bg-white/95 backdrop-blur-sm px-2.5 py-1.5 shadow-[0_4px_20px_rgba(11,13,16,0.06)]`}
         >
           <Link
             to="/"
@@ -118,7 +176,7 @@ export function Navbar() {
         </nav>
 
         {/* Right solid black CTA pill + circular arrow button */}
-        <div className="pointer-events-auto flex items-center gap-1.5">
+        <div className={`${hideWhileScrolling ? 'pointer-events-none' : 'pointer-events-auto'} flex items-center gap-1.5`}>
           <Link
             to="/#contact"
             className="inline-flex min-h-[44px] items-center rounded-full bg-[#0b0d10] px-5 py-2.5 text-sm font-medium text-white shadow-[0_6px_18px_rgba(11,13,16,0.16)] hover:bg-neutral-800 transition-colors"
