@@ -368,7 +368,7 @@ export function ScrollHero() {
             </span>
           </h1>
 
-          <p className="mx-auto mt-7 sm:mt-8 max-w-[540px] text-base sm:text-lg leading-relaxed text-[var(--ink-muted)]">
+          <p className="mx-auto mt-7 sm:mt-8 max-w-[540px] text-base leading-relaxed text-[var(--ink-muted)]">
             {pick(PROFILE.heroSubtitle)}
           </p>
         </div>

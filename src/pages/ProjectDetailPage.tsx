@@ -15,10 +15,10 @@ export function ProjectDetailPage() {
     return (
       <PageTransition>
         <div className="mx-auto max-w-[820px] px-4 sm:px-8 pt-32 pb-20 text-center">
-          <h1 className="font-display italic text-5xl text-[var(--ink)]">
+          <h1 className="font-display italic text-6xl text-[var(--ink)]">
             {pick({ en: 'Project not found', id: 'Proyek tidak ditemukan' })}
           </h1>
-          <p className="mt-3 text-sm text-[var(--ink-muted)]">
+          <p className="mt-3 text-base text-[var(--ink-muted)]">
             {pick({
               en: 'The case study URL you opened is unavailable.',
               id: 'Tautan studi kasus yang Anda buka tidak tersedia.',
@@ -26,7 +26,7 @@ export function ProjectDetailPage() {
           </p>
           <Link
             to="/#work"
-            className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0b0d10] px-5 py-2.5 text-sm font-medium text-white"
+            className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0b0d10] px-5 py-2.5 text-base font-medium text-white"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <span>{pick({ en: 'Back to all projects', id: 'Kembali ke semua proyek' })}</span>
@@ -50,7 +50,7 @@ export function ProjectDetailPage() {
         <div className="relative z-10 mx-auto max-w-[960px]">
           <Link
             to="/#work"
-            className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[var(--line-faded)] bg-white px-4 py-1.5 text-xs sm:text-sm font-medium text-[var(--ink)] hover:bg-slate-50 transition-colors"
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[var(--line-faded)] bg-white px-4 py-1.5 text-xs sm:text-base font-medium text-[var(--ink)] hover:bg-slate-50 transition-colors"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{pick({ en: 'Back to Work', id: 'Kembali ke Karya' })}</span>
@@ -71,7 +71,7 @@ export function ProjectDetailPage() {
             {project.title}
           </h1>
 
-          <p className="mt-4 max-w-[680px] text-base sm:text-lg leading-relaxed text-[var(--ink-muted)]">
+          <p className="mt-4 max-w-[680px] text-base leading-relaxed text-[var(--ink-muted)]">
             {pick(project.summary)}
           </p>
         </div>
@@ -91,28 +91,28 @@ export function ProjectDetailPage() {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
           <div className="md:col-span-8 space-y-8">
             <section>
-              <h2 className="text-lg font-semibold text-[var(--ink)]">
+              <h2 className="text-base font-semibold text-[var(--ink)]">
                 {pick({ en: 'The Problem', id: 'Latar Belakang Masalah' })}
               </h2>
-              <p className="mt-2 text-sm sm:text-base leading-relaxed text-[var(--ink-muted)]">
+              <p className="mt-2 text-base leading-relaxed text-[var(--ink-muted)]">
                 {pick(project.challenge)}
               </p>
             </section>
 
             <section>
-              <h2 className="text-lg font-semibold text-[var(--ink)]">
+              <h2 className="text-base font-semibold text-[var(--ink)]">
                 {pick({ en: 'Engineering Approach', id: 'Pendekatan Teknis' })}
               </h2>
-              <p className="mt-2 text-sm sm:text-base leading-relaxed text-[var(--ink-muted)]">
+              <p className="mt-2 text-base leading-relaxed text-[var(--ink-muted)]">
                 {pick(project.solution)}
               </p>
             </section>
 
             <section>
-              <h2 className="text-lg font-semibold text-[var(--ink)]">
+              <h2 className="text-base font-semibold text-[var(--ink)]">
                 {pick({ en: 'Key Capabilities', id: 'Kemampuan Utama' })}
               </h2>
-              <ul className="mt-3 space-y-2.5 text-sm sm:text-base text-[var(--ink-muted)] list-disc pl-5">
+              <ul className="mt-3 space-y-2.5 text-base text-[var(--ink-muted)] list-disc pl-5">
                 {pick({ en: project.highlights.en.join('\n'), id: project.highlights.id.join('\n') })
                   .split('\n')
                   .map((line) => (
@@ -175,11 +175,11 @@ export function ProjectDetailPage() {
               <h2 className="font-mono-tech text-xs uppercase tracking-wider text-[var(--ink-faint)]">
                 {pick({ en: 'Next Project', id: 'Proyek Berikutnya' })}
               </h2>
-              <p className="mt-2 text-lg font-semibold text-[var(--ink)]">{nextProject.title}</p>
+              <p className="mt-2 text-base font-semibold text-[var(--ink)]">{nextProject.title}</p>
               <p className="mt-1 text-xs text-[var(--ink-muted)]">{pick(nextProject.category)}</p>
               <Link
                 to={`/work/${nextProject.slug}`}
-                className="mt-4 inline-flex min-h-[40px] items-center gap-1.5 text-sm font-semibold text-[#0077e6] hover:underline underline-offset-4"
+                className="mt-4 inline-flex min-h-[40px] items-center gap-1.5 text-base font-semibold text-[#0077e6] hover:underline underline-offset-4"
               >
                 <span>{pick({ en: 'View case study', id: 'Lihat studi kasus' })}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />

@@ -309,14 +309,14 @@ export function VisitorPass() {
           <h3 className="text-base font-semibold text-[var(--ink)]">
             {pick({ en: 'Visitor pass printer', id: 'Printer kartu pengunjung' })}
           </h3>
-          <p className="text-xs sm:text-sm text-[var(--ink-muted)] mt-1">
+          <p className="text-xs sm:text-base text-[var(--ink-muted)] mt-1">
             {pick({
               en: 'Print a deterministic 4x4 Bayer-dithered pass animated with 14 Bezier genie strips.',
               id: 'Cetak kartu dengan stempel dithering Bayer 4x4 dan animasi 14 strip Bezier.',
             })}
           </p>
         </div>
-        <span className="font-mono-tech text-[11px] rounded-md bg-white px-2 py-1 border border-[var(--line-faded)] text-[var(--ink-faint)]">
+        <span className="font-mono-tech text-xs rounded-md bg-white px-2 py-1 border border-[var(--line-faded)] text-[var(--ink-faint)]">
           #{String(passNumber).padStart(2, '0')}
         </span>
       </div>
@@ -348,13 +348,13 @@ export function VisitorPass() {
             value={guestName}
             onChange={(e) => setGuestName(e.target.value)}
             placeholder={pick({ en: 'Your Name (optional)', id: 'Nama Anda (opsional)' })}
-            className="w-full min-h-[44px] rounded-xl border border-[var(--line-strong)] bg-white px-3.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-faint)]"
+            className="w-full min-h-[44px] rounded-xl border border-[var(--line-strong)] bg-white px-3.5 text-base text-[var(--ink)] placeholder:text-[var(--ink-faint)]"
           />
         </div>
         <button
           type="submit"
           disabled={stage === 'peeking' || stage === 'printing'}
-          className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#0b0d10] px-4 py-2.5 text-sm font-medium text-white hover:bg-neutral-800 disabled:opacity-60 transition-colors shrink-0"
+          className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#0b0d10] px-4 py-2.5 text-base font-medium text-white hover:bg-neutral-800 disabled:opacity-60 transition-colors shrink-0"
         >
           {stage === 'kept' ? (
             <RefreshCw className="h-4 w-4" aria-hidden="true" />
@@ -387,7 +387,7 @@ export function VisitorPass() {
             <div className="flex items-center gap-3.5 min-w-0">
               <BayerStampCanvas seed={seed} />
               <div className="min-w-0">
-                <p className="font-mono-tech text-[11px] uppercase tracking-wider text-[var(--ink-faint)]">
+                <p className="font-mono-tech text-xs uppercase tracking-wider text-[var(--ink-faint)]">
                   {pick({ en: 'Visitor Pass', id: 'Kartu Pengunjung' })} · {passCode}
                 </p>
                 <p className="font-display italic text-2xl leading-tight text-[var(--ink)] truncate">
@@ -398,7 +398,7 @@ export function VisitorPass() {
                 </p>
               </div>
             </div>
-            <div className="hidden sm:flex flex-col items-end text-right font-mono-tech text-[10px] text-[var(--ink-faint)] shrink-0">
+            <div className="hidden sm:flex flex-col items-end text-right font-mono-tech text-xs text-[var(--ink-faint)] shrink-0">
               <span>BAYER 4X4</span>
               <span>BAY-SEED:{(seed % 997).toString().padStart(3, '0')}</span>
             </div>

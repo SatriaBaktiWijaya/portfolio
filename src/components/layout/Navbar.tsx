@@ -118,7 +118,7 @@ export function Navbar() {
           <Link
             to="/"
             aria-label="Satria home"
-            className="inline-flex h-9 items-center gap-2 rounded-full pl-1.5 pr-2.5 text-sm font-semibold text-[var(--ink)] hover:bg-slate-100 transition-colors"
+            className="inline-flex h-9 items-center gap-2 rounded-full pl-1.5 pr-2.5 text-base font-semibold text-[var(--ink)] hover:bg-slate-100 transition-colors"
           >
             <SatriaMonogram />
             <span className="hidden xs:inline">Satria</span>
@@ -130,7 +130,7 @@ export function Navbar() {
                 key={item.to}
                 to={item.to}
                 aria-current={item.active ? 'page' : undefined}
-                className={`inline-flex h-9 items-center rounded-full px-3.5 text-sm font-medium transition-colors ${
+                className={`inline-flex h-9 items-center rounded-full px-3.5 text-base font-medium transition-colors ${
                   item.active
                     ? 'bg-slate-100 text-[var(--ink)]'
                     : 'text-[var(--ink-muted)] hover:bg-slate-100 hover:text-[var(--ink)]'
@@ -179,7 +179,7 @@ export function Navbar() {
         <div className={`${hideWhileScrolling ? 'pointer-events-none' : 'pointer-events-auto'} flex items-center gap-1.5`}>
           <Link
             to="/#contact"
-            className="inline-flex min-h-[44px] items-center rounded-full bg-[#0b0d10] px-5 py-2.5 text-sm font-medium text-white shadow-[0_6px_18px_rgba(11,13,16,0.16)] hover:bg-neutral-800 transition-colors"
+            className="inline-flex min-h-[44px] items-center rounded-full bg-[#0b0d10] px-5 py-2.5 text-base font-medium text-white shadow-[0_6px_18px_rgba(11,13,16,0.16)] hover:bg-neutral-800 transition-colors"
           >
             {pick(PROFILE.nav.cta)}
           </Link>
@@ -204,7 +204,7 @@ export function Navbar() {
               <Link
                 key={item.to}
                 to={item.to}
-                className="flex min-h-[44px] items-center rounded-xl px-4 text-sm font-medium text-[var(--ink)] hover:bg-slate-100 transition-colors"
+                className="flex min-h-[44px] items-center rounded-xl px-4 text-base font-medium text-[var(--ink)] hover:bg-slate-100 transition-colors"
               >
                 {item.label}
               </Link>

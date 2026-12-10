@@ -33,7 +33,7 @@ export function HomePage() {
       {/* Selected Work Showcase: Screenshot-3 repeated left-card style with placeholder slots + Parallax */}
       <section id="work" className="mx-auto max-w-[1200px] px-4 sm:px-8 pt-16 sm:pt-24">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-          <h2 className="font-display italic font-medium text-5xl sm:text-6xl leading-[1.02] tracking-tight text-[var(--ink)]">
+          <h2 className="font-display italic font-medium text-6xl leading-[1.02] tracking-tight text-[var(--ink)]">
             {pick({ en: 'Selected Work', id: 'Karya Pilihan' })}
           </h2>
           <span className="font-mono-tech text-xs text-[var(--ink-faint)]">
@@ -79,10 +79,10 @@ export function HomePage() {
                         aria-hidden="true"
                         className="absolute inset-6 rounded-2xl border border-dashed border-black/12"
                       />
-                      <span className="font-display italic text-3xl sm:text-4xl text-[#0b0d10]/85">
+                      <span className="font-display italic text-4xl text-[#0b0d10]/85">
                         {project.title}
                       </span>
-                      <span className="mt-2 font-mono-tech text-[11px] uppercase tracking-wider text-[var(--ink-faint)]">
+                      <span className="mt-2 font-mono-tech text-xs uppercase tracking-wider text-[var(--ink-faint)]">
                         Placeholder · /media/{project.slug}.webp
                       </span>
                     </div>
@@ -109,10 +109,10 @@ export function HomePage() {
                     </span>
                   ))}
                 </div>
-                <h3 className="mt-3 text-xl sm:text-[26px] font-semibold leading-[1.2] tracking-[-0.02em] text-[#0b0d10] group-hover:text-[#0077e6] transition-colors">
+                <h3 className="mt-3 text-2xl font-semibold leading-[1.2] tracking-[-0.02em] text-[#0b0d10] group-hover:text-[#0077e6] transition-colors">
                   {pick(project.cardHeadline)}
                 </h3>
-                <p className="mt-1 text-sm text-[#71717a]">
+                <p className="mt-1 text-base text-[#71717a]">
                   {pick(project.cardSubline)}
                 </p>
               </div>
@@ -140,13 +140,13 @@ export function HomePage() {
 
           <span
             aria-hidden="true"
-            className="absolute top-5 right-6 z-10 rounded-full border border-white/20 bg-black/35 px-3 py-1 font-mono-tech text-[11px] text-white/80"
+            className="absolute top-5 right-6 z-10 rounded-full border border-white/20 bg-black/35 px-3 py-1 font-mono-tech text-xs text-white/80"
           >
             Placeholder · /media/studio-banner.webp
           </span>
 
           <div className="relative z-10 max-w-[680px]">
-            <p className="text-xs sm:text-sm font-medium text-sky-200 tracking-wide">
+            <p className="text-xs sm:text-base font-medium text-sky-200 tracking-wide">
               {pick({ en: 'Why work together', id: 'Kenapa berkolaborasi' })}
             </p>
             <h2 className="mt-3 text-2xl sm:text-4xl font-medium leading-[1.18] tracking-[-0.02em] text-white">
@@ -163,10 +163,10 @@ export function HomePage() {
       <section id="craft" className="mx-auto max-w-[1200px] px-4 sm:px-8 pt-24 sm:pt-32">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
           <div className="lg:col-span-4">
-            <h2 className="font-display italic font-medium text-5xl sm:text-6xl leading-[1.02] tracking-tight text-[var(--ink)]">
+            <h2 className="font-display italic font-medium text-6xl leading-[1.02] tracking-tight text-[var(--ink)]">
               {pick({ en: 'How I Build', id: 'Prinsip Kerja' })}
             </h2>
-            <p className="mt-3 text-sm sm:text-base leading-relaxed text-[var(--ink-muted)]">
+            <p className="mt-3 text-base leading-relaxed text-[var(--ink-muted)]">
               {pick({
                 en: 'Design clarity and solid systems belong together. Here is what guides every build.',
                 id: 'Kejelasan desain dan sistem yang kokoh selalu berjalan beriringan. Ini standar yang saya pegang di setiap proyek.',
@@ -181,10 +181,10 @@ export function HomePage() {
                   {item.number}
                 </span>
                 <div className="sm:col-span-10">
-                  <h3 className="text-lg font-semibold text-[var(--ink)]">
+                  <h3 className="text-base font-semibold text-[var(--ink)]">
                     {pick(item.title)}
                   </h3>
-                  <p className="mt-1.5 text-sm sm:text-base leading-relaxed text-[var(--ink-muted)]">
+                  <p className="mt-1.5 text-base leading-relaxed text-[var(--ink-muted)]">
                     {pick(item.description)}
                   </p>
                 </div>
@@ -197,7 +197,7 @@ export function HomePage() {
       {/* Interactive FAQ / Ask Panel */}
       <section id="faq" className="mx-auto max-w-[1200px] px-4 sm:px-8 pt-24 sm:pt-32">
         <div className="mb-8">
-          <h2 className="font-display italic font-medium text-5xl sm:text-6xl leading-[1.02] tracking-tight text-[var(--ink)]">
+          <h2 className="font-display italic font-medium text-6xl leading-[1.02] tracking-tight text-[var(--ink)]">
             {pick({ en: 'Questions & Answers', id: 'Tanya & Jawab' })}
           </h2>
         </div>
@@ -208,10 +208,10 @@ export function HomePage() {
       <section id="contact" className="mx-auto max-w-[1200px] px-4 sm:px-8 pt-24 sm:pt-32 pb-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           <div className="lg:col-span-6">
-            <h2 className="font-display italic font-medium text-5xl sm:text-6xl leading-[1.02] tracking-tight text-[var(--ink)]">
+            <h2 className="font-display italic font-medium text-6xl leading-[1.02] tracking-tight text-[var(--ink)]">
               {pick({ en: "Let's build something clear.", id: 'Mari bangun produk yang jelas.' })}
             </h2>
-            <p className="mt-3 text-sm sm:text-base leading-relaxed text-[var(--ink-muted)] max-w-[460px]">
+            <p className="mt-3 text-base leading-relaxed text-[var(--ink-muted)] max-w-[460px]">
               {pick(PROFILE.availability)}. {pick(PROFILE.location)}.
             </p>
 
@@ -219,7 +219,7 @@ export function HomePage() {
             <div className="mt-6 rounded-2xl border border-[var(--line-faded)] bg-[var(--bg-subtle)] p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <span className="block font-mono-tech text-[11px] uppercase tracking-wider text-[var(--ink-faint)]">
+                  <span className="block font-mono-tech text-xs uppercase tracking-wider text-[var(--ink-faint)]">
                     Email
                   </span>
                   <span className="text-base font-semibold text-[var(--ink)]">
@@ -229,7 +229,7 @@ export function HomePage() {
                 <button
                   type="button"
                   onClick={handleCopyEmail}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0b0d10] px-4 py-2 text-sm font-medium text-white hover:bg-neutral-800 transition-colors"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0b0d10] px-4 py-2 text-base font-medium text-white hover:bg-neutral-800 transition-colors"
                 >
                   {copied ? (
                     <>
@@ -249,7 +249,7 @@ export function HomePage() {
             {/* External Profile Links */}
             <div className="mt-4 divide-y divide-[var(--line-faded)] rounded-2xl border border-[var(--line-faded)] bg-white px-4">
               {PROFILE.contacts.map((c) => (
-                <div key={c.id} className="py-3.5 flex items-center justify-between gap-3 text-sm">
+                <div key={c.id} className="py-3.5 flex items-center justify-between gap-3 text-base">
                   <div>
                     <span className="font-medium text-[var(--ink)]">{pick(c.label)}</span>
                     <span className="block text-xs text-[var(--ink-faint)]">{c.handle}</span>

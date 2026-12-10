@@ -18,7 +18,7 @@ function RiceGuardPreview({ interactive = false }: { interactive?: boolean }) {
         <span className="font-mono-tech font-medium text-slate-800">
           WebGIS · 38 {pick({ en: 'Provinces', id: 'Provinsi' })}
         </span>
-        <div className="flex items-center gap-2 text-[11px] font-medium">
+        <div className="flex items-center gap-2 text-xs font-medium">
           <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-50 px-2 py-0.5 text-emerald-800 border border-emerald-200">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" aria-hidden="true" />
             Surplus
@@ -75,7 +75,7 @@ function RiceGuardPreview({ interactive = false }: { interactive?: boolean }) {
                 e.stopPropagation();
                 setSelectedPair('west');
               }}
-              className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors ${
+              className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
                 selectedPair === 'west'
                   ? 'bg-[#0b0d10] text-white'
                   : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
@@ -90,7 +90,7 @@ function RiceGuardPreview({ interactive = false }: { interactive?: boolean }) {
                 e.stopPropagation();
                 setSelectedPair('east');
               }}
-              className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors ${
+              className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
                 selectedPair === 'east'
                   ? 'bg-[#0b0d10] text-white'
                   : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
@@ -100,11 +100,11 @@ function RiceGuardPreview({ interactive = false }: { interactive?: boolean }) {
             </button>
           </div>
         ) : (
-          <span className="font-mono-tech text-[11px] text-slate-500">
+          <span className="font-mono-tech text-xs text-slate-500">
             Leaflet + FastAPI Allocation Core
           </span>
         )}
-        <span className="text-[11px] font-medium text-slate-700">
+        <span className="text-xs font-medium text-slate-700">
           {pick({ en: 'Surplus-Deficit Matching', id: 'Pencocokan Surplus-Defisit' })}
         </span>
       </div>
@@ -122,14 +122,14 @@ function FieldShiftPreview({ interactive = false }: { interactive?: boolean }) {
         <span className="font-mono-tech font-medium text-slate-800">
           NASA HLS 30m + ECOSTRESS
         </span>
-        <span className="rounded-md bg-sky-50 px-2 py-0.5 text-[11px] font-medium text-sky-900 border border-sky-200">
+        <span className="rounded-md bg-sky-50 px-2 py-0.5 text-xs font-medium text-sky-900 border border-sky-200">
           El Nino Analog
         </span>
       </div>
 
       {/* Satellite plot & phenology visual */}
       <div className="my-3 rounded-lg bg-[#f4f8fc] border border-slate-200/80 p-3 flex flex-col gap-2.5">
-        <div className="flex items-center justify-between text-[11px] text-slate-600">
+        <div className="flex items-center justify-between text-xs text-slate-600">
           <span>Banyumas Study Plot (Karangrau)</span>
           <span className="font-mono-tech text-slate-800">
             {caution === 'caution' ? 'CVaR Risk Guarded' : 'Growth Weighted'}
@@ -157,7 +157,7 @@ function FieldShiftPreview({ interactive = false }: { interactive?: boolean }) {
             strokeWidth="2.4"
           />
         </svg>
-        <div className="grid grid-cols-3 gap-1.5 text-[11px]">
+        <div className="grid grid-cols-3 gap-1.5 text-xs">
           <div className="rounded bg-white px-2 py-1 border border-slate-200/70">
             <span className="block text-slate-500">Season 1</span>
             <span className="font-medium text-slate-900">Padi</span>
@@ -173,7 +173,7 @@ function FieldShiftPreview({ interactive = false }: { interactive?: boolean }) {
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-2 text-[11px]">
+      <div className="flex items-center justify-between gap-2 text-xs">
         {interactive ? (
           <div className="flex gap-1.5">
             <button
@@ -225,14 +225,14 @@ function NgelaprakPreview() {
         <span className="font-mono-tech font-medium text-slate-800">
           Workspace &rarr; .docx + .pdf
         </span>
-        <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700">
+        <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">
           Native AST / GDI
         </span>
       </div>
 
       <div className="my-3 grid grid-cols-2 gap-2.5 flex-1">
         {/* Structured Input Folders */}
-        <div className="rounded-lg bg-slate-50 border border-slate-200/80 p-2.5 flex flex-col justify-between text-[11px]">
+        <div className="rounded-lg bg-slate-50 border border-slate-200/80 p-2.5 flex flex-col justify-between text-xs">
           <span className="font-mono-tech font-medium text-slate-700">
             {pick({ en: 'Auto-Scaffold', id: 'Tata Direktori' })}
           </span>
@@ -241,7 +241,7 @@ function NgelaprakPreview() {
             <li>Code/</li>
             <li>Laprak/screenshots/</li>
           </ul>
-          <span className="text-[10px] text-slate-500">NetBeans · Code::Blocks</span>
+          <span className="text-xs text-slate-500">NetBeans · Code::Blocks</span>
         </div>
 
         {/* Compiled Academic Sheet */}
@@ -254,14 +254,14 @@ function NgelaprakPreview() {
             <div className="h-1.5 w-4/5 rounded-xs bg-sky-500/70 mb-1" />
             <div className="h-1.5 w-2/3 rounded-xs bg-sky-300" />
           </div>
-          <div className="flex items-center justify-between text-[10px] font-mono-tech text-slate-700">
+          <div className="flex items-center justify-between text-xs font-mono-tech text-slate-700">
             <span>LAPRAK.DOCX</span>
             <span className="text-sky-700">PDF OK</span>
           </div>
         </div>
       </div>
 
-      <div className="flex items-center justify-between text-[11px] text-slate-600">
+      <div className="flex items-center justify-between text-xs text-slate-600">
         <span className="font-mono-tech text-slate-500">Python · python-docx</span>
         <span>{pick({ en: 'Zero manual formatting', id: 'Tanpa format manual' })}</span>
       </div>
@@ -278,7 +278,7 @@ function EtalasePreview() {
         <span className="font-mono-tech font-medium text-slate-800">
           Laravel + Livewire
         </span>
-        <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-800 border border-emerald-200">
+        <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-800 border border-emerald-200">
           {pick({ en: '3 Role Views', id: '3 Peran Aktif' })}
         </span>
       </div>
@@ -287,24 +287,24 @@ function EtalasePreview() {
         <div className="rounded-lg border border-slate-200/80 bg-[#f6faf6] p-2.5 flex items-center justify-between">
           <div>
             <p className="text-xs font-semibold text-slate-900">Cabai Merah &amp; Tomat Segar</p>
-            <p className="text-[11px] text-slate-600">Chapter Petani Muda · Panen Minggu Ini</p>
+            <p className="text-xs text-slate-600">Chapter Petani Muda · Panen Minggu Ini</p>
           </div>
-          <span className="rounded bg-white px-2 py-0.5 text-[11px] font-medium text-emerald-800 border border-emerald-200">
+          <span className="rounded bg-white px-2 py-0.5 text-xs font-medium text-emerald-800 border border-emerald-200">
             Ready
           </span>
         </div>
         <div className="rounded-lg border border-slate-200/80 bg-slate-50 p-2.5 flex items-center justify-between">
           <div>
             <p className="text-xs font-semibold text-slate-900">Permintaan Dapur HoReCa</p>
-            <p className="text-[11px] text-slate-600">Bursa Stok Intra-Supply Koperasi</p>
+            <p className="text-xs text-slate-600">Bursa Stok Intra-Supply Koperasi</p>
           </div>
-          <span className="rounded bg-white px-2 py-0.5 text-[11px] font-medium text-slate-700 border border-slate-200">
+          <span className="rounded bg-white px-2 py-0.5 text-xs font-medium text-slate-700 border border-slate-200">
             Matched
           </span>
         </div>
       </div>
 
-      <div className="flex items-center justify-between text-[11px] text-slate-600">
+      <div className="flex items-center justify-between text-xs text-slate-600">
         <span className="font-mono-tech text-slate-500">Petani · HoReCa · Koperasi</span>
         <span>{pick({ en: 'Real-time harvest stock', id: 'Stok panen real-time' })}</span>
       </div>
@@ -321,17 +321,17 @@ function KopiLokaPreview() {
         <span className="font-mono-tech font-medium text-[#3c2415]">
           Single-Origin Roastery
         </span>
-        <span className="rounded-md bg-white px-2 py-0.5 text-[11px] font-medium text-[#7c3e20] border border-[#e5d5c3]">
+        <span className="rounded-md bg-white px-2 py-0.5 text-xs font-medium text-[#7c3e20] border border-[#e5d5c3]">
           1,450 mdpl
         </span>
       </div>
 
       <div className="my-3 rounded-lg bg-white border border-[#e8dccb] p-3 flex flex-col gap-2">
         <div className="flex items-baseline justify-between">
-          <span className="font-display italic text-xl text-[#1e120b]">
+          <span className="font-display italic text-2xl text-[#1e120b]">
             Kopi Loka Reserve
           </span>
-          <span className="font-mono-tech text-[11px] text-[#7c3e20]">Anaerobic Natural</span>
+          <span className="font-mono-tech text-xs text-[#7c3e20]">Anaerobic Natural</span>
         </div>
         {/* Roast profile curve */}
         <svg viewBox="0 0 260 44" className="w-full h-10" aria-hidden="true">
@@ -343,14 +343,14 @@ function KopiLokaPreview() {
           />
           <circle cx="175" cy="12" r="3.5" fill="#1e120b" />
         </svg>
-        <div className="flex flex-wrap gap-1.5 text-[11px] text-[#5c4033]">
+        <div className="flex flex-wrap gap-1.5 text-xs text-[#5c4033]">
           <span className="rounded bg-[#f7efe6] px-2 py-0.5">Dark Cherry</span>
           <span className="rounded bg-[#f7efe6] px-2 py-0.5">Cacao Nib</span>
           <span className="rounded bg-[#f7efe6] px-2 py-0.5">Medium Roast</span>
         </div>
       </div>
 
-      <div className="flex items-center justify-between text-[11px] text-[#6e5143]">
+      <div className="flex items-center justify-between text-xs text-[#6e5143]">
         <span className="font-mono-tech">Origin · Menu · Booking</span>
         <span>{pick({ en: 'Artisanal web craft', id: 'Web roastery artisanal' })}</span>
       </div>

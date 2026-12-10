@@ -11,6 +11,14 @@
   --font-sans: "Onest Variable", "Onest", system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
+  /* 5-role disciplined Type System (12px / 16px / 24px / 36px / 60px) */
+  --type-label: 0.75rem;
+  --type-body: 1rem;
+  --type-subhead: 1.5rem;
+  --type-heading: 2.25rem;
+  --type-display: 3.75rem;
+  --measure-prose: 65ch;
+
   --bg-page: #ffffff;
   --bg-subtle: #f6f8fb;
   --bg-card: #f2f5f9;
@@ -49,6 +57,9 @@ html[data-ink="teal"] {
     background-color: var(--bg-page);
     color: var(--ink);
     font-family: var(--font-sans);
+    font-kerning: normal;
+    font-feature-settings: "kern" 1;
+    font-optical-sizing: auto;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     scroll-behavior: smooth;
@@ -59,7 +70,19 @@ html[data-ink="teal"] {
     background-color: var(--bg-page);
     color: var(--ink);
     font-family: var(--font-sans);
+    font-kerning: normal;
+    font-optical-sizing: auto;
     overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 
   a[href],
@@ -97,6 +120,11 @@ html[data-ink="teal"] {
 
 .font-mono-tech {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.prose-measure {
+  max-width: 65ch;
 }
 
 /* Signature card hover: ::before surface scales 1.025, inner media scales 1.055 */

@@ -9,7 +9,7 @@ export function Footer() {
 
   return (
     <footer className="border-t border-[var(--line-faded)] bg-white px-4 sm:px-8 py-8 mt-16">
-      <div className="mx-auto max-w-[1200px] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs sm:text-sm text-[var(--ink-muted)]">
+      <div className="mx-auto max-w-[1200px] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs sm:text-base text-[var(--ink-muted)]">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <span className="font-medium text-[var(--ink)]">&copy; {new Date().getFullYear()} Satria</span>
           <span>{pick({ en: 'Built with React, TypeScript, and Canvas 2D.', id: 'Dibangun dengan React, TypeScript, dan Canvas 2D.' })}</span>

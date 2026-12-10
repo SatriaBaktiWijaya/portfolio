@@ -32,7 +32,7 @@ export function AskPanel() {
           <h3 className="text-base font-semibold text-[var(--ink)]">
             {pick({ en: 'Ask about my work', id: 'Tanya seputar cara kerja saya' })}
           </h3>
-          <p className="text-sm text-[var(--ink-muted)] mt-0.5">
+          <p className="text-base text-[var(--ink-muted)] mt-0.5">
             {pick({
               en: 'Pick a question below to explore stack choices, workflow, and availability.',
               id: 'Pilih salah satu pertanyaan di bawah untuk melihat stack, alur kerja, dan ketersediaan.',
@@ -63,7 +63,7 @@ export function AskPanel() {
                 type="button"
                 aria-pressed={isActive}
                 onClick={() => handleSelect(item)}
-                className={`min-h-[40px] rounded-full px-4 py-2 text-left text-xs sm:text-sm font-medium transition-all active:scale-[0.98] ${
+                className={`min-h-[40px] rounded-full px-4 py-2 text-left text-xs sm:text-base font-medium transition-all active:scale-[0.98] ${
                   isActive
                     ? 'bg-[#0b0d10] text-white shadow-xs'
                     : 'bg-white text-[var(--ink-muted)] border border-[var(--line-faded)] hover:border-[var(--line-strong)] hover:text-[var(--ink)]'
@@ -82,7 +82,7 @@ export function AskPanel() {
         className="mt-6 rounded-xl border border-[var(--line-faded)] bg-white p-5 sm:p-6 min-h-[140px] flex flex-col justify-between"
       >
         {status === 'thinking' ? (
-          <div className="flex items-center gap-2 text-sm text-[var(--ink-muted)] my-auto">
+          <div className="flex items-center gap-2 text-base text-[var(--ink-muted)] my-auto">
             <span className="inline-block h-2 w-2 rounded-full bg-[var(--sky-deep)] animate-pulse" aria-hidden="true" />
             <span>{pick({ en: 'Fetching note...', id: 'Menyiapkan jawaban...' })}</span>
           </div>
@@ -92,7 +92,7 @@ export function AskPanel() {
               <p className="text-xs font-mono-tech uppercase tracking-wider text-[var(--ink-faint)] mb-2">
                 {pick(selected.question)}
               </p>
-              <p className="text-sm sm:text-base leading-relaxed text-[var(--ink)]">
+              <p className="text-base leading-relaxed text-[var(--ink)]">
                 {pick(selected.answer)}
               </p>
             </div>
@@ -100,7 +100,7 @@ export function AskPanel() {
               <div className="mt-4 pt-3 border-t border-[var(--line-faded)]">
                 <Link
                   to={selected.actionTo}
-                  className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#0077e6] hover:underline underline-offset-4"
+                  className="inline-flex items-center gap-1.5 text-xs sm:text-base font-semibold text-[#0077e6] hover:underline underline-offset-4"
                 >
                   <span>{pick(selected.actionLabel)}</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
