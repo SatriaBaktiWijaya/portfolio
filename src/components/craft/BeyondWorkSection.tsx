@@ -1,14 +1,16 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useLang } from '@/context/LangContext';
 import {
   BEYOND_LINKS,
   BEYOND_PHOTOS,
-  type BeyondDepth,
   type BeyondLinkItem,
-  type BeyondPhotoSlot,
 } from '@/data/beyondWork';
+
+const CARD_COUNT = BEYOND_PHOTOS.length;
+const IDLE_SPEED = 0.11; // rad/s (~57s per full orbit)
+const TWO_PI = Math.PI * 2;
 
 function BrandGlyph({ id }: { id: BeyondLinkItem['id'] }) {
   switch (id) {
@@ -27,10 +29,7 @@ function BrandGlyph({ id }: { id: BeyondLinkItem['id'] }) {
     case 'telkom':
       return (
         <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" aria-hidden="true">
-          <path
-            d="M8 2.4L14 5.5L8 8.6L2 5.5L8 2.4Z"
-            fill="currentColor"
-          />
+          <path d="M8 2.4L14 5.5L8 8.6L2 5.5L8 2.4Z" fill="currentColor" />
           <path
             d="M4.2 7.4V10.8C4.2 11.8 5.9 12.8 8 12.8C10.1 12.8 11.8 11.8 11.8 10.8V7.4"
             stroke="currentColor"
@@ -54,7 +53,7 @@ function InlineBrandLink({ item }: { item: BeyondLinkItem }) {
       href={item.href}
       target="_blank"
       rel="noreferrer"
-      className="group inline-flex items-baseline gap-1 font-semibold text-[var(--ink)] transition-colors hover:text-[var(--sky-deep)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] rounded"
+      className="group pointer-events-auto inline-flex items-baseline gap-1 font-semibold text-[var(--ink)] transition-colors hover:text-[var(--sky-deep)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] rounded"
     >
       <span
         aria-hidden="true"
@@ -69,135 +68,328 @@ function InlineBrandLink({ item }: { item: BeyondLinkItem }) {
   );
 }
 
-function CollageCard({ slot, mobile = false }: { slot: BeyondPhotoSlot; mobile?: boolean }) {
-  const depthStyle =
-    !mobile && slot.depth === 'far'
-      ? 'opacity-45 blur-[1.4px] border-black/5 shadow-sm'
-      : !mobile && slot.depth === 'mid'
-        ? 'opacity-92 border-black/8 shadow-[0_14px_34px_rgba(11,13,16,0.08)]'
-        : 'opacity-100 border-black/10 shadow-[0_20px_48px_rgba(11,13,16,0.12)]';
-
-  return (
-    <div
-      className={`group overflow-hidden border transition-transform duration-500 ease-[cubic-bezier(0.19,1,0.22,1)] ${
-        mobile ? 'relative aspect-[4/3] rounded-[22px]' : `absolute ${slot.desktopClass}`
-      } ${depthStyle} ${
-        slot.depth !== 'far' ? 'pointer-events-auto hover:-translate-y-1 hover:scale-[1.02]' : ''
-      }`}
-      style={{ background: slot.tint }}
-    >
-      {slot.src ? (
-        <img
-          src={slot.src}
-          alt={slot.tag}
-          loading="lazy"
-          className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.19,1,0.22,1)] group-hover:scale-[1.04]"
-        />
-      ) : (
-        <div className="relative flex h-full w-full flex-col justify-between p-3.5 sm:p-4">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-2.5 rounded-[14px] border border-dashed border-black/10"
-          />
-          <span className="relative z-10 font-mono-tech text-xs text-[var(--ink-faint)] tabular-nums">
-            {slot.label}
-          </span>
-          <span className="relative z-10 inline-flex w-fit rounded-full bg-white/78 backdrop-blur-sm border border-black/8 px-2.5 py-0.5 font-mono-tech text-xs text-[var(--ink-muted)]">
-            {slot.tag}
-          </span>
-        </div>
-      )}
-    </div>
-  );
+function normalizeDeltaAngle(diff: number): number {
+  let d = diff % TWO_PI;
+  if (d > Math.PI) d -= TWO_PI;
+  if (d < -Math.PI) d += TWO_PI;
+  return d;
 }
 
 export function BeyondWorkSection() {
   const { lang, pick } = useLang();
   const sectionRef = useRef<HTMLElement | null>(null);
-  const farRef = useRef<HTMLDivElement | null>(null);
-  const midRef = useRef<HTMLDivElement | null>(null);
-  const nearRef = useRef<HTMLDivElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
-  // Subtle GPU depth parallax across the 3 collage tiers as you scroll past
+  // Imperative animation state (zero React re-renders per frame)
+  const angleRef = useRef<number>(0.22);
+  const velRef = useRef<number>(IDLE_SPEED);
+  const targetAngleRef = useRef<number | null>(null);
+  const hoveredIdxRef = useRef<number>(-1);
+  const hoverBoostRef = useRef<number[]>(Array(CARD_COUNT).fill(0));
+  const depthListRef = useRef<number[]>(Array(CARD_COUNT).fill(0.5));
+  const tiltRef = useRef<{ x: number; y: number; tx: number; ty: number }>({
+    x: 0,
+    y: 0,
+    tx: 0,
+    ty: 0,
+  });
+  const dragRef = useRef<{
+    active: boolean;
+    captured: boolean;
+    pointerId: number;
+    lastX: number;
+    moved: number;
+    lastTime: number;
+  }>({
+    active: false,
+    captured: false,
+    pointerId: -1,
+    lastX: 0,
+    moved: 0,
+    lastTime: 0,
+  });
+  const inViewRef = useRef<boolean>(false);
+  const lightboxOpenRef = useRef<boolean>(false);
+
+  const [dragging, setDragging] = useState(false);
+  const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
+
   useEffect(() => {
+    lightboxOpenRef.current = selectedIdx !== null;
+  }, [selectedIdx]);
+
+  // Close lightbox on Escape / step with Left/Right arrows
+  useEffect(() => {
+    if (selectedIdx === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedIdx(null);
+      else if (e.key === 'ArrowRight') {
+        setSelectedIdx((prev) => (prev === null ? null : (prev + 1) % CARD_COUNT));
+      } else if (e.key === 'ArrowLeft') {
+        setSelectedIdx((prev) =>
+          prev === null ? null : (prev - 1 + CARD_COUNT) % CARD_COUNT,
+        );
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [selectedIdx]);
+
+  // 60fps imperative 3D elliptical orbit engine (pauses automatically offscreen)
+  useEffect(() => {
+    const section = sectionRef.current;
+    const stage = stageRef.current;
+    if (!section || !stage) return;
+
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) return;
-
     let rafId = 0;
+    let lastTs = 0;
 
-    const update = () => {
+    const layoutFrame = (dt: number) => {
+      const w = stage.clientWidth || 1000;
+      const h = stage.clientHeight || 720;
+      const isDesktop = w >= 768;
+
+      // Orbit geometry: surrounds centered copy on desktop; compact horizontal 3D ring on mobile
+      const cx = w / 2;
+      const cy = isDesktop ? h * 0.51 : h * 0.52;
+      const rx = isDesktop ? Math.min(w * 0.41, 495) : w * 0.39;
+      const ry = isDesktop ? h * 0.31 : h * 0.22;
+      const baseCardScale = isDesktop ? (w < 1024 ? 0.82 : 1) : 0.62;
+
+      // Update orbit angle (drag -> target glide -> smooth momentum -> calm idle drift)
+      if (!dragRef.current.active) {
+        if (targetAngleRef.current !== null) {
+          const diff = normalizeDeltaAngle(targetAngleRef.current - angleRef.current);
+          if (Math.abs(diff) < 0.004) {
+            angleRef.current = targetAngleRef.current;
+            targetAngleRef.current = null;
+            velRef.current = prefersReduced ? 0 : IDLE_SPEED * 0.4;
+          } else {
+            angleRef.current += diff * Math.min(1, dt * 6.5);
+          }
+        } else {
+          const targetVel =
+            prefersReduced || hoveredIdxRef.current !== -1 || lightboxOpenRef.current
+              ? 0
+              : IDLE_SPEED;
+          const damp = Math.pow(0.06, dt);
+          velRef.current = targetVel + (velRef.current - targetVel) * damp;
+          angleRef.current += velRef.current * dt;
+        }
+      }
+
+      // Smooth pointer parallax tilt
+      const tilt = tiltRef.current;
+      const tiltLerp = Math.min(1, dt * 5.5);
+      tilt.x += (tilt.tx - tilt.x) * tiltLerp;
+      tilt.y += (tilt.ty - tilt.y) * tiltLerp;
+
+      const baseAngle = angleRef.current;
+
+      for (let i = 0; i < CARD_COUNT; i++) {
+        const el = cardRefs.current[i];
+        if (!el) continue;
+
+        const slot = BEYOND_PHOTOS[i];
+        const theta = baseAngle + (i / CARD_COUNT) * TWO_PI;
+        const cos = Math.cos(theta);
+        const sin = Math.sin(theta);
+
+        // depth: 0 = farthest back behind headline, 1 = closest foreground at bottom arc
+        const depth = (sin + 1) / 2;
+        depthListRef.current[i] = depth;
+
+        // Smooth per-card hover lift & boost
+        const targetBoost = hoveredIdxRef.current === i && !dragRef.current.active ? 1 : 0;
+        const curBoost = hoverBoostRef.current[i];
+        const boost = curBoost + (targetBoost - curBoost) * Math.min(1, dt * 11);
+        hoverBoostRef.current[i] = boost;
+
+        const cardW = slot.width * baseCardScale;
+        const cardH = slot.height * baseCardScale;
+
+        const depthScale = 0.6 + depth * 0.42;
+        const finalScale = depthScale * (1 + boost * 0.09);
+
+        const parallaxX = tilt.x * (0.25 + depth * 0.9);
+        const parallaxY = tilt.y * (0.2 + depth * 0.75);
+
+        const px = cx + cos * rx - cardW / 2 + parallaxX;
+        const py =
+          cy +
+          sin * ry +
+          slot.yJitter * baseCardScale * (0.5 + depth * 0.5) -
+          cardH / 2 +
+          parallaxY -
+          boost * 10;
+
+        // Back half sits cleanly behind center copy (z=15); front half sweeps above (z=17..28)
+        const z =
+          boost > 0.35
+            ? 29
+            : depth < 0.46
+              ? Math.round(2 + depth * 18)
+              : Math.round(17 + (depth - 0.46) * 20);
+
+        // Soft atmospheric depth-of-field behind text, crisp in foreground
+        const baseOpacity =
+          depth < 0.46 ? 0.24 + (depth / 0.46) * 0.62 : 0.86 + ((depth - 0.46) / 0.54) * 0.14;
+        const opacity = Math.min(1, baseOpacity + boost * 0.25);
+
+        const blurPx =
+          depth < 0.42 && boost < 0.2
+            ? ((0.42 - depth) / 0.42) * (isDesktop ? 2.1 : 1.4)
+            : 0;
+
+        el.style.width = `${cardW.toFixed(1)}px`;
+        el.style.height = `${cardH.toFixed(1)}px`;
+        el.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0) scale(${finalScale.toFixed(3)})`;
+        el.style.opacity = opacity.toFixed(3);
+        el.style.zIndex = String(z);
+        el.style.filter = blurPx > 0.08 ? `blur(${blurPx.toFixed(2)}px)` : 'none';
+      }
+    };
+
+    const tick = (ts: number) => {
       rafId = 0;
-      const el = sectionRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const vh = window.innerHeight || 1;
-      const progress = Math.max(
-        -1,
-        Math.min(1, (rect.top + rect.height / 2 - vh / 2) / (vh * 0.85)),
-      );
+      if (!inViewRef.current) return;
+      const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+      lastTs = ts;
+      layoutFrame(dt);
+      rafId = requestAnimationFrame(tick);
+    };
 
-      if (farRef.current) {
-        farRef.current.style.transform = `translate3d(0, ${(progress * 12).toFixed(1)}px, 0)`;
-      }
-      if (midRef.current) {
-        midRef.current.style.transform = `translate3d(0, ${(progress * 24).toFixed(1)}px, 0)`;
-      }
-      if (nearRef.current) {
-        nearRef.current.style.transform = `translate3d(0, ${(progress * 38).toFixed(1)}px, 0)`;
+    const startLoop = () => {
+      if (!rafId && inViewRef.current) {
+        lastTs = 0;
+        rafId = requestAnimationFrame(tick);
       }
     };
 
-    const onScroll = () => {
-      if (!rafId) rafId = requestAnimationFrame(update);
-    };
+    // Paint initial static frame immediately
+    layoutFrame(0);
 
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
+    const io = new IntersectionObserver(
+      (entries) => {
+        const vis = entries.some((e) => e.isIntersecting);
+        inViewRef.current = vis;
+        if (vis) {
+          startLoop();
+        } else if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      },
+      { rootMargin: '140px 0px' },
+    );
+    io.observe(section);
+
+    const ro = new ResizeObserver(() => {
+      layoutFrame(0);
+    });
+    ro.observe(stage);
+
     return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      io.disconnect();
+      ro.disconnect();
+      if (rafId) cancelAnimationFrame(rafId);
     };
   }, []);
 
-  const byDepth = (depth: BeyondDepth) => BEYOND_PHOTOS.filter((p) => p.depth === depth);
-  const mobilePhotos = BEYOND_PHOTOS.filter((p) => p.featuredOnMobile);
+  const handleStagePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    const target = e.target as HTMLElement;
+    if (target.closest('a')) return;
+
+    targetAngleRef.current = null;
+    dragRef.current = {
+      active: true,
+      captured: false,
+      pointerId: e.pointerId,
+      lastX: e.clientX,
+      moved: 0,
+      lastTime: performance.now(),
+    };
+  };
+
+  const handleStagePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const stage = stageRef.current;
+    if (stage) {
+      const rect = stage.getBoundingClientRect();
+      const nx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
+      const ny = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
+      tiltRef.current.tx = -nx * 14;
+      tiltRef.current.ty = -ny * 10;
+    }
+
+    if (!dragRef.current.active || dragRef.current.pointerId !== e.pointerId) return;
+    const now = performance.now();
+    const dx = e.clientX - dragRef.current.lastX;
+    const dt = Math.max(0.008, (now - dragRef.current.lastTime) / 1000);
+    dragRef.current.lastX = e.clientX;
+    dragRef.current.lastTime = now;
+    dragRef.current.moved += Math.abs(dx);
+
+    // Capture pointer only once drag threshold is crossed so simple card clicks always fire cleanly
+    if (!dragRef.current.captured && dragRef.current.moved > 5) {
+      dragRef.current.captured = true;
+      setDragging(true);
+      e.currentTarget.setPointerCapture(e.pointerId);
+    }
+
+    if (!dragRef.current.captured) return;
+
+    const deltaAngle = dx * 0.0046;
+    angleRef.current += deltaAngle;
+    const rawVel = deltaAngle / dt;
+    velRef.current = Math.max(-3.2, Math.min(3.2, rawVel * 0.65));
+  };
+
+  const handleStagePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragRef.current.active || dragRef.current.pointerId !== e.pointerId) return;
+    const wasCaptured = dragRef.current.captured;
+    dragRef.current.active = false;
+    dragRef.current.captured = false;
+    if (wasCaptured) {
+      setDragging(false);
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+    }
+  };
+
+  const handleStagePointerLeave = () => {
+    tiltRef.current.tx = 0;
+    tiltRef.current.ty = 0;
+    hoveredIdxRef.current = -1;
+  };
+
+  const handleCardClick = (index: number) => {
+    // Ignore click if user was dragging the orbit
+    if (dragRef.current.moved > 6) return;
+
+    const depth = depthListRef.current[index] ?? 0.5;
+    if (depth < 0.45) {
+      // Smoothly bring distant back-arc card to the front spotlight
+      targetAngleRef.current = Math.PI / 2 - (index / CARD_COUNT) * TWO_PI;
+    } else {
+      setSelectedIdx(index);
+    }
+  };
+
+  const selectedSlot = selectedIdx !== null ? BEYOND_PHOTOS[selectedIdx] : null;
 
   return (
     <section
       ref={sectionRef}
       id="beyond"
       aria-label={pick({ en: 'Beyond work', id: 'Di luar proyek' })}
-      className="relative mx-auto w-full max-w-[1320px] px-4 sm:px-8 pt-28 sm:pt-36 pb-8"
+      className="relative mx-auto w-full max-w-[1320px] px-4 sm:px-8 pt-28 sm:pt-36 pb-10"
     >
-      <div className="relative flex flex-col items-center justify-center md:min-h-[680px] lg:min-h-[760px]">
-        {/* Desktop 3-tier organic photo collage framing the centered copy */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none hidden md:block absolute inset-0 overflow-visible"
-        >
-          <div ref={farRef} className="absolute inset-0 z-[1] will-change-transform">
-            {byDepth('far').map((slot) => (
-              <CollageCard key={slot.id} slot={slot} />
-            ))}
-          </div>
-
-          <div ref={midRef} className="absolute inset-0 z-[2] pointer-events-none will-change-transform">
-            {byDepth('mid').map((slot) => (
-              <CollageCard key={slot.id} slot={slot} />
-            ))}
-          </div>
-
-          <div ref={nearRef} className="absolute inset-0 z-[3] pointer-events-none will-change-transform">
-            {byDepth('near').map((slot) => (
-              <CollageCard key={slot.id} slot={slot} />
-            ))}
-          </div>
-        </div>
-
-        {/* Centered Editorial Copy + Inline Brand-Badge Hyperlinks */}
-        <div className="relative z-10 mx-auto max-w-[520px] text-center md:-mt-20 lg:-mt-24 px-4 py-6 rounded-3xl bg-white/72 md:bg-transparent backdrop-blur-[2px] md:backdrop-blur-none">
+      <div className="relative flex flex-col items-center md:justify-center md:min-h-[700px] lg:min-h-[770px]">
+        {/* Centered Editorial Copy + Inline Brand-Badge Hyperlinks (z-15: above back arc, clear of front arc) */}
+        <div className="pointer-events-none relative z-[15] mx-auto max-w-[500px] text-center md:-mt-20 lg:-mt-24 px-4 py-4">
           <h2
             className="font-display italic font-medium leading-[0.98] tracking-[-0.025em] text-[var(--ink)] flex flex-col items-center"
             style={{ fontSize: 'clamp(3.25rem, 6.8vw, 5.5rem)' }}
@@ -231,7 +423,7 @@ export function BeyondWorkSection() {
           </p>
 
           {/* Paired CTA Pill (matches reference "More about me" + circular arrow) */}
-          <div className="mt-7 inline-flex items-center gap-1.5">
+          <div className="pointer-events-auto mt-7 inline-flex items-center gap-1.5">
             <Link
               to="/about"
               className="group inline-flex min-h-[44px] items-center rounded-full bg-[#0b0d10] px-5 py-2.5 text-base font-medium text-white transition-colors hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
@@ -251,13 +443,151 @@ export function BeyondWorkSection() {
           </div>
         </div>
 
-        {/* Clean 2-column photo grid on mobile screens (< md) */}
-        <div className="mt-8 grid w-full grid-cols-2 gap-3 md:hidden">
-          {mobilePhotos.map((slot) => (
-            <CollageCard key={slot.id} slot={slot} mobile />
+        {/* Interactive 3D Orbiting Stage (full surround on desktop; compact swipeable 3D ring below copy on mobile) */}
+        <div
+          ref={stageRef}
+          onPointerDown={handleStagePointerDown}
+          onPointerMove={handleStagePointerMove}
+          onPointerUp={handleStagePointerUp}
+          onPointerCancel={handleStagePointerUp}
+          onPointerLeave={handleStagePointerLeave}
+          className={`relative mt-4 h-[270px] w-full md:mt-0 md:h-auto md:absolute md:inset-0 select-none touch-pan-y ${
+            dragging ? 'cursor-grabbing' : 'cursor-grab'
+          }`}
+        >
+          {BEYOND_PHOTOS.map((slot, index) => (
+            <button
+              key={slot.id}
+              ref={(el) => {
+                cardRefs.current[index] = el;
+              }}
+              type="button"
+              onMouseEnter={() => {
+                hoveredIdxRef.current = index;
+              }}
+              onMouseLeave={() => {
+                if (hoveredIdxRef.current === index) hoveredIdxRef.current = -1;
+              }}
+              onFocus={() => {
+                hoveredIdxRef.current = index;
+              }}
+              onBlur={() => {
+                if (hoveredIdxRef.current === index) hoveredIdxRef.current = -1;
+              }}
+              onClick={() => handleCardClick(index)}
+              aria-label={`${slot.tag}: ${pick(slot.caption)}`}
+              className="group absolute left-0 top-0 overflow-hidden rounded-[22px] sm:rounded-[24px] border border-black/10 text-left shadow-[0_18px_42px_rgba(11,13,16,0.11)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sky-deep)] will-change-transform"
+              style={{ background: slot.tint }}
+            >
+              {slot.src ? (
+                <img
+                  src={slot.src}
+                  alt={slot.tag}
+                  draggable={false}
+                  loading="lazy"
+                  className="h-full w-full object-cover pointer-events-none"
+                />
+              ) : (
+                <div className="relative flex h-full w-full flex-col justify-between p-3 sm:p-4 pointer-events-none">
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-2.5 rounded-[14px] border border-dashed border-black/10"
+                  />
+                  <span className="relative z-10 font-mono-tech text-xs text-[var(--ink-faint)] tabular-nums">
+                    {slot.label}
+                  </span>
+                  <span className="relative z-10 inline-flex w-fit rounded-full bg-white/82 backdrop-blur-sm border border-black/8 px-2.5 py-0.5 font-mono-tech text-xs text-[var(--ink-muted)]">
+                    {slot.tag}
+                  </span>
+                </div>
+              )}
+            </button>
           ))}
         </div>
       </div>
+
+      {/* Focused Card Preview Lightbox (click any foreground card) */}
+      {selectedSlot && selectedIdx !== null && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={selectedSlot.tag}
+          onClick={() => setSelectedIdx(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-sm p-4 sm:p-8"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-[540px] overflow-hidden rounded-[28px] border border-white/15 bg-white shadow-[0_32px_90px_rgba(11,13,16,0.35)]"
+          >
+            <div
+              className="relative aspect-[4/3] w-full overflow-hidden"
+              style={{ background: selectedSlot.tint }}
+            >
+              {selectedSlot.src ? (
+                <img
+                  src={selectedSlot.src}
+                  alt={selectedSlot.tag}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="relative flex h-full w-full flex-col items-center justify-center p-8 text-center">
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-5 rounded-2xl border border-dashed border-black/12"
+                  />
+                  <span className="font-display italic text-4xl text-[var(--ink)]">
+                    {selectedSlot.tag}
+                  </span>
+                  <span className="mt-2 font-mono-tech text-xs uppercase tracking-wider text-[var(--ink-faint)]">
+                    Placeholder · /media/{selectedSlot.id}.webp
+                  </span>
+                </div>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setSelectedIdx(null)}
+                aria-label={pick({ en: 'Close preview', id: 'Tutup pratinjau' })}
+                className="absolute top-4 right-4 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-[#0b0d10] shadow-md hover:bg-white transition-colors"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="flex items-center justify-between gap-4 p-5 sm:p-6">
+              <div className="min-w-0">
+                <span className="font-mono-tech text-xs uppercase tracking-wider text-[var(--ink-faint)] tabular-nums">
+                  {selectedSlot.label} / {String(CARD_COUNT).padStart(2, '0')} · {selectedSlot.tag}
+                </span>
+                <p className="mt-1 text-base text-[var(--ink)] leading-relaxed">
+                  {pick(selectedSlot.caption)}
+                </p>
+              </div>
+
+              <div className="flex shrink-0 items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSelectedIdx((selectedIdx - 1 + CARD_COUNT) % CARD_COUNT)
+                  }
+                  aria-label={pick({ en: 'Previous photo', id: 'Foto sebelumnya' })}
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--line-strong)] bg-white text-[var(--ink)] hover:bg-[var(--bg-subtle)] transition-colors"
+                >
+                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedIdx((selectedIdx + 1) % CARD_COUNT)}
+                  aria-label={pick({ en: 'Next photo', id: 'Foto berikutnya' })}
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--line-strong)] bg-white text-[var(--ink)] hover:bg-[var(--bg-subtle)] transition-colors"
+                >
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

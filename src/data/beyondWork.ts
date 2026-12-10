@@ -1,16 +1,16 @@
-export type BeyondDepth = 'far' | 'mid' | 'near';
-
 export interface BeyondPhotoSlot {
   id: string;
   label: string;
   tag: string;
+  caption: { en: string; id: string };
   src?: string;
-  depth: BeyondDepth;
-  /** Desktop positioning & dimensions inside the 1280px collage stage */
-  desktopClass: string;
+  /** Desktop card dimensions in px for organic scrapbook proportions */
+  width: number;
+  height: number;
+  /** Subtle vertical offset (px) to avoid mechanical uniformity */
+  yJitter: number;
   /** Soft editorial placeholder palette until real photo is dropped in */
   tint: string;
-  featuredOnMobile?: boolean;
 }
 
 export interface BeyondLinkItem {
@@ -38,123 +38,138 @@ export const BEYOND_LINKS: Record<BeyondLinkItem['id'], BeyondLinkItem> = {
 };
 
 /**
- * Collage slots surrounding the centered "Beyond work" copy.
+ * 10 orbiting collage slots surrounding the centered "Beyond work" copy.
  * Drop real images into public/media/ and set `src: '/media/beyond-XX.webp'` to replace placeholders.
  */
 export const BEYOND_PHOTOS: BeyondPhotoSlot[] = [
-  // Far depth tier (soft, distant, peeks behind top & outer edges)
   {
     id: 'beyond-01',
     label: '01',
-    tag: 'Community',
-    depth: 'far',
-    desktopClass: 'left-[26%] top-[10%] w-[142px] h-[94px] rounded-[20px]',
-    tint: 'linear-gradient(135deg, #e0f2fe 0%, #f1f5f9 100%)',
+    tag: 'GDGoC TUP',
+    caption: {
+      en: 'Co-leading community sessions at GDG On Campus Telkom University Purwokerto.',
+      id: 'Menjadi Co-Lead dan menggerakkan sesi komunitas di GDG On Campus Telkom University Purwokerto.',
+    },
+    width: 176,
+    height: 224,
+    yJitter: -10,
+    tint: 'linear-gradient(160deg, #bae6fd 0%, #e0f2fe 50%, #f8fafc 100%)',
   },
   {
     id: 'beyond-02',
     label: '02',
-    tag: 'Stage',
-    depth: 'far',
-    desktopClass: 'left-[45%] top-[2%] w-[124px] h-[142px] rounded-[22px]',
-    tint: 'linear-gradient(155deg, #dbeafe 0%, #f8fafc 100%)',
+    tag: 'Workshop',
+    caption: {
+      en: 'Hands-on web engineering workshops with student developers.',
+      id: 'Workshop praktis pengembangan web bersama developer mahasiswa.',
+    },
+    width: 204,
+    height: 142,
+    yJitter: 14,
+    tint: 'linear-gradient(135deg, #f1f5f9 0%, #dbeafe 100%)',
   },
   {
     id: 'beyond-03',
     label: '03',
-    tag: 'Studio',
-    depth: 'far',
-    desktopClass: 'right-[26%] top-[12%] w-[138px] h-[92px] rounded-[20px]',
-    tint: 'linear-gradient(135deg, #f1f5f9 0%, #e0f2fe 100%)',
+    tag: 'SE Telkom',
+    caption: {
+      en: 'Software Engineering coursework, labs, and late-night project builds.',
+      id: 'Perkuliahan S1 Software Engineering, praktikum, dan proyek bersama teman kampus.',
+    },
+    width: 184,
+    height: 136,
+    yJitter: -8,
+    tint: 'linear-gradient(145deg, #e0f2fe 0%, #f1f5f9 100%)',
   },
   {
     id: 'beyond-04',
     label: '04',
-    tag: 'Campus',
-    depth: 'far',
-    desktopClass: 'left-[13%] top-[20%] w-[148px] h-[112px] rounded-[22px]',
-    tint: 'linear-gradient(145deg, #e2e8f0 0%, #f8fafc 100%)',
+    tag: 'Groupy Vid',
+    caption: {
+      en: 'Storyboarding and shooting short product videos around Groupy.',
+      id: 'Menyusun konsep dan merekam video kreatif seputar Groupy.',
+    },
+    width: 174,
+    height: 222,
+    yJitter: 12,
+    tint: 'linear-gradient(165deg, #dbeafe 0%, #ede9fe 52%, #f8fafc 100%)',
   },
   {
     id: 'beyond-05',
     label: '05',
-    tag: 'Backstage',
-    depth: 'far',
-    desktopClass: 'right-[12%] top-[18%] w-[150px] h-[114px] rounded-[22px]',
-    tint: 'linear-gradient(145deg, #e0f2fe 0%, #eef2ff 100%)',
+    tag: 'On Set',
+    caption: {
+      en: 'Behind the camera capturing motion, pacing, and lighting.',
+      id: 'Di balik kamera mengatur ritme, pencahayaan, dan framing video.',
+    },
+    width: 198,
+    height: 138,
+    yJitter: -12,
+    tint: 'linear-gradient(135deg, #e2e8f0 0%, #f8fafc 100%)',
   },
-
-  // Mid depth tier (framing left & right flanks cleanly)
   {
     id: 'beyond-06',
     label: '06',
-    tag: 'GDGoC TUP',
-    depth: 'mid',
-    desktopClass: 'left-[4%] top-[24%] w-[174px] h-[206px] rounded-[24px]',
-    tint: 'linear-gradient(160deg, #dbeafe 0%, #e0f2fe 52%, #f8fafc 100%)',
-    featuredOnMobile: true,
+    tag: 'Community',
+    caption: {
+      en: 'Sharing ideas and shipping demos with fellow campus builders.',
+      id: 'Berbagi ide dan demo produk bareng sesama builder di kampus.',
+    },
+    width: 170,
+    height: 206,
+    yJitter: 8,
+    tint: 'linear-gradient(155deg, #e0f2fe 0%, #dbeafe 100%)',
   },
   {
     id: 'beyond-07',
     label: '07',
-    tag: 'Workshop',
-    depth: 'mid',
-    desktopClass: 'left-[2%] top-[53%] w-[186px] h-[138px] rounded-[24px]',
-    tint: 'linear-gradient(135deg, #f1f5f9 0%, #dbeafe 100%)',
-    featuredOnMobile: true,
+    tag: 'Coffee Fuel',
+    caption: {
+      en: 'Quiet espresso sessions sketching interfaces and architecture.',
+      id: 'Sesi ngopi santai sambil merancang antarmuka dan arsitektur sistem.',
+    },
+    width: 196,
+    height: 136,
+    yJitter: -14,
+    tint: 'linear-gradient(135deg, #f8fafc 0%, #e0f2fe 100%)',
   },
   {
     id: 'beyond-08',
     label: '08',
-    tag: 'Groupy Vid',
-    depth: 'mid',
-    desktopClass: 'right-[4%] top-[24%] w-[176px] h-[196px] rounded-[24px]',
-    tint: 'linear-gradient(155deg, #e0f2fe 0%, #ede9fe 100%)',
-    featuredOnMobile: true,
+    tag: 'Training',
+    caption: {
+      en: 'Resetting focus between sprints with consistent strength training.',
+      id: 'Menjaga fokus dan stamina di sela sprint proyek lewat latihan rutin.',
+    },
+    width: 172,
+    height: 214,
+    yJitter: 10,
+    tint: 'linear-gradient(160deg, #dbeafe 0%, #f1f5f9 100%)',
   },
   {
     id: 'beyond-09',
     label: '09',
-    tag: 'SE Telkom',
-    depth: 'mid',
-    desktopClass: 'right-[2%] top-[52%] w-[186px] h-[142px] rounded-[24px]',
-    tint: 'linear-gradient(135deg, #f8fafc 0%, #dbeafe 100%)',
-    featuredOnMobile: true,
+    tag: 'Stage',
+    caption: {
+      en: 'Speaking and mentoring on frontend craft and shipping mindset.',
+      id: 'Berbagi materi seputar frontend craft dan pola pikir mengeksekusi produk.',
+    },
+    width: 202,
+    height: 140,
+    yJitter: -6,
+    tint: 'linear-gradient(135deg, #e0f2fe 0%, #eef2ff 100%)',
   },
-
-  // Foreground depth tier (crisp hero moments forming the lower U-arc)
   {
     id: 'beyond-10',
     label: '10',
-    tag: 'Co-Lead',
-    depth: 'near',
-    desktopClass: 'left-[17%] bottom-[4%] w-[198px] h-[248px] rounded-[26px]',
-    tint: 'linear-gradient(165deg, #bae6fd 0%, #e0f2fe 48%, #f8fafc 100%)',
-    featuredOnMobile: true,
-  },
-  {
-    id: 'beyond-11',
-    label: '11',
-    tag: 'Builders',
-    depth: 'near',
-    desktopClass: 'left-[35%] bottom-[9%] w-[184px] h-[126px] rounded-[24px]',
-    tint: 'linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%)',
-  },
-  {
-    id: 'beyond-12',
-    label: '12',
-    tag: 'On Set',
-    depth: 'near',
-    desktopClass: 'right-[33%] bottom-[6%] w-[194px] h-[134px] rounded-[24px]',
-    tint: 'linear-gradient(135deg, #e0f2fe 0%, #f1f5f9 100%)',
-  },
-  {
-    id: 'beyond-13',
-    label: '13',
-    tag: 'Daily Fuel',
-    depth: 'near',
-    desktopClass: 'right-[15%] bottom-[2%] w-[198px] h-[252px] rounded-[26px]',
-    tint: 'linear-gradient(165deg, #dbeafe 0%, #f0f9ff 55%, #f8fafc 100%)',
-    featuredOnMobile: true,
+    tag: 'Daily Notes',
+    caption: {
+      en: 'Snapshots from events, side quests, and nights out with the team.',
+      id: 'Potongan momen dari event, eksperimen, dan kumpul bareng tim.',
+    },
+    width: 186,
+    height: 134,
+    yJitter: 12,
+    tint: 'linear-gradient(145deg, #f1f5f9 0%, #e0f2fe 100%)',
   },
 ];
