@@ -4,6 +4,7 @@ interface RecordingProps {
   src: string;
   poster?: string;
   playMode?: 'viewport' | 'hover' | 'always';
+  playbackRate?: number;
   className?: string;
   aspectRatio?: string;
 }
@@ -18,6 +19,7 @@ export function Recording({
   src,
   poster,
   playMode = 'viewport',
+  playbackRate = 0.72,
   className = '',
   aspectRatio = '16 / 10',
 }: RecordingProps) {
@@ -28,8 +30,15 @@ export function Recording({
     const video = videoRef.current;
     if (!video) return;
 
+    const applyRate = () => {
+      video.defaultPlaybackRate = playbackRate;
+      video.playbackRate = playbackRate;
+    };
+    applyRate();
+
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const play = () => {
+      applyRate();
       void video.play().catch(() => {});
     };
     const pause = () => video.pause();
@@ -81,7 +90,7 @@ export function Recording({
       document.removeEventListener('visibilitychange', sync);
       pause();
     };
-  }, [playMode, src]);
+  }, [playMode, playbackRate, src]);
 
   return (
     <div
@@ -108,7 +117,14 @@ export function Recording({
         aria-hidden="true"
         width={1280}
         height={800}
-        onPlaying={() => setIsMoving(true)}
+        onLoadedMetadata={(e) => {
+          e.currentTarget.defaultPlaybackRate = playbackRate;
+          e.currentTarget.playbackRate = playbackRate;
+        }}
+        onPlaying={(e) => {
+          e.currentTarget.playbackRate = playbackRate;
+          setIsMoving(true);
+        }}
         style={{
           opacity: isMoving ? 1 : 0,
           transition: 'opacity 220ms cubic-bezier(0.22, 1, 0.36, 1)',
