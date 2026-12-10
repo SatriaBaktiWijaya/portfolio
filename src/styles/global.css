@@ -240,47 +240,38 @@ html[data-ink="teal"] {
   }
 }
 
-/* Hero 3-State Background: pure sky at rest -> stepped fall lines on scroll -> props bloom out of portrait head */
+/* Hero 3-State Background: pure sky at rest -> stepped fall lines on scroll -> calm props reveal on portrait hover */
 .mind-bloom-wash {
   opacity: 0;
-  transform: scale(0.84);
-  transform-origin: var(--origin-x, 50%) var(--origin-y, 50%);
   background:
-    radial-gradient(ellipse 54% 48% at 50% 50%, rgba(255, 255, 255, 0.95) 34%, rgba(255, 255, 255, 0.48) 68%, transparent 100%),
-    radial-gradient(circle 44vmax at var(--origin-x, 50%) var(--origin-y, 50%), transparent 16%, color-mix(in srgb, var(--sky-pale) 64%, transparent) 46%, transparent 74%),
-    radial-gradient(circle at 12% 18%, color-mix(in srgb, var(--sky-pale) 46%, transparent) 0%, transparent 44%),
-    radial-gradient(circle at 88% 82%, color-mix(in srgb, var(--sky-pale) 46%, transparent) 0%, transparent 44%);
-  transition:
-    opacity 220ms var(--ease-out-expo) 0ms,
-    transform 240ms var(--ease-out-expo) 0ms;
-  will-change: transform, opacity;
+    radial-gradient(ellipse 56% 50% at 50% 50%, rgba(255, 255, 255, 0.96) 36%, rgba(255, 255, 255, 0.5) 72%, transparent 100%),
+    radial-gradient(circle at 12% 18%, color-mix(in srgb, var(--sky-pale) 55%, transparent) 0%, transparent 46%),
+    radial-gradient(circle at 88% 82%, color-mix(in srgb, var(--sky-pale) 55%, transparent) 0%, transparent 46%);
+  transition: opacity 220ms var(--ease-out-expo) 0ms;
 }
 
 .mind-bloom-root.is-active .mind-bloom-wash {
   opacity: 1;
-  transform: scale(1);
-  transition:
-    opacity 440ms var(--ease-out-expo) 75ms,
-    transform 540ms var(--ease-out-expo) 75ms;
+  transition: opacity 420ms var(--ease-out-expo) 60ms;
 }
 
 .mind-bloom-item {
   opacity: 0;
-  transform: translate3d(var(--from-x, 0px), var(--from-y, 0px), 0) scale(0.28) rotate(0deg);
+  transform: translate3d(var(--from-x, 0px), var(--from-y, 0px), 0) scale(0.95) rotate(0deg);
   transition:
-    opacity 190ms var(--ease-out-expo),
-    transform 250ms var(--ease-out-expo);
+    opacity 200ms var(--ease-out-expo),
+    transform 240ms var(--ease-out-expo);
   transition-delay: 0ms;
   will-change: transform, opacity;
 }
 
 .mind-bloom-root.is-active .mind-bloom-item {
-  opacity: 0.95;
+  opacity: 0.94;
   transform: translate3d(0, 0, 0) scale(1) rotate(var(--rest-rot, 0deg));
   transition:
-    opacity 340ms var(--ease-out-expo),
-    transform 560ms var(--ease-out-expo);
-  transition-delay: calc(95ms + var(--bloom-delay, 0ms));
+    opacity 380ms var(--ease-out-expo),
+    transform 460ms var(--ease-out-expo);
+  transition-delay: calc(80ms + var(--bloom-delay, 0ms));
 }
 
 @keyframes mind-float {

@@ -72,24 +72,7 @@ export function ScrollHero() {
       skyDissolveRef.current = 0;
       portraitRevealRef.current = 1;
       setPortraitVisible(true);
-
-      const syncReducedOrigin = () => {
-        const sticky = stickyRef.current;
-        const slot = slotRef.current;
-        if (!sticky || !slot) return;
-        const sRect = sticky.getBoundingClientRect();
-        const slRect = slot.getBoundingClientRect();
-        mindBloomRef.current?.setOrigin(
-          slRect.left - sRect.left + slRect.width / 2,
-          slRect.top - sRect.top + slRect.height / 2,
-        );
-      };
-      const t = window.setTimeout(syncReducedOrigin, 30);
-      window.addEventListener('resize', syncReducedOrigin);
-      return () => {
-        window.clearTimeout(t);
-        window.removeEventListener('resize', syncReducedOrigin);
-      };
+      return;
     }
 
     let rafId = 0;
@@ -182,9 +165,6 @@ export function ScrollHero() {
           layer.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
           layer.style.pointerEvents = p >= 0.24 ? 'auto' : 'none';
           layer.style.visibility = p >= 0.21 ? 'visible' : 'hidden';
-
-          // Keep MindBloom launch origin locked to Satria's live head center
-          mindBloomRef.current?.setOrigin(x + w / 2, y + h / 2);
         }
       }
     };
