@@ -1,4 +1,5 @@
 import { forwardRef, useImperativeHandle, useRef, type CSSProperties } from 'react';
+import { KNIGHT_HELMET_PATH } from '@/components/craft/SatriaKnightMark';
 
 export interface MindBloomHandle {
   updateScroll: (progress: number) => void;
@@ -232,33 +233,26 @@ function renderArtwork(id: string) {
   switch (id) {
     case 'knight':
       return (
-        <svg viewBox="0 0 180 180" className="w-full h-auto overflow-visible" aria-hidden="true">
+        <svg viewBox="0 0 100 100" className="w-full h-auto overflow-visible" aria-hidden="true">
           <defs>
-            {/* Friendly modern Knight Helmet plume + dome silhouette */}
-            <clipPath id="clip-knight-plume">
-              <path d="M28 96C23 58 50 22 96 20C126 19 148 31 162 49C142 45 122 47 104 55C74 68 54 90 47 118C36 113 30 105 28 96Z" />
-            </clipPath>
-            <clipPath id="clip-knight-helm">
-              <path d="M68 82C79 66 100 58 124 62C140 65 151 74 155 85H114C104 85 97 92 97 101C97 110 104 117 113 117H137C133 142 113 160 85 160H58C52 160 49 154 51 148C56 132 58 96 68 82Z" />
+            <clipPath id="clip-knight-mark">
+              <path fillRule="evenodd" d={KNIGHT_HELMET_PATH} />
             </clipPath>
           </defs>
-          {/* Plume with solid deep crown + Bayer pixel dither fade */}
-          <g clipPath="url(#clip-knight-plume)">
-            <rect x="0" y="0" width="180" height="180" fill="url(#mb-hatch)" />
-            <rect x="20" y="14" width="150" height="44" fill="var(--sky-deep)" />
-            <rect x="20" y="54" width="110" height="36" fill="url(#mb-dither-dense)" />
-            <rect x="86" y="34" width="22" height="16" fill="var(--sky-mid)" />
+          <g clipPath="url(#clip-knight-mark)">
+            {/* Diagonal hatching across helmet & cheek guard */}
+            <rect x="0" y="0" width="100" height="100" fill="url(#mb-hatch)" />
+            {/* Solid deep accent across 3-plume crown & brow */}
+            <rect x="0" y="0" width="100" height="39" fill="var(--sky-deep)" />
+            {/* Bayer pixel dither band across dome & visor transition */}
+            <rect x="18" y="34" width="74" height="28" fill="url(#mb-dither-dense)" />
+            <rect x="40" y="64" width="38" height="34" fill="url(#mb-dither-light)" />
+            {/* Stepped pixel accents */}
+            <rect x="52" y="24" width="12" height="10" fill="var(--sky-mid)" />
+            <rect x="24" y="66" width="12" height="12" fill="var(--sky-deep)" />
           </g>
-          {/* Helmet dome with crisp diagonal hatching + pixel blocks */}
-          <g clipPath="url(#clip-knight-helm)">
-            <rect x="0" y="0" width="180" height="180" fill="url(#mb-hatch)" />
-            <rect x="52" y="56" width="108" height="36" fill="var(--sky-deep)" />
-            <rect x="50" y="92" width="52" height="44" fill="url(#mb-dither-dense)" />
-            <rect x="86" y="132" width="54" height="32" fill="var(--sky-deep)" />
-            <rect x="64" y="114" width="18" height="18" fill="var(--sky-mid)" />
-          </g>
-          {/* Friendly glowing visor bar */}
-          <rect x="110" y="94" width="32" height="14" rx="7" fill="var(--sky-deep)" />
+          {/* Friendly sky-deep circular eye */}
+          <circle cx="70.64" cy="63.57" r="3.5" fill="var(--sky-deep)" />
         </svg>
       );
 
