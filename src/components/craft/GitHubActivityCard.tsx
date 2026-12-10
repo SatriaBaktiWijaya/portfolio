@@ -1,11 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
-import { ArrowUpRight, GitCommitHorizontal } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { ArrowUpRight } from 'lucide-react';
 import { useLang } from '@/context/LangContext';
 import {
-  GITHUB_COMMITS_SNAPSHOT,
   GITHUB_CONTRIBUTIONS_SNAPSHOT,
   GITHUB_USERNAME,
-  type CommitEntry,
   type ContributionTuple,
 } from '@/data/githubSnapshot';
 
@@ -21,18 +19,6 @@ interface ContributionsApiResponse {
     count: number;
     level: number;
   }>;
-}
-
-interface GitHubPushEvent {
-  type: string;
-  created_at: string;
-  repo?: { name?: string };
-  payload?: {
-    commits?: Array<{
-      sha?: string;
-      message?: string;
-    }>;
-  };
 }
 
 const LEVEL_COLORS: Record<0 | 1 | 2 | 3 | 4, string> = {
@@ -78,16 +64,66 @@ function clampLevel(lvl: number): 0 | 1 | 2 | 3 | 4 {
   return 4;
 }
 
+function useAnimatedCounter(target: number, active: boolean, durationMs = 680): number {
+  const [value, setValue] = useState(0);
+
+  useEffect(() => {
+    if (!active) return;
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced || target <= 0) {
+      setValue(target);
+      return;
+    }
+
+    let rafId = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / durationMs);
+      const eased = 1 - (1 - t) ** 3;
+      setValue(Math.round(target * eased));
+      if (t < 1) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [target, active, durationMs]);
+
+  return value;
+}
+
 export function GitHubActivityCard() {
   const { lang, pick } = useLang();
+  const cardRef = useRef<HTMLDivElement | null>(null);
   const [days, setDays] = useState<ContributionDay[]>(() =>
     tuplesToDays(GITHUB_CONTRIBUTIONS_SNAPSHOT),
   );
-  const [commits, setCommits] = useState<CommitEntry[]>(GITHUB_COMMITS_SNAPSHOT);
   const [liveSynced, setLiveSynced] = useState(false);
+  const [visible, setVisible] = useState(false);
   const [activeDay, setActiveDay] = useState<ContributionDay | null>(null);
 
-  // Hydrate live contributions & recent public commits on mount (graceful fallback to snapshot)
+  // Trigger smooth wave & counter animation once card scrolls into view
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.16 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // Hydrate live contributions on mount (graceful fallback to real snapshot)
   useEffect(() => {
     const controller = new AbortController();
 
@@ -106,50 +142,13 @@ export function GitHubActivityCard() {
         setLiveSynced(true);
       })
       .catch(() => {
-        // Keep real snapshot silently when offline or unreachable
-      });
-
-    fetch(`https://api.github.com/users/${GITHUB_USERNAME}/events/public?per_page=20`, {
-      signal: controller.signal,
-      headers: { Accept: 'application/vnd.github+json' },
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((events: GitHubPushEvent[] | null) => {
-        if (!Array.isArray(events)) return;
-        const extracted: CommitEntry[] = [];
-        for (const ev of events) {
-          if (ev.type !== 'PushEvent' || !ev.payload?.commits?.length) continue;
-          const fullRepo = ev.repo?.name || `${GITHUB_USERNAME}/portfolio`;
-          const shortRepo = fullRepo.includes('/') ? fullRepo.split('/')[1] : fullRepo;
-          const dayIso = (ev.created_at || '').slice(0, 10);
-          for (let i = ev.payload.commits.length - 1; i >= 0; i--) {
-            const c = ev.payload.commits[i];
-            if (!c?.sha || !c?.message) continue;
-            const firstLine = c.message.split('\n')[0].trim();
-            if (!firstLine) continue;
-            extracted.push({
-              sha: c.sha.slice(0, 7),
-              repo: shortRepo,
-              message: firstLine,
-              date: dayIso,
-              url: `https://github.com/${fullRepo}/commit/${c.sha}`,
-            });
-            if (extracted.length >= 4) break;
-          }
-          if (extracted.length >= 4) break;
-        }
-        if (extracted.length > 0) {
-          setCommits(extracted);
-        }
-      })
-      .catch(() => {
-        // Unauthenticated GitHub API may return 403 rate limit; keep snapshot cleanly
+        // Keep snapshot silently when offline or unreachable
       });
 
     return () => controller.abort();
   }, []);
 
-  // Build Sunday-aligned weekly columns + month header positions + telemetry stats
+  // Build Sunday-aligned weekly columns + month labels + telemetry stats
   const { weeks, monthLabels, totalCount, currentStreak, bestDay } = useMemo(() => {
     const sorted = [...days].sort((a, b) => a.date.localeCompare(b.date));
     const total = sorted.reduce((acc, d) => acc + d.count, 0);
@@ -159,7 +158,6 @@ export function GitHubActivityCard() {
       if (!peak || d.count > peak.count) peak = d;
     }
 
-    // Trailing streak (if today has 0 so far, allow streak continuing from yesterday)
     let streak = 0;
     let idx = sorted.length - 1;
     if (idx >= 0 && sorted[idx].count === 0) {
@@ -170,7 +168,6 @@ export function GitHubActivityCard() {
       idx -= 1;
     }
 
-    // Pad front so column 0 starts cleanly on Sunday (UTC day 0)
     const padded: Array<ContributionDay | null> = [];
     if (sorted.length > 0) {
       const startDow = parseUtcDate(sorted[0].date).getUTCDay();
@@ -193,7 +190,6 @@ export function GitHubActivityCard() {
       if (!firstValid) return;
       const m = parseUtcDate(firstValid.date).getUTCMonth();
       if (m !== lastMonth) {
-        // Avoid crowded label right next to previous month on column 0/1
         if (labels.length === 0 || colIndex - labels[labels.length - 1].colIndex >= 3) {
           labels.push({ colIndex, label: months[m] });
         }
@@ -210,8 +206,15 @@ export function GitHubActivityCard() {
     };
   }, [days, lang]);
 
+  const animatedTotal = useAnimatedCounter(totalCount, visible, 720);
+  const animatedStreak = useAnimatedCounter(currentStreak, visible, 540);
+  const animatedPeak = useAnimatedCounter(bestDay ? bestDay.count : 0, visible, 620);
+
   return (
-    <div className="relative overflow-hidden rounded-[28px] border border-[var(--line-faded)] bg-white p-6 sm:p-10 lg:p-12 shadow-[0_12px_40px_rgba(11,13,16,0.04)]">
+    <div
+      ref={cardRef}
+      className="relative overflow-hidden rounded-[28px] border border-[var(--line-faded)] bg-white p-6 sm:p-10 lg:p-12 shadow-[0_12px_40px_rgba(11,13,16,0.04)]"
+    >
       {/* Subtle theme-reactive sky ambient tint */}
       <div
         aria-hidden="true"
@@ -259,7 +262,7 @@ export function GitHubActivityCard() {
             {pick({ en: 'Last 12 months', id: '12 bulan terakhir' })}
           </span>
           <span className="mt-1 block text-2xl sm:text-4xl font-semibold tracking-tight text-[var(--ink)] tabular-nums">
-            {totalCount}
+            {animatedTotal}
           </span>
         </div>
 
@@ -268,7 +271,7 @@ export function GitHubActivityCard() {
             {pick({ en: 'Current streak', id: 'Streak aktif' })}
           </span>
           <span className="mt-1 block text-2xl sm:text-4xl font-semibold tracking-tight text-[var(--ink)] tabular-nums">
-            {currentStreak}
+            {animatedStreak}
             <span className="ml-1 font-mono-tech text-xs font-normal text-[var(--ink-muted)]">
               {pick({ en: 'days', id: 'hari' })}
             </span>
@@ -280,7 +283,7 @@ export function GitHubActivityCard() {
             {pick({ en: 'Peak day', id: 'Hari terpadat' })}
           </span>
           <span className="mt-1 block text-2xl sm:text-4xl font-semibold tracking-tight text-[var(--ink)] tabular-nums">
-            {bestDay ? bestDay.count : 0}
+            {animatedPeak}
             {bestDay && bestDay.count > 0 && (
               <span className="ml-1.5 hidden sm:inline font-mono-tech text-xs font-normal text-[var(--ink-muted)]">
                 {formatShortDate(bestDay.date, lang)}
@@ -292,7 +295,7 @@ export function GitHubActivityCard() {
 
       {/* 52-Week Contribution Heatmap */}
       <div className="relative z-10 mt-7">
-        <div className="overflow-x-auto pb-2">
+        <div className="overflow-x-auto py-1">
           <div className="min-w-[680px]">
             {/* Month labels aligned to week columns */}
             <div className="relative mb-2 ml-8 h-4">
@@ -319,17 +322,25 @@ export function GitHubActivityCard() {
                 <span />
               </div>
 
-              {/* Weekly columns grid */}
+              {/* Weekly columns grid with silky left-to-right entrance wave */}
               <div
-                className="grid flex-1 gap-[3px]"
+                className={`gh-grid grid flex-1 gap-[3px] ${visible ? 'is-visible' : ''} ${
+                  activeDay ? 'is-inspecting' : ''
+                }`}
                 style={{ gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))` }}
                 onMouseLeave={() => setActiveDay(null)}
               >
                 {weeks.map((col, wIdx) => (
-                  <div key={wIdx} className="grid grid-rows-7 gap-[3px]">
+                  <div
+                    key={wIdx}
+                    className="gh-col grid grid-rows-7 gap-[3px]"
+                    style={{ '--col-delay': `${wIdx * 7}ms` } as CSSProperties}
+                  >
                     {col.map((cell, dIdx) => {
                       if (!cell) {
-                        return <span key={dIdx} className="aspect-square w-full" aria-hidden="true" />;
+                        return (
+                          <span key={dIdx} className="aspect-square w-full" aria-hidden="true" />
+                        );
                       }
                       const isFocused = activeDay?.date === cell.date;
                       const label = `${cell.count} ${pick({
@@ -345,16 +356,17 @@ export function GitHubActivityCard() {
                           onMouseEnter={() => setActiveDay(cell)}
                           onFocus={() => setActiveDay(cell)}
                           onBlur={() => setActiveDay(null)}
-                          className="aspect-square w-full rounded-[3px] transition-transform duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--sky-deep)]"
+                          className={`gh-cell aspect-square w-full rounded-[3px] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--sky-deep)] ${
+                            isFocused ? 'is-active' : ''
+                          }`}
                           style={{
                             backgroundColor: LEVEL_COLORS[cell.level],
                             boxShadow:
                               cell.level === 0
                                 ? 'inset 0 0 0 1px rgba(11, 13, 16, 0.06)'
                                 : isFocused
-                                  ? '0 0 0 1.5px var(--ink)'
+                                  ? '0 2px 10px color-mix(in srgb, var(--sky-deep) 45%, transparent), 0 0 0 1.5px var(--ink)'
                                   : 'none',
-                            transform: isFocused ? 'scale(1.25)' : 'scale(1)',
                           }}
                         />
                       );
@@ -367,8 +379,12 @@ export function GitHubActivityCard() {
         </div>
 
         {/* Interactive inspection bar + theme-adaptive legend */}
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 font-mono-tech text-xs">
-          <p className="text-[var(--ink-muted)] tabular-nums" aria-live="polite">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 font-mono-tech text-xs">
+          <p
+            key={activeDay ? activeDay.date : 'idle'}
+            className="gh-inspector-swap text-[var(--ink-muted)] tabular-nums"
+            aria-live="polite"
+          >
             {activeDay ? (
               <>
                 <span className="font-semibold text-[var(--ink)]">{activeDay.count}</span>{' '}
@@ -401,55 +417,6 @@ export function GitHubActivityCard() {
             ))}
             <span>{pick({ en: 'More', id: 'Ramai' })}</span>
           </div>
-        </div>
-      </div>
-
-      {/* Recent Commits Strip */}
-      <div className="relative z-10 mt-8 pt-6 border-t border-[var(--line-faded)]">
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <span className="font-mono-tech text-xs uppercase tracking-wider text-[var(--ink-faint)]">
-            {pick({ en: 'Recent commits', id: 'Commit terbaru' })}
-          </span>
-          <a
-            href={`https://github.com/${GITHUB_USERNAME}?tab=repositories`}
-            target="_blank"
-            rel="noreferrer"
-            className="font-mono-tech text-xs text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors"
-          >
-            {pick({ en: 'View all repos', id: 'Lihat semua repo' })} &rarr;
-          </a>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-          {commits.slice(0, 4).map((commit) => (
-            <a
-              key={`${commit.repo}-${commit.sha}-${commit.message}`}
-              href={commit.url}
-              target="_blank"
-              rel="noreferrer"
-              className="group flex flex-col justify-between gap-1.5 rounded-2xl border border-[var(--line-faded)] bg-[var(--bg-subtle)]/75 px-4 py-3 hover:border-[var(--line-strong)] hover:bg-white transition-colors"
-            >
-              <div className="flex items-center justify-between gap-2 font-mono-tech text-xs text-[var(--ink-faint)] tabular-nums">
-                <span className="inline-flex items-center gap-1.5 min-w-0">
-                  <GitCommitHorizontal
-                    className="h-3.5 w-3.5 shrink-0 text-[var(--sky-deep)]"
-                    aria-hidden="true"
-                  />
-                  <span className="truncate font-medium text-[var(--ink-muted)]">
-                    {commit.repo}
-                  </span>
-                  <span className="rounded bg-white px-1.5 py-0.5 text-[var(--ink-faint)] border border-[var(--line-faded)]">
-                    {commit.sha}
-                  </span>
-                </span>
-                <span className="shrink-0">{formatShortDate(commit.date, lang)}</span>
-              </div>
-
-              <p className="truncate text-base font-medium text-[var(--ink)] group-hover:text-[var(--sky-deep)] transition-colors">
-                {commit.message}
-              </p>
-            </a>
-          ))}
         </div>
       </div>
     </div>
