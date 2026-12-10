@@ -30,9 +30,9 @@ export function HomePage() {
     <PageTransition>
       <ScrollHero />
 
-      {/* Selected Work Showcase: Wide 3-column 16:10 video gallery with hover motion overlay */}
-      <section id="work" className="mx-auto w-full max-w-[1680px] px-4 sm:px-6 lg:px-10 pt-16 sm:pt-24">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+      {/* Selected Work Showcase: Balanced editorial 2-column 16:10 video gallery with tight gaps */}
+      <section id="work" className="mx-auto w-full max-w-[1380px] px-6 sm:px-10 lg:px-14 pt-8 sm:pt-12">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
           <h2 className="font-display italic font-medium text-6xl leading-[1.02] tracking-tight text-[var(--ink)]">
             {pick({ en: 'Selected Work', id: 'Karya Pilihan' })}
           </h2>
@@ -41,7 +41,7 @@ export function HomePage() {
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
           {PROJECTS.map((project) => (
             <Link
               key={project.slug}
