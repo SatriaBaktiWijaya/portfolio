@@ -326,19 +326,21 @@ html[data-ink="teal"] {
   transform: scale(1.34);
 }
 
-@keyframes gh-inspector-in {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 2px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
-.gh-inspector-swap {
-  animation: gh-inspector-in 180ms var(--ease-out-expo) both;
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.gh-tooltip {
+  pointer-events: none;
+  transition:
+    transform 180ms var(--ease-out-expo),
+    opacity 160ms var(--ease-out-expo);
+  will-change: transform, opacity;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -355,7 +357,8 @@ html[data-ink="teal"] {
   .mind-bloom-wash,
   .mind-bloom-item,
   .gh-col,
-  .gh-cell {
+  .gh-cell,
+  .gh-tooltip {
     transition: none;
     transition-delay: 0ms;
   }
@@ -378,8 +381,7 @@ html[data-ink="teal"] {
     transform: none;
   }
 
-  .mind-bloom-root.is-active .mind-bloom-float,
-  .gh-inspector-swap {
+  .mind-bloom-root.is-active .mind-bloom-float {
     animation: none;
   }
 }

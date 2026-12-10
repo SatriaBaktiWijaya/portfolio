@@ -21,6 +21,12 @@ interface ContributionsApiResponse {
   }>;
 }
 
+interface TooltipState {
+  day: ContributionDay;
+  x: number;
+  y: number;
+}
+
 const LEVEL_COLORS: Record<0 | 1 | 2 | 3 | 4, string> = {
   0: 'var(--bg-subtle)',
   1: 'var(--sky-pale)',
@@ -98,12 +104,13 @@ function useAnimatedCounter(target: number, active: boolean, durationMs = 680): 
 export function GitHubActivityCard() {
   const { lang, pick } = useLang();
   const cardRef = useRef<HTMLDivElement | null>(null);
+  const heatmapWrapRef = useRef<HTMLDivElement | null>(null);
   const [days, setDays] = useState<ContributionDay[]>(() =>
     tuplesToDays(GITHUB_CONTRIBUTIONS_SNAPSHOT),
   );
-  const [liveSynced, setLiveSynced] = useState(false);
   const [visible, setVisible] = useState(false);
-  const [activeDay, setActiveDay] = useState<ContributionDay | null>(null);
+  const [tooltip, setTooltip] = useState<TooltipState | null>(null);
+  const [tooltipOpen, setTooltipOpen] = useState(false);
 
   // Trigger smooth wave & counter animation once card scrolls into view
   useEffect(() => {
@@ -139,7 +146,6 @@ export function GitHubActivityCard() {
           level: clampLevel(item.level),
         }));
         setDays(parsed);
-        setLiveSynced(true);
       })
       .catch(() => {
         // Keep snapshot silently when offline or unreachable
@@ -147,6 +153,22 @@ export function GitHubActivityCard() {
 
     return () => controller.abort();
   }, []);
+
+  const handleInspect = (cell: ContributionDay, target: HTMLButtonElement) => {
+    const wrap = heatmapWrapRef.current;
+    if (!wrap) return;
+    const wrapRect = wrap.getBoundingClientRect();
+    const cellRect = target.getBoundingClientRect();
+    const rawX = cellRect.left - wrapRect.left + cellRect.width / 2;
+    const clampedX = Math.min(Math.max(rawX, 92), Math.max(92, wrapRect.width - 92));
+    const y = cellRect.top - wrapRect.top - 10;
+    setTooltip({ day: cell, x: clampedX, y });
+    setTooltipOpen(true);
+  };
+
+  const handleClearInspect = () => {
+    setTooltipOpen(false);
+  };
 
   // Build Sunday-aligned weekly columns + month labels + telemetry stats
   const { weeks, monthLabels, totalCount, currentStreak, bestDay } = useMemo(() => {
@@ -227,22 +249,9 @@ export function GitHubActivityCard() {
 
       {/* Header row */}
       <div className="relative z-10 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <div className="inline-flex items-center gap-2 font-mono-tech text-xs uppercase tracking-wider text-[var(--ink-faint)]">
-            <span
-              aria-hidden="true"
-              className="inline-block h-2 w-2 rounded-full"
-              style={{ backgroundColor: 'var(--sky-deep)' }}
-            />
-            <span>
-              {pick({ en: 'GitHub Activity', id: 'Aktivitas GitHub' })}
-              {liveSynced ? ' · LIVE' : ''}
-            </span>
-          </div>
-          <h2 className="mt-2 font-display italic font-medium text-4xl sm:text-6xl leading-[1.02] tracking-tight text-[var(--ink)]">
-            {pick({ en: 'Shipping in public.', id: 'Konsisten menulis kode.' })}
-          </h2>
-        </div>
+        <h2 className="font-display italic font-medium text-4xl sm:text-6xl leading-[1.02] tracking-tight text-[var(--ink)]">
+          {pick({ en: 'Shipping in public.', id: 'Konsisten menulis kode.' })}
+        </h2>
 
         <a
           href={`https://github.com/${GITHUB_USERNAME}`}
@@ -294,9 +303,31 @@ export function GitHubActivityCard() {
       </div>
 
       {/* 52-Week Contribution Heatmap */}
-      <div className="relative z-10 mt-7">
-        <div className="overflow-x-auto py-1">
-          <div className="min-w-[680px]">
+      <div ref={heatmapWrapRef} className="relative z-10 mt-7">
+        {/* Gliding floating tooltip right above the hovered/focused day */}
+        {tooltip && (
+          <div
+            role="tooltip"
+            aria-hidden={!tooltipOpen}
+            className="gh-tooltip absolute left-0 top-0 z-30 whitespace-nowrap rounded-lg bg-[#0b0d10] px-2.5 py-1.5 font-mono-tech text-xs text-white shadow-[0_8px_24px_rgba(11,13,16,0.22)] tabular-nums"
+            style={{
+              opacity: tooltipOpen ? 1 : 0,
+              transform: tooltipOpen
+                ? `translate3d(${tooltip.x.toFixed(1)}px, ${tooltip.y.toFixed(1)}px, 0) translate(-50%, -100%)`
+                : `translate3d(${tooltip.x.toFixed(1)}px, ${(tooltip.y + 4).toFixed(1)}px, 0) translate(-50%, -100%)`,
+            }}
+          >
+            <span className="font-semibold text-[var(--sky-pale)]">{tooltip.day.count}</span>{' '}
+            {pick({
+              en: tooltip.day.count === 1 ? 'contribution' : 'contributions',
+              id: 'kontribusi',
+            })}{' '}
+            · {formatDayLabel(tooltip.day.date, lang)}
+          </div>
+        )}
+
+        <div className="no-scrollbar overflow-x-auto px-1 py-1.5">
+          <div className="min-w-[600px] md:min-w-0">
             {/* Month labels aligned to week columns */}
             <div className="relative mb-2 ml-8 h-4">
               {monthLabels.map((m) => (
@@ -325,10 +356,10 @@ export function GitHubActivityCard() {
               {/* Weekly columns grid with silky left-to-right entrance wave */}
               <div
                 className={`gh-grid grid flex-1 gap-[3px] ${visible ? 'is-visible' : ''} ${
-                  activeDay ? 'is-inspecting' : ''
+                  tooltipOpen ? 'is-inspecting' : ''
                 }`}
                 style={{ gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))` }}
-                onMouseLeave={() => setActiveDay(null)}
+                onMouseLeave={handleClearInspect}
               >
                 {weeks.map((col, wIdx) => (
                   <div
@@ -342,7 +373,7 @@ export function GitHubActivityCard() {
                           <span key={dIdx} className="aspect-square w-full" aria-hidden="true" />
                         );
                       }
-                      const isFocused = activeDay?.date === cell.date;
+                      const isFocused = tooltipOpen && tooltip?.day.date === cell.date;
                       const label = `${cell.count} ${pick({
                         en: cell.count === 1 ? 'contribution' : 'contributions',
                         id: 'kontribusi',
@@ -353,9 +384,9 @@ export function GitHubActivityCard() {
                           key={cell.date}
                           type="button"
                           aria-label={label}
-                          onMouseEnter={() => setActiveDay(cell)}
-                          onFocus={() => setActiveDay(cell)}
-                          onBlur={() => setActiveDay(null)}
+                          onMouseEnter={(e) => handleInspect(cell, e.currentTarget)}
+                          onFocus={(e) => handleInspect(cell, e.currentTarget)}
+                          onBlur={handleClearInspect}
                           className={`gh-cell aspect-square w-full rounded-[3px] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--sky-deep)] ${
                             isFocused ? 'is-active' : ''
                           }`}
@@ -378,30 +409,8 @@ export function GitHubActivityCard() {
           </div>
         </div>
 
-        {/* Interactive inspection bar + theme-adaptive legend */}
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 font-mono-tech text-xs">
-          <p
-            key={activeDay ? activeDay.date : 'idle'}
-            className="gh-inspector-swap text-[var(--ink-muted)] tabular-nums"
-            aria-live="polite"
-          >
-            {activeDay ? (
-              <>
-                <span className="font-semibold text-[var(--ink)]">{activeDay.count}</span>{' '}
-                {pick({
-                  en: activeDay.count === 1 ? 'contribution on' : 'contributions on',
-                  id: 'kontribusi pada',
-                })}{' '}
-                <span className="text-[var(--ink)]">{formatDayLabel(activeDay.date, lang)}</span>
-              </>
-            ) : (
-              pick({
-                en: 'Hover or focus any day square to inspect activity.',
-                id: 'Arahkan kursor ke kotak harian untuk melihat detail kontribusi.',
-              })
-            )}
-          </p>
-
+        {/* Clean right-aligned legend */}
+        <div className="mt-3 flex justify-end font-mono-tech text-xs">
           <div className="inline-flex items-center gap-1.5 text-[var(--ink-faint)]">
             <span>{pick({ en: 'Less', id: 'Sedikit' })}</span>
             {([0, 1, 2, 3, 4] as const).map((lvl) => (
