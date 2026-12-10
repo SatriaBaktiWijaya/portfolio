@@ -6,6 +6,7 @@ import { PROFILE } from '@/data/profile';
 import { PROJECTS } from '@/data/projects';
 import { ScrollHero } from '@/components/craft/ScrollHero';
 import { GitHubActivityCard } from '@/components/craft/GitHubActivityCard';
+import { BeyondWorkSection } from '@/components/craft/BeyondWorkSection';
 import { Recording } from '@/components/craft/Recording';
 import { AskPanel } from '@/components/craft/AskPanel';
 import { VisitorPass } from '@/components/craft/VisitorPass';
@@ -128,6 +129,9 @@ export function HomePage() {
       >
         <GitHubActivityCard />
       </section>
+
+      {/* Beyond Work: Depth-layered collage & inline branded community/campus/video links */}
+      <BeyondWorkSection />
 
       {/* Craft Principles: Editorial Typographic Ledger (distinct rhythm from Work cards) */}
       <section id="craft" className="mx-auto max-w-[1200px] px-4 sm:px-8 pt-24 sm:pt-32">
