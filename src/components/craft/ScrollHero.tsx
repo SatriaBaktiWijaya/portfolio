@@ -3,7 +3,7 @@ import { useLang } from '@/context/LangContext';
 import { PROFILE } from '@/data/profile';
 import { SkyCanvas } from '@/components/craft/SkyCanvas';
 import { AsciiPortrait } from '@/components/craft/AsciiPortrait';
-import { MindBloomLayer } from '@/components/craft/MindBloomLayer';
+import { MindBloomLayer, type MindBloomHandle } from '@/components/craft/MindBloomLayer';
 
 function clamp01(v: number): number {
   return Math.min(1, Math.max(0, v));
@@ -33,6 +33,7 @@ export function ScrollHero() {
   const h1BoxRef = useRef<HTMLHeadingElement | null>(null);
   const slotRef = useRef<HTMLSpanElement | null>(null);
   const portraitLayerRef = useRef<HTMLDivElement | null>(null);
+  const mindBloomRef = useRef<MindBloomHandle | null>(null);
 
   const beforeWordRefs = useRef<Array<HTMLSpanElement | null>>([]);
   const afterWordRefs = useRef<Array<HTMLSpanElement | null>>([]);
@@ -114,8 +115,9 @@ export function ScrollHero() {
       const maxScroll = Math.max(1, runway.offsetHeight - sticky.offsetHeight);
       const p = clamp01(-rect.top / maxScroll);
 
-      // 1. Sky radial dissolve (0 -> 1 across p in [0.02, 0.58])
+      // 1. Sky radial dissolve (0 -> 1 across p in [0.02, 0.58]) + Freefall mind layer
       skyDissolveRef.current = clamp01((p - 0.02) / 0.56);
+      mindBloomRef.current?.updateScroll(p);
 
       // 2. Before headline staggered word exit (p in [0.04, 0.42])
       for (let i = 0; i < totalBeforeWords; i++) {
@@ -233,8 +235,8 @@ export function ScrollHero() {
           />
         </div>
 
-        {/* Mind-Bloom Illustration Layer (emerges when hovering/tapping Satria's portrait) */}
-        <MindBloomLayer active={mindOpen} />
+        {/* Freefall Mind-Bloom Layer (present from start, rises past you as you scroll) */}
+        <MindBloomLayer ref={mindBloomRef} active={mindOpen} reducedMotion={reducedMotion} />
 
         {/* Morphing Floating ASCII Portrait Layer (Frame 3 center -> Frame 5 inline dock) */}
         {!reducedMotion && (

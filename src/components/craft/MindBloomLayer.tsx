@@ -1,17 +1,22 @@
-import type { CSSProperties } from 'react';
+import { forwardRef, useImperativeHandle, useRef, type CSSProperties } from 'react';
+
+export interface MindBloomHandle {
+  updateScroll: (progress: number) => void;
+}
 
 interface MindBloomLayerProps {
   active: boolean;
+  reducedMotion?: boolean;
 }
 
 interface MindPiece {
   id: string;
   label: string;
   posClass: string;
-  fromX: string;
-  fromY: string;
   rotate: string;
-  delayMs: number;
+  /** Vertical pixel travel across hero scroll p: 0 -> 1 (negative = rushes upward as user falls down) */
+  startY: number;
+  endY: number;
   floatDelay: string;
 }
 
@@ -19,82 +24,208 @@ const PIECES: MindPiece[] = [
   {
     id: 'knight',
     label: 'SATRIA',
-    posClass: 'left-[3%] sm:left-[5%] top-[12%] sm:top-[14%] w-[112px] sm:w-[164px] lg:w-[188px]',
-    fromX: '90px',
-    fromY: '70px',
+    posClass: 'left-[3%] sm:left-[5%] top-[14%] w-[108px] sm:w-[156px] lg:w-[178px]',
     rotate: '-4deg',
-    delayMs: 0,
+    startY: 20,
+    endY: -120,
     floatDelay: '0s',
   },
   {
     id: 'antigravity',
     label: 'ANTIGRAVITY',
-    posClass: 'right-[3%] sm:right-[5%] top-[12%] sm:top-[14%] w-[104px] sm:w-[148px] lg:w-[168px]',
-    fromX: '-90px',
-    fromY: '64px',
+    posClass: 'right-[3%] sm:right-[5%] top-[15%] w-[100px] sm:w-[144px] lg:w-[164px]',
     rotate: '5deg',
-    delayMs: 35,
+    startY: 36,
+    endY: -145,
     floatDelay: '-1.2s',
   },
   {
     id: 'gdgoc',
     label: 'GDGoC',
-    posClass: 'hidden sm:block left-[2%] lg:left-[6%] top-[44%] w-[132px] lg:w-[158px]',
-    fromX: '110px',
-    fromY: '8px',
+    posClass: 'hidden sm:block left-[2%] lg:left-[6%] top-[47%] w-[126px] lg:w-[152px]',
     rotate: '-5deg',
-    delayMs: 70,
+    startY: 95,
+    endY: -95,
     floatDelay: '-2.1s',
   },
   {
     id: 'barbell',
     label: 'GYM',
-    posClass: 'hidden sm:block right-[2%] lg:right-[5%] top-[43%] w-[148px] lg:w-[184px]',
-    fromX: '-110px',
-    fromY: '12px',
+    posClass: 'hidden sm:block right-[2%] lg:right-[5%] top-[46%] w-[142px] lg:w-[178px]',
     rotate: '-7deg',
-    delayMs: 95,
+    startY: 110,
+    endY: -115,
     floatDelay: '-0.8s',
   },
   {
     id: 'coffee',
     label: 'KOPI',
-    posClass: 'left-[4%] sm:left-[5%] bottom-[8%] sm:bottom-[10%] w-[98px] sm:w-[136px] lg:w-[152px]',
-    fromX: '85px',
-    fromY: '-72px',
+    posClass: 'left-[4%] sm:left-[5%] bottom-[4%] sm:bottom-[8%] w-[94px] sm:w-[132px] lg:w-[148px]',
     rotate: '-6deg',
-    delayMs: 120,
+    startY: 160,
+    endY: -35,
     floatDelay: '-3.0s',
   },
   {
     id: 'headphones',
     label: 'MUSIC',
-    posClass: 'hidden md:block left-[21%] lg:left-[23%] bottom-[5%] w-[124px] lg:w-[142px]',
-    fromX: '50px',
-    fromY: '-85px',
+    posClass: 'hidden md:block left-[20%] lg:left-[22%] bottom-[2%] w-[118px] lg:w-[136px]',
     rotate: '6deg',
-    delayMs: 145,
+    startY: 200,
+    endY: -22,
     floatDelay: '-1.7s',
   },
   {
     id: 'terminal',
     label: 'CODE',
-    posClass: 'hidden md:block right-[21%] lg:right-[23%] bottom-[5%] w-[128px] lg:w-[148px]',
-    fromX: '-50px',
-    fromY: '-85px',
+    posClass: 'hidden md:block right-[20%] lg:right-[22%] bottom-[2%] w-[122px] lg:w-[142px]',
     rotate: '-4deg',
-    delayMs: 165,
+    startY: 190,
+    endY: -28,
     floatDelay: '-2.6s',
   },
   {
     id: 'film',
     label: 'FILM',
-    posClass: 'right-[4%] sm:right-[5%] bottom-[8%] sm:bottom-[10%] w-[108px] sm:w-[144px] lg:w-[164px]',
-    fromX: '-85px',
-    fromY: '-72px',
+    posClass: 'right-[4%] sm:right-[5%] bottom-[4%] sm:bottom-[8%] w-[104px] sm:w-[140px] lg:w-[158px]',
     rotate: '5deg',
-    delayMs: 185,
+    startY: 165,
+    endY: -30,
     floatDelay: '-0.4s',
+  },
+];
+
+interface SteppedTrack {
+  /** Base horizontal position in 0..1000 SVG viewBox */
+  baseX: number;
+  /** Layer depth: 0 = slower far layer, 1 = faster near layer */
+  depth: 0 | 1;
+  strokeWidth: number;
+  opacity: number;
+  /** Segments: [yStart, length, horizontalOffsetPx] */
+  segments: Array<[number, number, number]>;
+}
+
+/**
+ * Stepped broken vertical lines on left & right flanks (center 260..740 stays clear for headline).
+ * Consecutive segments jump horizontally (like stepped pixel rain / wind streaks) rather than one straight column.
+ */
+const STEPPED_TRACKS: SteppedTrack[] = [
+  // Left flank (far depth)
+  {
+    baseX: 46,
+    depth: 0,
+    strokeWidth: 2,
+    opacity: 0.34,
+    segments: [
+      [40, 88, 0],
+      [158, 72, 16],
+      [264, 96, 4],
+      [396, 68, -12],
+      [498, 108, 12],
+      [642, 80, -4],
+      [758, 92, 18],
+      [888, 76, 2],
+      [1002, 100, -10],
+      [1140, 84, 14],
+      [1262, 92, 0],
+    ],
+  },
+  {
+    baseX: 138,
+    depth: 1,
+    strokeWidth: 2.5,
+    opacity: 0.44,
+    segments: [
+      [82, 64, 0],
+      [176, 104, -18],
+      [314, 72, 10],
+      [422, 92, -6],
+      [550, 74, 20],
+      [660, 112, 4],
+      [808, 70, -16],
+      [914, 98, 8],
+      [1048, 80, -12],
+      [1168, 96, 16],
+      [1300, 72, -4],
+    ],
+  },
+  {
+    baseX: 222,
+    depth: 0,
+    strokeWidth: 1.8,
+    opacity: 0.24,
+    segments: [
+      [20, 70, 8],
+      [126, 84, -10],
+      [246, 60, 14],
+      [344, 96, 0],
+      [478, 72, -14],
+      [588, 88, 10],
+      [716, 68, -6],
+      [822, 94, 16],
+      [956, 78, -8],
+      [1074, 86, 12],
+      [1202, 74, -4],
+    ],
+  },
+  // Right flank (mirrored asymmetry)
+  {
+    baseX: 778,
+    depth: 0,
+    strokeWidth: 1.8,
+    opacity: 0.24,
+    segments: [
+      [60, 76, -8],
+      [172, 66, 14],
+      [274, 94, -4],
+      [406, 72, 16],
+      [514, 88, -12],
+      [638, 74, 8],
+      [748, 98, -14],
+      [882, 66, 10],
+      [984, 90, -6],
+      [1112, 78, 14],
+      [1226, 88, -2],
+    ],
+  },
+  {
+    baseX: 862,
+    depth: 1,
+    strokeWidth: 2.5,
+    opacity: 0.44,
+    segments: [
+      [34, 94, 0],
+      [162, 68, 18],
+      [266, 104, -10],
+      [408, 76, 12],
+      [520, 92, -18],
+      [650, 72, 6],
+      [758, 108, -12],
+      [902, 74, 16],
+      [1014, 96, -8],
+      [1146, 78, 14],
+      [1260, 92, -6],
+    ],
+  },
+  {
+    baseX: 954,
+    depth: 0,
+    strokeWidth: 2,
+    opacity: 0.34,
+    segments: [
+      [90, 82, 0],
+      [206, 96, -16],
+      [338, 66, 10],
+      [440, 102, -6],
+      [578, 74, -18],
+      [688, 92, 12],
+      [818, 70, -8],
+      [924, 104, 14],
+      [1064, 76, -12],
+      [1178, 94, 8],
+      [1308, 70, -4],
+    ],
   },
 ];
 
@@ -109,21 +240,16 @@ function renderArtwork(id: string) {
             </clipPath>
           </defs>
           <g clipPath="url(#clip-knight)">
-            {/* Base diagonal hatching across lower torso */}
             <rect x="0" y="0" width="180" height="180" fill="url(#mb-hatch)" />
-            {/* Solid deep accent on head & crest */}
             <path d="M20 14H126V76H104V92H64V104H20Z" fill="var(--sky-deep)" />
-            {/* Bayer pixel-dither transition band */}
             <rect x="88" y="42" width="54" height="58" fill="url(#mb-dither-dense)" />
             <rect x="44" y="88" width="56" height="32" fill="url(#mb-dither-light)" />
-            {/* Stepped pixel blocks */}
             <rect x="98" y="64" width="16" height="16" fill="var(--sky-mid)" />
             <rect x="114" y="80" width="16" height="16" fill="var(--sky-deep)" />
             <rect x="64" y="102" width="14" height="14" fill="var(--sky-mid)" />
             <rect x="24" y="134" width="132" height="20" fill="var(--sky-deep)" />
             <rect x="76" y="134" width="44" height="20" fill="url(#mb-dither-dense)" />
           </g>
-          {/* Crisp white eye dot */}
           <circle cx="66" cy="56" r="5" fill="#ffffff" />
         </svg>
       );
@@ -133,7 +259,6 @@ function renderArtwork(id: string) {
         <svg viewBox="0 0 180 180" className="w-full h-auto overflow-visible" aria-hidden="true">
           <defs>
             <clipPath id="clip-ag">
-              {/* Sweeping orbital Antigravity A-arch */}
               <path d="M90 18C104 18 114 28 122 48L158 144C162 154 152 162 142 154L114 130C102 120 78 120 66 130L38 154C28 162 18 154 22 144L58 48C66 28 76 18 90 18ZM90 64L70 112C82 104 98 104 110 112L90 64Z" />
             </clipPath>
           </defs>
@@ -145,7 +270,6 @@ function renderArtwork(id: string) {
             <rect x="52" y="84" width="18" height="18" fill="var(--sky-deep)" />
             <rect x="116" y="116" width="20" height="20" fill="var(--sky-mid)" />
           </g>
-          {/* Floating pixel orbit sparkle */}
           <rect x="134" y="24" width="10" height="10" fill="var(--sky-deep)" />
           <rect x="146" y="34" width="6" height="6" fill="var(--sky-mid)" />
         </svg>
@@ -156,19 +280,14 @@ function renderArtwork(id: string) {
         <svg viewBox="0 0 180 140" className="w-full h-auto overflow-visible" aria-hidden="true">
           <defs>
             <clipPath id="clip-gdgoc">
-              {/* Left bracket < (upper & lower capsule pills) */}
               <path d="M74 20L24 58C18 62.5 18 71.5 24 76L74 114C81 119 91 114 89 105L85 95L48 67L85 39L89 29C91 20 81 15 74 20Z" />
-              {/* Right bracket > */}
               <path d="M106 20L156 58C162 62.5 162 71.5 156 76L106 114C99 119 89 114 91 105L95 95L132 67L95 39L91 29C89 20 99 15 106 20Z" />
             </clipPath>
           </defs>
           <g clipPath="url(#clip-gdgoc)">
             <rect x="0" y="0" width="180" height="140" fill="url(#mb-hatch)" />
-            {/* Left upper arm solid deep */}
             <rect x="16" y="14" width="76" height="54" fill="var(--sky-deep)" />
-            {/* Right lower arm dithered */}
             <rect x="88" y="66" width="78" height="58" fill="url(#mb-dither-dense)" />
-            {/* Stepped pixel accents */}
             <rect x="102" y="22" width="38" height="32" fill="var(--sky-mid)" />
             <rect x="34" y="76" width="24" height="24" fill="url(#mb-dither-light)" />
             <rect x="128" y="54" width="18" height="18" fill="var(--sky-deep)" />
@@ -181,12 +300,9 @@ function renderArtwork(id: string) {
         <svg viewBox="0 0 210 120" className="w-full h-auto overflow-visible" aria-hidden="true">
           <defs>
             <clipPath id="clip-barbell">
-              {/* Center bar */}
               <rect x="10" y="53" width="190" height="14" rx="4" />
-              {/* Left plates */}
               <rect x="24" y="26" width="18" height="68" rx="5" />
               <rect x="46" y="16" width="22" height="88" rx="6" />
-              {/* Right plates */}
               <rect x="142" y="16" width="22" height="88" rx="6" />
               <rect x="168" y="26" width="18" height="68" rx="5" />
             </clipPath>
@@ -199,7 +315,6 @@ function renderArtwork(id: string) {
             <rect x="142" y="16" width="22" height="42" fill="url(#mb-dither-dense)" />
             <rect x="46" y="62" width="22" height="22" fill="var(--sky-mid)" />
           </g>
-          {/* Pixel collar accents */}
           <rect x="74" y="45" width="8" height="30" rx="2" fill="var(--sky-deep)" />
           <rect x="128" y="45" width="8" height="30" rx="2" fill="var(--sky-deep)" />
         </svg>
@@ -210,27 +325,18 @@ function renderArtwork(id: string) {
         <svg viewBox="0 0 160 180" className="w-full h-auto overflow-visible" aria-hidden="true">
           <defs>
             <clipPath id="clip-coffee">
-              {/* Straw */}
               <polygon points="88,12 100,12 90,62 78,62" />
-              {/* Dome lid */}
               <path d="M36 62C36 38 56 26 80 26C104 26 124 38 124 62Z" />
-              {/* Rim */}
               <rect x="28" y="58" width="104" height="14" rx="6" />
-              {/* Cup body */}
               <polygon points="36,74 124,74 110,164 50,164" />
             </clipPath>
           </defs>
           <g clipPath="url(#clip-coffee)">
             <rect x="0" y="0" width="160" height="180" fill="url(#mb-hatch)" />
-            {/* Solid espresso bottom half */}
             <rect x="34" y="112" width="92" height="56" fill="var(--sky-deep)" />
-            {/* Dithered milk swirl middle */}
             <rect x="34" y="74" width="92" height="42" fill="url(#mb-dither-dense)" />
-            {/* Rim solid */}
             <rect x="28" y="58" width="104" height="14" fill="var(--sky-deep)" />
-            {/* Straw solid */}
             <rect x="76" y="10" width="28" height="52" fill="var(--sky-mid)" />
-            {/* Pixel ice cubes */}
             <rect x="54" y="84" width="18" height="18" fill="#ffffff" />
             <rect x="86" y="92" width="16" height="16" fill="#ffffff" />
           </g>
@@ -242,11 +348,8 @@ function renderArtwork(id: string) {
         <svg viewBox="0 0 170 160" className="w-full h-auto overflow-visible" aria-hidden="true">
           <defs>
             <clipPath id="clip-hp">
-              {/* Arch headband */}
               <path d="M26 94V80C26 44 52 18 85 18C118 18 144 44 144 80V94H128V80C128 53 109 34 85 34C61 34 42 53 42 80V94H26Z" />
-              {/* Left earcup */}
               <rect x="18" y="84" width="32" height="58" rx="14" />
-              {/* Right earcup */}
               <rect x="120" y="84" width="32" height="58" rx="14" />
             </clipPath>
           </defs>
@@ -257,7 +360,6 @@ function renderArtwork(id: string) {
             <rect x="118" y="106" width="36" height="38" fill="var(--sky-deep)" />
             <rect x="118" y="82" width="36" height="24" fill="url(#mb-dither-light)" />
           </g>
-          {/* Sound wave pixel bars */}
           <rect x="72" y="94" width="6" height="24" rx="2" fill="var(--sky-mid)" />
           <rect x="82" y="84" width="6" height="44" rx="2" fill="var(--sky-deep)" />
           <rect x="92" y="98" width="6" height="16" rx="2" fill="var(--sky-mid)" />
@@ -274,16 +376,13 @@ function renderArtwork(id: string) {
           </defs>
           <g clipPath="url(#clip-term)">
             <rect x="0" y="0" width="180" height="140" fill="url(#mb-hatch)" />
-            {/* Titlebar */}
             <rect x="14" y="16" width="152" height="28" fill="var(--sky-deep)" />
             <rect x="96" y="44" width="70" height="80" fill="url(#mb-dither-light)" />
           </g>
-          {/* Crisp outline & dots */}
           <rect x="14" y="16" width="152" height="108" rx="16" fill="none" stroke="var(--sky-deep)" strokeWidth="3" />
           <circle cx="32" cy="30" r="4" fill="#ffffff" />
           <circle cx="46" cy="30" r="4" fill="var(--sky-pale)" />
           <circle cx="60" cy="30" r="4" fill="var(--sky-mid)" />
-          {/* Bold </> mark */}
           <path d="M62 66L42 84L62 102" fill="none" stroke="var(--sky-deep)" strokeWidth="8" strokeLinecap="square" />
           <path d="M118 66L138 84L118 102" fill="none" stroke="var(--sky-deep)" strokeWidth="8" strokeLinecap="square" />
           <path d="M98 60L82 108" fill="none" stroke="var(--sky-deep)" strokeWidth="8" strokeLinecap="square" />
@@ -293,14 +392,12 @@ function renderArtwork(id: string) {
     case 'film':
       return (
         <svg viewBox="0 0 180 160" className="w-full h-auto overflow-visible" aria-hidden="true">
-          {/* Hinged open top clapper */}
           <g transform="rotate(-14 26 56)">
             <rect x="22" y="28" width="134" height="24" rx="4" fill="var(--sky-deep)" />
             <polygon points="44,28 58,28 48,52 34,52" fill="#ffffff" />
             <polygon points="80,28 94,28 84,52 70,52" fill="#ffffff" />
             <polygon points="116,28 130,28 120,52 106,52" fill="#ffffff" />
           </g>
-          {/* Slate body */}
           <defs>
             <clipPath id="clip-slate">
               <rect x="22" y="56" width="136" height="88" rx="8" />
@@ -313,7 +410,6 @@ function renderArtwork(id: string) {
             <rect x="116" y="108" width="42" height="36" fill="var(--sky-mid)" />
           </g>
           <rect x="22" y="56" width="136" height="88" rx="8" fill="none" stroke="var(--sky-deep)" strokeWidth="3" />
-          {/* Play triangle cutout */}
           <polygon points="82,94 82,126 108,110" fill="var(--sky-deep)" />
         </svg>
       );
@@ -324,75 +420,163 @@ function renderArtwork(id: string) {
 }
 
 /**
- * Hero Mind-Bloom background layer triggered when hovering/focusing Satria's ASCII portrait.
- * Renders 8 personal symbols in unified Hybrid Pixel-Dither + Diagonal Hatching style
- * synced to the active sky ink tokens (--sky-deep / --sky-mid / --sky-pale).
+ * Always-present Hero Freefall Illustration Layer:
+ * - Stepped broken vertical fall lines (horizontally offset segments) rushing upward on scroll
+ * - 8 Hybrid Pixel-Dither + Diagonal Hatching personal objects rising at multi-depth parallax speeds
+ * - Portrait hover/tap intensifies the constellation and sky-dither halo
  */
-export function MindBloomLayer({ active }: MindBloomLayerProps) {
-  return (
-    <div
-      aria-hidden="true"
-      className={`mind-bloom-root pointer-events-none absolute inset-0 z-[5] overflow-hidden ${
-        active ? 'is-active' : ''
-      }`}
-    >
-      {/* Shared SVG texture patterns (45-deg diagonal hatching + Bayer pixel dithers) */}
-      <svg width="0" height="0" className="absolute" aria-hidden="true">
-        <defs>
-          <pattern
-            id="mb-hatch"
-            width="7"
-            height="7"
-            patternUnits="userSpaceOnUse"
-            patternTransform="rotate(45)"
-          >
-            <line
-              x1="0"
-              y1="0"
-              x2="0"
-              y2="7"
-              stroke="var(--sky-deep)"
-              strokeWidth="2.6"
-            />
-          </pattern>
-          <pattern id="mb-dither-dense" width="6" height="6" patternUnits="userSpaceOnUse">
-            <rect x="0" y="0" width="3" height="3" fill="var(--sky-deep)" />
-            <rect x="3" y="3" width="3" height="3" fill="var(--sky-deep)" />
-            <rect x="3" y="0" width="3" height="3" fill="var(--sky-pale)" />
-          </pattern>
-          <pattern id="mb-dither-light" width="8" height="8" patternUnits="userSpaceOnUse">
-            <rect x="0" y="0" width="4" height="4" fill="var(--sky-mid)" />
-            <rect x="4" y="4" width="4" height="4" fill="var(--sky-pale)" />
-          </pattern>
-        </defs>
-      </svg>
+export const MindBloomLayer = forwardRef<MindBloomHandle, MindBloomLayerProps>(
+  function MindBloomLayer({ active, reducedMotion = false }, ref) {
+    const farLinesRef = useRef<HTMLDivElement | null>(null);
+    const nearLinesRef = useRef<HTMLDivElement | null>(null);
+    const pieceRefs = useRef<Array<HTMLDivElement | null>>([]);
 
-      {/* Soft perimeter sky-dither halo wash (keeps center white for sharp headline contrast) */}
-      <div className="mind-bloom-wash absolute inset-0" />
+    useImperativeHandle(
+      ref,
+      () => ({
+        updateScroll(progress: number) {
+          if (reducedMotion) return;
+          const p = Math.min(1, Math.max(0, progress));
 
-      {/* 8 Personal Mind-Bloom Symbols */}
-      {PIECES.map((piece) => (
-        <div
-          key={piece.id}
-          className={`mind-bloom-item absolute select-none ${piece.posClass}`}
-          style={
-            {
-              '--from-x': piece.fromX,
-              '--from-y': piece.fromY,
-              '--rest-rot': piece.rotate,
-              '--bloom-delay': `${piece.delayMs}ms`,
-              '--float-delay': piece.floatDelay,
-            } as CSSProperties
+          if (farLinesRef.current) {
+            farLinesRef.current.style.transform = `translate3d(0, ${(-220 * p).toFixed(1)}px, 0)`;
           }
+          if (nearLinesRef.current) {
+            nearLinesRef.current.style.transform = `translate3d(0, ${(-420 * p).toFixed(1)}px, 0)`;
+          }
+          for (let i = 0; i < PIECES.length; i++) {
+            const el = pieceRefs.current[i];
+            if (!el) continue;
+            const piece = PIECES[i];
+            const y = piece.startY + (piece.endY - piece.startY) * p;
+            el.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0) rotate(${piece.rotate})`;
+          }
+        },
+      }),
+      [reducedMotion],
+    );
+
+    const renderTrackLayer = (depth: 0 | 1) => (
+      <svg
+        viewBox="0 0 1000 1400"
+        preserveAspectRatio="none"
+        className="h-[155%] w-full"
+        aria-hidden="true"
+      >
+        {STEPPED_TRACKS.filter((t) => t.depth === depth).map((track, ti) => (
+          <g key={`${depth}-${ti}`} opacity={track.opacity}>
+            {track.segments.map(([y, len, dx], si) => {
+              const x = track.baseX + dx;
+              return (
+                <g key={si}>
+                  {/* Stepped vertical broken stroke */}
+                  <line
+                    x1={x}
+                    y1={y}
+                    x2={x}
+                    y2={y + len}
+                    stroke={depth === 1 ? 'var(--sky-deep)' : 'var(--sky-mid)'}
+                    strokeWidth={track.strokeWidth}
+                    strokeLinecap="square"
+                  />
+                  {/* Pixel notch cap at segment top to echo stepped dither style */}
+                  <rect
+                    x={x - track.strokeWidth * 0.9}
+                    y={y - 3}
+                    width={track.strokeWidth * 1.8}
+                    height={3}
+                    fill="var(--sky-deep)"
+                    opacity={0.75}
+                  />
+                </g>
+              );
+            })}
+          </g>
+        ))}
+      </svg>
+    );
+
+    return (
+      <div
+        aria-hidden="true"
+        className={`mind-bloom-root pointer-events-none absolute inset-0 z-[5] overflow-hidden ${
+          active ? 'is-focused' : ''
+        }`}
+      >
+        {/* Shared SVG texture patterns (45-deg diagonal hatching + Bayer pixel dithers) */}
+        <svg width="0" height="0" className="absolute" aria-hidden="true">
+          <defs>
+            <pattern
+              id="mb-hatch"
+              width="7"
+              height="7"
+              patternUnits="userSpaceOnUse"
+              patternTransform="rotate(45)"
+            >
+              <line
+                x1="0"
+                y1="0"
+                x2="0"
+                y2="7"
+                stroke="var(--sky-deep)"
+                strokeWidth="2.6"
+              />
+            </pattern>
+            <pattern id="mb-dither-dense" width="6" height="6" patternUnits="userSpaceOnUse">
+              <rect x="0" y="0" width="3" height="3" fill="var(--sky-deep)" />
+              <rect x="3" y="3" width="3" height="3" fill="var(--sky-deep)" />
+              <rect x="3" y="0" width="3" height="3" fill="var(--sky-pale)" />
+            </pattern>
+            <pattern id="mb-dither-light" width="8" height="8" patternUnits="userSpaceOnUse">
+              <rect x="0" y="0" width="4" height="4" fill="var(--sky-mid)" />
+              <rect x="4" y="4" width="4" height="4" fill="var(--sky-pale)" />
+            </pattern>
+          </defs>
+        </svg>
+
+        {/* Subtle perimeter sky-dither halo wash (intensifies softly on portrait hover) */}
+        <div className="mind-bloom-wash absolute inset-0" />
+
+        {/* Stepped Broken Vertical Freefall Lines (2 Parallax Depth Layers) */}
+        <div
+          ref={farLinesRef}
+          className="mind-fall-lines absolute inset-x-0 -top-[6%] h-[112%] will-change-transform"
         >
-          <div className="mind-bloom-float flex flex-col items-center">
-            {renderArtwork(piece.id)}
-            <span className="mt-1.5 inline-block rounded-full border border-[var(--line-faded)] bg-white/90 px-2 py-0.5 font-mono-tech text-xs font-medium tracking-[0.06em] text-[var(--ink-faint)]">
-              {piece.label}
-            </span>
-          </div>
+          {renderTrackLayer(0)}
         </div>
-      ))}
-    </div>
-  );
-}
+        <div
+          ref={nearLinesRef}
+          className="mind-fall-lines absolute inset-x-0 -top-[6%] h-[112%] will-change-transform"
+        >
+          {renderTrackLayer(1)}
+        </div>
+
+        {/* 8 Personal Mind-Bloom Symbols (present from start, rising past you on scroll) */}
+        {PIECES.map((piece, idx) => (
+          <div
+            key={piece.id}
+            ref={(el) => {
+              pieceRefs.current[idx] = el;
+            }}
+            className={`mind-bloom-item absolute select-none will-change-transform ${piece.posClass}`}
+            style={{
+              transform: reducedMotion
+                ? `rotate(${piece.rotate})`
+                : `translate3d(0, ${piece.startY}px, 0) rotate(${piece.rotate})`,
+            }}
+          >
+            <div
+              className="mind-bloom-float flex flex-col items-center"
+              style={{ '--float-delay': piece.floatDelay } as CSSProperties}
+            >
+              {renderArtwork(piece.id)}
+              <span className="mt-1.5 inline-block rounded-full border border-[var(--line-faded)] bg-white/90 px-2 py-0.5 font-mono-tech text-xs font-medium tracking-[0.06em] text-[var(--ink-faint)]">
+                {piece.label}
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  },
+);

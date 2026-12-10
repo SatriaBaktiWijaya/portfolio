@@ -240,44 +240,36 @@ html[data-ink="teal"] {
   }
 }
 
-/* Hero Mind-Bloom illustration choreography (triggered on portrait hover/focus/tap) */
+/* Hero Freefall Mind-Bloom Layer (always visible, rises on scroll, intensifies on portrait hover) */
 .mind-bloom-wash {
-  opacity: 0;
+  opacity: 0.42;
   background:
-    radial-gradient(ellipse 56% 52% at 50% 50%, rgba(255, 255, 255, 0.96) 36%, rgba(255, 255, 255, 0.45) 72%, transparent 100%),
-    repeating-linear-gradient(
-      45deg,
-      color-mix(in srgb, var(--sky-pale) 45%, transparent) 0px,
-      color-mix(in srgb, var(--sky-pale) 45%, transparent) 2px,
-      transparent 2px,
-      transparent 10px
-    ),
-    radial-gradient(circle at 12% 18%, color-mix(in srgb, var(--sky-pale) 65%, transparent) 0%, transparent 45%),
-    radial-gradient(circle at 88% 82%, color-mix(in srgb, var(--sky-pale) 65%, transparent) 0%, transparent 45%);
-  transition: opacity 280ms var(--ease-out-expo);
+    radial-gradient(ellipse 56% 52% at 50% 50%, rgba(255, 255, 255, 0.96) 36%, rgba(255, 255, 255, 0.5) 72%, transparent 100%),
+    radial-gradient(circle at 12% 18%, color-mix(in srgb, var(--sky-pale) 55%, transparent) 0%, transparent 45%),
+    radial-gradient(circle at 88% 82%, color-mix(in srgb, var(--sky-pale) 55%, transparent) 0%, transparent 45%);
+  transition: opacity 260ms var(--ease-out-expo);
 }
 
-.mind-bloom-root.is-active .mind-bloom-wash {
+.mind-bloom-root.is-focused .mind-bloom-wash {
+  opacity: 1;
+}
+
+.mind-fall-lines {
+  opacity: 0.72;
+  transition: opacity 260ms var(--ease-out-expo);
+}
+
+.mind-bloom-root.is-focused .mind-fall-lines {
   opacity: 1;
 }
 
 .mind-bloom-item {
-  opacity: 0;
-  transform: translate3d(var(--from-x, 0px), var(--from-y, 0px), 0) scale(0.86) rotate(0deg);
-  transition:
-    opacity 220ms var(--ease-out-expo),
-    transform 260ms var(--ease-out-expo);
-  transition-delay: 0ms;
-  will-change: transform, opacity;
+  opacity: 0.78;
+  transition: opacity 260ms var(--ease-out-expo);
 }
 
-.mind-bloom-root.is-active .mind-bloom-item {
-  opacity: 0.94;
-  transform: translate3d(0, 0, 0) scale(1) rotate(var(--rest-rot, 0deg));
-  transition:
-    opacity 320ms var(--ease-out-expo),
-    transform 460ms var(--ease-out-expo);
-  transition-delay: var(--bloom-delay, 0ms);
+.mind-bloom-root.is-focused .mind-bloom-item {
+  opacity: 1;
 }
 
 @keyframes mind-float {
@@ -286,13 +278,18 @@ html[data-ink="teal"] {
     transform: translate3d(0, 0, 0);
   }
   50% {
-    transform: translate3d(0, -8px, 0);
+    transform: translate3d(0, -7px, 0);
   }
 }
 
-.mind-bloom-root.is-active .mind-bloom-float {
-  animation: mind-float 5.6s ease-in-out infinite;
+.mind-bloom-float {
+  animation: mind-float 6s ease-in-out infinite;
   animation-delay: var(--float-delay, 0s);
+  transition: transform 280ms var(--ease-out-expo);
+}
+
+.mind-bloom-root.is-focused .mind-bloom-float {
+  filter: drop-shadow(0 10px 22px color-mix(in srgb, var(--sky-deep) 20%, transparent));
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -307,7 +304,9 @@ html[data-ink="teal"] {
   .work-card-reveal,
   .work-card-arrow,
   .mind-bloom-wash,
-  .mind-bloom-item {
+  .mind-fall-lines,
+  .mind-bloom-item,
+  .mind-bloom-float {
     transition: none;
     transition-delay: 0ms;
   }
@@ -317,12 +316,11 @@ html[data-ink="teal"] {
   .work-card:hover .work-card-media,
   .work-card:focus-visible .work-card-media,
   .work-card-reveal,
-  .work-card-arrow,
-  .mind-bloom-item {
+  .work-card-arrow {
     transform: none;
   }
 
-  .mind-bloom-root.is-active .mind-bloom-float {
+  .mind-bloom-float {
     animation: none;
   }
 }
