@@ -4,8 +4,8 @@ interface SatriaKnightMarkProps {
 }
 
 /**
- * Satria's personal emblem: architectural Chess Knight ("Ksatria") silhouette
- * with a single sky-accent pixel eye, sized cleanly for the navbar pill & footer mark.
+ * Satria's personal emblem: simplified, modern, friendly Knight Helmet
+ * with a smooth sweeping plume, clean curved visor, and sky-accent spark.
  */
 export function SatriaKnightMark({ size = 24, className = '' }: SatriaKnightMarkProps) {
   return (
@@ -17,16 +17,18 @@ export function SatriaKnightMark({ size = 24, className = '' }: SatriaKnightMark
       aria-hidden="true"
       className={`shrink-0 ${className}`}
     >
-      {/* Geometric Knight silhouette (ears, visor snout, stepped mane, proud stance) */}
+      {/* Sweeping modern rounded crest/plume */}
       <path
-        d="M11 3L13.5 6H15.5L17.5 3.5V7.5C20.4 8.9 22 11.7 22 15.2V21H24V24H4V21H6.8L9.6 15.4L8.2 13.8H5.4L4.2 10.6L8.4 7.6L11 3Z"
+        d="M5.5 14.5C4.8 9.2 8.8 4.2 15.2 4C19.2 3.9 22.4 5.6 24.4 8.1C21.6 7.5 18.8 7.8 16.4 8.9C12.2 10.7 9.4 13.7 8.4 17.5C6.8 16.9 5.8 15.8 5.5 14.5Z"
         fill="#0b0d10"
       />
-      {/* Stepped pixel cutouts echoing Bayer dither heritage */}
-      <rect x="18" y="13" width="2" height="2" fill="#ffffff" />
-      <rect x="20" y="15" width="2" height="2" fill="#ffffff" />
-      {/* Signature sky-accent eye */}
-      <rect x="10.2" y="9.2" width="2.4" height="2.4" fill="var(--sky-mid)" />
+      {/* Friendly rounded helmet dome + cheek guard */}
+      <path
+        d="M11 12.6C12.6 10.3 15.6 9.2 18.9 9.7C21.3 10.1 22.8 11.4 23.4 12.9H17.6C16.2 12.9 15.2 13.9 15.2 15.2C15.2 16.5 16.2 17.5 17.5 17.5H20.8C20.2 21.1 17.4 23.6 13.4 23.6H9.6C8.8 23.6 8.3 22.8 8.6 22C9.4 19.7 9.6 14.6 11 12.6Z"
+        fill="#0b0d10"
+      />
+      {/* Friendly sky-accent visor eye spark */}
+      <rect x="17.2" y="14.2" width="4.4" height="2.2" rx="1.1" fill="var(--sky-mid)" />
     </svg>
   );
 }

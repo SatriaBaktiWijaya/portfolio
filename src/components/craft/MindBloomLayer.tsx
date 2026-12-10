@@ -11,86 +11,85 @@ interface MindBloomLayerProps {
 
 interface MindPiece {
   id: string;
-  label: string;
   posClass: string;
+  fromX: string;
+  fromY: string;
   rotate: string;
-  /** Vertical pixel travel across hero scroll p: 0 -> 1 (negative = rushes upward as user falls down) */
-  startY: number;
-  endY: number;
+  delayMs: number;
   floatDelay: string;
 }
 
 const PIECES: MindPiece[] = [
   {
     id: 'knight',
-    label: 'SATRIA',
-    posClass: 'left-[3%] sm:left-[5%] top-[14%] w-[108px] sm:w-[156px] lg:w-[178px]',
+    posClass: 'left-[3%] sm:left-[5%] top-[13%] sm:top-[15%] w-[108px] sm:w-[158px] lg:w-[180px]',
+    fromX: '90px',
+    fromY: '68px',
     rotate: '-4deg',
-    startY: 20,
-    endY: -120,
+    delayMs: 0,
     floatDelay: '0s',
   },
   {
     id: 'antigravity',
-    label: 'ANTIGRAVITY',
-    posClass: 'right-[3%] sm:right-[5%] top-[15%] w-[100px] sm:w-[144px] lg:w-[164px]',
+    posClass: 'right-[3%] sm:right-[5%] top-[13%] sm:top-[15%] w-[100px] sm:w-[144px] lg:w-[164px]',
+    fromX: '-90px',
+    fromY: '64px',
     rotate: '5deg',
-    startY: 36,
-    endY: -145,
+    delayMs: 35,
     floatDelay: '-1.2s',
   },
   {
     id: 'gdgoc',
-    label: 'GDGoC',
-    posClass: 'hidden sm:block left-[2%] lg:left-[6%] top-[47%] w-[126px] lg:w-[152px]',
+    posClass: 'hidden sm:block left-[2%] lg:left-[6%] top-[44%] w-[126px] lg:w-[154px]',
+    fromX: '110px',
+    fromY: '8px',
     rotate: '-5deg',
-    startY: 95,
-    endY: -95,
+    delayMs: 65,
     floatDelay: '-2.1s',
   },
   {
     id: 'barbell',
-    label: 'GYM',
-    posClass: 'hidden sm:block right-[2%] lg:right-[5%] top-[46%] w-[142px] lg:w-[178px]',
+    posClass: 'hidden sm:block right-[2%] lg:right-[5%] top-[43%] w-[144px] lg:w-[180px]',
+    fromX: '-110px',
+    fromY: '12px',
     rotate: '-7deg',
-    startY: 110,
-    endY: -115,
+    delayMs: 90,
     floatDelay: '-0.8s',
   },
   {
     id: 'coffee',
-    label: 'KOPI',
-    posClass: 'left-[4%] sm:left-[5%] bottom-[4%] sm:bottom-[8%] w-[94px] sm:w-[132px] lg:w-[148px]',
+    posClass: 'left-[4%] sm:left-[5%] bottom-[8%] sm:bottom-[10%] w-[94px] sm:w-[132px] lg:w-[148px]',
+    fromX: '85px',
+    fromY: '-72px',
     rotate: '-6deg',
-    startY: 160,
-    endY: -35,
+    delayMs: 115,
     floatDelay: '-3.0s',
   },
   {
     id: 'headphones',
-    label: 'MUSIC',
-    posClass: 'hidden md:block left-[20%] lg:left-[22%] bottom-[2%] w-[118px] lg:w-[136px]',
+    posClass: 'hidden md:block left-[20%] lg:left-[22%] bottom-[6%] w-[118px] lg:w-[138px]',
+    fromX: '52px',
+    fromY: '-84px',
     rotate: '6deg',
-    startY: 200,
-    endY: -22,
+    delayMs: 140,
     floatDelay: '-1.7s',
   },
   {
     id: 'terminal',
-    label: 'CODE',
-    posClass: 'hidden md:block right-[20%] lg:right-[22%] bottom-[2%] w-[122px] lg:w-[142px]',
+    posClass: 'hidden md:block right-[20%] lg:right-[22%] bottom-[6%] w-[122px] lg:w-[144px]',
+    fromX: '-52px',
+    fromY: '-84px',
     rotate: '-4deg',
-    startY: 190,
-    endY: -28,
+    delayMs: 160,
     floatDelay: '-2.6s',
   },
   {
     id: 'film',
-    label: 'FILM',
-    posClass: 'right-[4%] sm:right-[5%] bottom-[4%] sm:bottom-[8%] w-[104px] sm:w-[140px] lg:w-[158px]',
+    posClass: 'right-[4%] sm:right-[5%] bottom-[8%] sm:bottom-[10%] w-[104px] sm:w-[140px] lg:w-[160px]',
+    fromX: '-85px',
+    fromY: '-72px',
     rotate: '5deg',
-    startY: 165,
-    endY: -30,
+    delayMs: 180,
     floatDelay: '-0.4s',
   },
 ];
@@ -108,15 +107,15 @@ interface SteppedTrack {
 
 /**
  * Stepped broken vertical lines on left & right flanks (center 260..740 stays clear for headline).
- * Consecutive segments jump horizontally (like stepped pixel rain / wind streaks) rather than one straight column.
+ * Hidden at scroll p = 0 so initial sky stays pure, then fades in and rushes upward as user falls.
  */
 const STEPPED_TRACKS: SteppedTrack[] = [
-  // Left flank (far depth)
+  // Left flank (far & near depth)
   {
     baseX: 46,
     depth: 0,
     strokeWidth: 2,
-    opacity: 0.34,
+    opacity: 0.38,
     segments: [
       [40, 88, 0],
       [158, 72, 16],
@@ -135,7 +134,7 @@ const STEPPED_TRACKS: SteppedTrack[] = [
     baseX: 138,
     depth: 1,
     strokeWidth: 2.5,
-    opacity: 0.44,
+    opacity: 0.5,
     segments: [
       [82, 64, 0],
       [176, 104, -18],
@@ -154,7 +153,7 @@ const STEPPED_TRACKS: SteppedTrack[] = [
     baseX: 222,
     depth: 0,
     strokeWidth: 1.8,
-    opacity: 0.24,
+    opacity: 0.28,
     segments: [
       [20, 70, 8],
       [126, 84, -10],
@@ -174,7 +173,7 @@ const STEPPED_TRACKS: SteppedTrack[] = [
     baseX: 778,
     depth: 0,
     strokeWidth: 1.8,
-    opacity: 0.24,
+    opacity: 0.28,
     segments: [
       [60, 76, -8],
       [172, 66, 14],
@@ -193,7 +192,7 @@ const STEPPED_TRACKS: SteppedTrack[] = [
     baseX: 862,
     depth: 1,
     strokeWidth: 2.5,
-    opacity: 0.44,
+    opacity: 0.5,
     segments: [
       [34, 94, 0],
       [162, 68, 18],
@@ -212,7 +211,7 @@ const STEPPED_TRACKS: SteppedTrack[] = [
     baseX: 954,
     depth: 0,
     strokeWidth: 2,
-    opacity: 0.34,
+    opacity: 0.38,
     segments: [
       [90, 82, 0],
       [206, 96, -16],
@@ -235,22 +234,31 @@ function renderArtwork(id: string) {
       return (
         <svg viewBox="0 0 180 180" className="w-full h-auto overflow-visible" aria-hidden="true">
           <defs>
-            <clipPath id="clip-knight">
-              <path d="M68 18L84 36H98L110 22V48C130 56 142 74 142 98V134H156V154H24V134H42L60 98L50 86H32L24 64L52 46L68 18Z" />
+            {/* Friendly modern Knight Helmet plume + dome silhouette */}
+            <clipPath id="clip-knight-plume">
+              <path d="M28 96C23 58 50 22 96 20C126 19 148 31 162 49C142 45 122 47 104 55C74 68 54 90 47 118C36 113 30 105 28 96Z" />
+            </clipPath>
+            <clipPath id="clip-knight-helm">
+              <path d="M68 82C79 66 100 58 124 62C140 65 151 74 155 85H114C104 85 97 92 97 101C97 110 104 117 113 117H137C133 142 113 160 85 160H58C52 160 49 154 51 148C56 132 58 96 68 82Z" />
             </clipPath>
           </defs>
-          <g clipPath="url(#clip-knight)">
+          {/* Plume with solid deep crown + Bayer pixel dither fade */}
+          <g clipPath="url(#clip-knight-plume)">
             <rect x="0" y="0" width="180" height="180" fill="url(#mb-hatch)" />
-            <path d="M20 14H126V76H104V92H64V104H20Z" fill="var(--sky-deep)" />
-            <rect x="88" y="42" width="54" height="58" fill="url(#mb-dither-dense)" />
-            <rect x="44" y="88" width="56" height="32" fill="url(#mb-dither-light)" />
-            <rect x="98" y="64" width="16" height="16" fill="var(--sky-mid)" />
-            <rect x="114" y="80" width="16" height="16" fill="var(--sky-deep)" />
-            <rect x="64" y="102" width="14" height="14" fill="var(--sky-mid)" />
-            <rect x="24" y="134" width="132" height="20" fill="var(--sky-deep)" />
-            <rect x="76" y="134" width="44" height="20" fill="url(#mb-dither-dense)" />
+            <rect x="20" y="14" width="150" height="44" fill="var(--sky-deep)" />
+            <rect x="20" y="54" width="110" height="36" fill="url(#mb-dither-dense)" />
+            <rect x="86" y="34" width="22" height="16" fill="var(--sky-mid)" />
           </g>
-          <circle cx="66" cy="56" r="5" fill="#ffffff" />
+          {/* Helmet dome with crisp diagonal hatching + pixel blocks */}
+          <g clipPath="url(#clip-knight-helm)">
+            <rect x="0" y="0" width="180" height="180" fill="url(#mb-hatch)" />
+            <rect x="52" y="56" width="108" height="36" fill="var(--sky-deep)" />
+            <rect x="50" y="92" width="52" height="44" fill="url(#mb-dither-dense)" />
+            <rect x="86" y="132" width="54" height="32" fill="var(--sky-deep)" />
+            <rect x="64" y="114" width="18" height="18" fill="var(--sky-mid)" />
+          </g>
+          {/* Friendly glowing visor bar */}
+          <rect x="110" y="94" width="32" height="14" rx="7" fill="var(--sky-deep)" />
         </svg>
       );
 
@@ -420,16 +428,16 @@ function renderArtwork(id: string) {
 }
 
 /**
- * Always-present Hero Freefall Illustration Layer:
- * - Stepped broken vertical fall lines (horizontally offset segments) rushing upward on scroll
- * - 8 Hybrid Pixel-Dither + Diagonal Hatching personal objects rising at multi-depth parallax speeds
- * - Portrait hover/tap intensifies the constellation and sky-dither halo
+ * 3-State Hero Background Layer:
+ * 1. Initial rest (p = 0): completely hidden so only pure sky & clouds show.
+ * 2. On scroll (p > 0.05): stepped broken vertical fall-lines fade in & rush upward (freefall), props stay hidden.
+ * 3. On portrait hover/focus/tap (active = true): 8 pure visual Mind-Bloom props (no text labels) bloom outward.
  */
 export const MindBloomLayer = forwardRef<MindBloomHandle, MindBloomLayerProps>(
   function MindBloomLayer({ active, reducedMotion = false }, ref) {
+    const linesWrapRef = useRef<HTMLDivElement | null>(null);
     const farLinesRef = useRef<HTMLDivElement | null>(null);
     const nearLinesRef = useRef<HTMLDivElement | null>(null);
-    const pieceRefs = useRef<Array<HTMLDivElement | null>>([]);
 
     useImperativeHandle(
       ref,
@@ -437,19 +445,16 @@ export const MindBloomLayer = forwardRef<MindBloomHandle, MindBloomLayerProps>(
         updateScroll(progress: number) {
           if (reducedMotion) return;
           const p = Math.min(1, Math.max(0, progress));
+          const lineAlpha = Math.min(1, Math.max(0, (p - 0.05) / 0.2));
 
+          if (linesWrapRef.current) {
+            linesWrapRef.current.style.opacity = lineAlpha.toFixed(3);
+          }
           if (farLinesRef.current) {
             farLinesRef.current.style.transform = `translate3d(0, ${(-220 * p).toFixed(1)}px, 0)`;
           }
           if (nearLinesRef.current) {
             nearLinesRef.current.style.transform = `translate3d(0, ${(-420 * p).toFixed(1)}px, 0)`;
-          }
-          for (let i = 0; i < PIECES.length; i++) {
-            const el = pieceRefs.current[i];
-            if (!el) continue;
-            const piece = PIECES[i];
-            const y = piece.startY + (piece.endY - piece.startY) * p;
-            el.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0) rotate(${piece.rotate})`;
           }
         },
       }),
@@ -469,7 +474,6 @@ export const MindBloomLayer = forwardRef<MindBloomHandle, MindBloomLayerProps>(
               const x = track.baseX + dx;
               return (
                 <g key={si}>
-                  {/* Stepped vertical broken stroke */}
                   <line
                     x1={x}
                     y1={y}
@@ -479,7 +483,6 @@ export const MindBloomLayer = forwardRef<MindBloomHandle, MindBloomLayerProps>(
                     strokeWidth={track.strokeWidth}
                     strokeLinecap="square"
                   />
-                  {/* Pixel notch cap at segment top to echo stepped dither style */}
                   <rect
                     x={x - track.strokeWidth * 0.9}
                     y={y - 3}
@@ -500,7 +503,7 @@ export const MindBloomLayer = forwardRef<MindBloomHandle, MindBloomLayerProps>(
       <div
         aria-hidden="true"
         className={`mind-bloom-root pointer-events-none absolute inset-0 z-[5] overflow-hidden ${
-          active ? 'is-focused' : ''
+          active ? 'is-active' : ''
         }`}
       >
         {/* Shared SVG texture patterns (45-deg diagonal hatching + Bayer pixel dithers) */}
@@ -534,45 +537,46 @@ export const MindBloomLayer = forwardRef<MindBloomHandle, MindBloomLayerProps>(
           </defs>
         </svg>
 
-        {/* Subtle perimeter sky-dither halo wash (intensifies softly on portrait hover) */}
+        {/* Soft perimeter sky-dither halo wash (only appears when hovering portrait) */}
         <div className="mind-bloom-wash absolute inset-0" />
 
-        {/* Stepped Broken Vertical Freefall Lines (2 Parallax Depth Layers) */}
+        {/* Stepped Broken Vertical Freefall Lines (0 opacity at top, fades in & rushes upward on scroll) */}
         <div
-          ref={farLinesRef}
-          className="mind-fall-lines absolute inset-x-0 -top-[6%] h-[112%] will-change-transform"
+          ref={linesWrapRef}
+          className="absolute inset-0"
+          style={{ opacity: 0 }}
         >
-          {renderTrackLayer(0)}
-        </div>
-        <div
-          ref={nearLinesRef}
-          className="mind-fall-lines absolute inset-x-0 -top-[6%] h-[112%] will-change-transform"
-        >
-          {renderTrackLayer(1)}
+          <div
+            ref={farLinesRef}
+            className="absolute inset-x-0 -top-[6%] h-[112%] will-change-transform"
+          >
+            {renderTrackLayer(0)}
+          </div>
+          <div
+            ref={nearLinesRef}
+            className="absolute inset-x-0 -top-[6%] h-[112%] will-change-transform"
+          >
+            {renderTrackLayer(1)}
+          </div>
         </div>
 
-        {/* 8 Personal Mind-Bloom Symbols (present from start, rising past you on scroll) */}
-        {PIECES.map((piece, idx) => (
+        {/* 8 Pure Visual Mind-Bloom Props (no text labels; hidden until portrait hover/focus/tap) */}
+        {PIECES.map((piece) => (
           <div
             key={piece.id}
-            ref={(el) => {
-              pieceRefs.current[idx] = el;
-            }}
-            className={`mind-bloom-item absolute select-none will-change-transform ${piece.posClass}`}
-            style={{
-              transform: reducedMotion
-                ? `rotate(${piece.rotate})`
-                : `translate3d(0, ${piece.startY}px, 0) rotate(${piece.rotate})`,
-            }}
+            className={`mind-bloom-item absolute select-none ${piece.posClass}`}
+            style={
+              {
+                '--from-x': piece.fromX,
+                '--from-y': piece.fromY,
+                '--rest-rot': piece.rotate,
+                '--bloom-delay': `${piece.delayMs}ms`,
+                '--float-delay': piece.floatDelay,
+              } as CSSProperties
+            }
           >
-            <div
-              className="mind-bloom-float flex flex-col items-center"
-              style={{ '--float-delay': piece.floatDelay } as CSSProperties}
-            >
+            <div className="mind-bloom-float">
               {renderArtwork(piece.id)}
-              <span className="mt-1.5 inline-block rounded-full border border-[var(--line-faded)] bg-white/90 px-2 py-0.5 font-mono-tech text-xs font-medium tracking-[0.06em] text-[var(--ink-faint)]">
-                {piece.label}
-              </span>
             </div>
           </div>
         ))}
