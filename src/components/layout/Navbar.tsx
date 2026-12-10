@@ -3,23 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { useLang } from '@/context/LangContext';
 import { PROFILE } from '@/data/profile';
-
-function SatriaMonogram() {
-  return (
-    <svg
-      width="22"
-      height="22"
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-      className="shrink-0"
-    >
-      <rect x="3" y="3" width="18" height="18" rx="5" fill="#0b0d10" />
-      <path d="M8 7h8v2.2H10.2v2.4H15v2.2h1v3.2H8v-2.2h5.8v-1.2H9v-2.2H8V7z" fill="#ffffff" />
-      <rect x="15.5" y="6.2" width="2.5" height="2.5" fill="var(--sky-mid)" />
-    </svg>
-  );
-}
+import { SatriaKnightMark } from '@/components/craft/SatriaKnightMark';
 
 export function Navbar() {
   const { lang, toggleLang, pick } = useLang();
@@ -120,7 +104,7 @@ export function Navbar() {
             aria-label="Satria home"
             className="inline-flex h-9 items-center gap-2 rounded-full pl-1.5 pr-2.5 text-base font-semibold text-[var(--ink)] hover:bg-slate-100 transition-colors"
           >
-            <SatriaMonogram />
+            <SatriaKnightMark size={24} />
             <span className="hidden xs:inline">Satria</span>
           </Link>
 

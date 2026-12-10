@@ -5,6 +5,7 @@ interface AsciiPortraitProps {
   src?: string;
   revealProgressRef?: RefObject<number>;
   className?: string;
+  onActiveChange?: (active: boolean) => void;
 }
 
 interface AsciiSample {
@@ -38,6 +39,7 @@ export function AsciiPortrait({
   src = '/media/satria-portrait.png',
   revealProgressRef,
   className = '',
+  onActiveChange,
 }: AsciiPortraitProps) {
   const { pick } = useLang();
   const containerRef = useRef<HTMLButtonElement | null>(null);
@@ -59,6 +61,13 @@ export function AsciiPortrait({
   );
 
   const isClear = hovered || tapped;
+
+  useEffect(() => {
+    onActiveChange?.(isClear);
+    return () => {
+      onActiveChange?.(false);
+    };
+  }, [isClear, onActiveChange]);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');

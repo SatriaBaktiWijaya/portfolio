@@ -3,6 +3,7 @@ import { useLang } from '@/context/LangContext';
 import { PROFILE } from '@/data/profile';
 import { SkyCanvas } from '@/components/craft/SkyCanvas';
 import { AsciiPortrait } from '@/components/craft/AsciiPortrait';
+import { MindBloomLayer } from '@/components/craft/MindBloomLayer';
 
 function clamp01(v: number): number {
   return Math.min(1, Math.max(0, v));
@@ -40,6 +41,7 @@ export function ScrollHero() {
   const portraitRevealRef = useRef<number>(0);
 
   const [portraitVisible, setPortraitVisible] = useState(false);
+  const [mindOpen, setMindOpen] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(() =>
     typeof window !== 'undefined'
       ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -231,6 +233,9 @@ export function ScrollHero() {
           />
         </div>
 
+        {/* Mind-Bloom Illustration Layer (emerges when hovering/tapping Satria's portrait) */}
+        <MindBloomLayer active={mindOpen} />
+
         {/* Morphing Floating ASCII Portrait Layer (Frame 3 center -> Frame 5 inline dock) */}
         {!reducedMotion && (
           <div
@@ -241,6 +246,7 @@ export function ScrollHero() {
           >
             <AsciiPortrait
               revealProgressRef={portraitRevealRef}
+              onActiveChange={setMindOpen}
             />
           </div>
         )}
@@ -328,7 +334,7 @@ export function ScrollHero() {
                     height: 'clamp(68px, 8.2vw, 114px)',
                   }}
                 >
-                  {reducedMotion && <AsciiPortrait />}
+                  {reducedMotion && <AsciiPortrait onActiveChange={setMindOpen} />}
                 </span>
 
                 {afterTrailWords.map((word) => {
