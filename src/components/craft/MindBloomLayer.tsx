@@ -1,8 +1,16 @@
-import { forwardRef, useImperativeHandle, useRef, type CSSProperties } from 'react';
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  type CSSProperties,
+} from 'react';
 import { KNIGHT_HELMET_PATH } from '@/components/craft/SatriaKnightMark';
 
 export interface MindBloomHandle {
   updateScroll: (progress: number) => void;
+  setOrigin: (x: number, y: number) => void;
 }
 
 interface MindBloomLayerProps {
@@ -36,7 +44,7 @@ const PIECES: MindPiece[] = [
     fromX: '-90px',
     fromY: '64px',
     rotate: '5deg',
-    delayMs: 35,
+    delayMs: 28,
     floatDelay: '-1.2s',
   },
   {
@@ -45,7 +53,7 @@ const PIECES: MindPiece[] = [
     fromX: '110px',
     fromY: '8px',
     rotate: '-5deg',
-    delayMs: 65,
+    delayMs: 52,
     floatDelay: '-2.1s',
   },
   {
@@ -54,7 +62,7 @@ const PIECES: MindPiece[] = [
     fromX: '-110px',
     fromY: '12px',
     rotate: '-7deg',
-    delayMs: 90,
+    delayMs: 74,
     floatDelay: '-0.8s',
   },
   {
@@ -63,7 +71,7 @@ const PIECES: MindPiece[] = [
     fromX: '85px',
     fromY: '-72px',
     rotate: '-6deg',
-    delayMs: 115,
+    delayMs: 96,
     floatDelay: '-3.0s',
   },
   {
@@ -72,7 +80,7 @@ const PIECES: MindPiece[] = [
     fromX: '52px',
     fromY: '-84px',
     rotate: '6deg',
-    delayMs: 140,
+    delayMs: 116,
     floatDelay: '-1.7s',
   },
   {
@@ -81,7 +89,7 @@ const PIECES: MindPiece[] = [
     fromX: '-52px',
     fromY: '-84px',
     rotate: '-4deg',
-    delayMs: 160,
+    delayMs: 134,
     floatDelay: '-2.6s',
   },
   {
@@ -90,7 +98,7 @@ const PIECES: MindPiece[] = [
     fromX: '-85px',
     fromY: '-72px',
     rotate: '5deg',
-    delayMs: 180,
+    delayMs: 152,
     floatDelay: '-0.4s',
   },
 ];
@@ -429,9 +437,52 @@ function renderArtwork(id: string) {
  */
 export const MindBloomLayer = forwardRef<MindBloomHandle, MindBloomLayerProps>(
   function MindBloomLayer({ active, reducedMotion = false }, ref) {
+    const rootRef = useRef<HTMLDivElement | null>(null);
+    const washRef = useRef<HTMLDivElement | null>(null);
     const linesWrapRef = useRef<HTMLDivElement | null>(null);
     const farLinesRef = useRef<HTMLDivElement | null>(null);
     const nearLinesRef = useRef<HTMLDivElement | null>(null);
+    const pieceRefs = useRef<(HTMLDivElement | null)[]>([]);
+    const originRef = useRef<{ x: number; y: number } | null>(null);
+
+    // Compute exact per-piece launch vector from Satria's live portrait center
+    // using offsetLeft/offsetTop (layout coords unaffected by CSS transforms).
+    const syncOrigin = useCallback(() => {
+      const root = rootRef.current;
+      if (!root) return;
+
+      const ox = originRef.current ? originRef.current.x : root.clientWidth / 2;
+      const oy = originRef.current ? originRef.current.y : root.clientHeight / 2;
+
+      if (washRef.current) {
+        washRef.current.style.setProperty('--origin-x', `${ox.toFixed(1)}px`);
+        washRef.current.style.setProperty('--origin-y', `${oy.toFixed(1)}px`);
+      }
+
+      for (let i = 0; i < PIECES.length; i++) {
+        const el = pieceRefs.current[i];
+        if (!el || el.offsetWidth === 0) continue;
+        const restCx = el.offsetLeft + el.offsetWidth / 2;
+        const restCy = el.offsetTop + el.offsetHeight / 2;
+        const dx = ox - restCx;
+        const dy = oy - restCy;
+        el.style.setProperty('--from-x', `${dx.toFixed(1)}px`);
+        el.style.setProperty('--from-y', `${dy.toFixed(1)}px`);
+      }
+    }, []);
+
+    useEffect(() => {
+      syncOrigin();
+      const root = rootRef.current;
+      if (!root) return;
+      const ro = new ResizeObserver(syncOrigin);
+      ro.observe(root);
+      return () => ro.disconnect();
+    }, [syncOrigin]);
+
+    useEffect(() => {
+      syncOrigin();
+    }, [active, syncOrigin]);
 
     useImperativeHandle(
       ref,
@@ -451,8 +502,16 @@ export const MindBloomLayer = forwardRef<MindBloomHandle, MindBloomLayerProps>(
             nearLinesRef.current.style.transform = `translate3d(0, ${(-420 * p).toFixed(1)}px, 0)`;
           }
         },
+        setOrigin(x: number, y: number) {
+          const prev = originRef.current;
+          if (prev && Math.abs(prev.x - x) < 0.5 && Math.abs(prev.y - y) < 0.5) {
+            return;
+          }
+          originRef.current = { x, y };
+          syncOrigin();
+        },
       }),
-      [reducedMotion],
+      [reducedMotion, syncOrigin],
     );
 
     const renderTrackLayer = (depth: 0 | 1) => (
@@ -495,6 +554,7 @@ export const MindBloomLayer = forwardRef<MindBloomHandle, MindBloomLayerProps>(
 
     return (
       <div
+        ref={rootRef}
         aria-hidden="true"
         className={`mind-bloom-root pointer-events-none absolute inset-0 z-[5] overflow-hidden ${
           active ? 'is-active' : ''
@@ -531,8 +591,8 @@ export const MindBloomLayer = forwardRef<MindBloomHandle, MindBloomLayerProps>(
           </defs>
         </svg>
 
-        {/* Soft perimeter sky-dither halo wash (only appears when hovering portrait) */}
-        <div className="mind-bloom-wash absolute inset-0" />
+        {/* Soft perimeter sky-dither halo wash (expands outward from portrait head on hover) */}
+        <div ref={washRef} className="mind-bloom-wash absolute inset-0" />
 
         {/* Stepped Broken Vertical Freefall Lines (0 opacity at top, fades in & rushes upward on scroll) */}
         <div
@@ -554,10 +614,13 @@ export const MindBloomLayer = forwardRef<MindBloomHandle, MindBloomLayerProps>(
           </div>
         </div>
 
-        {/* 8 Pure Visual Mind-Bloom Props (no text labels; hidden until portrait hover/focus/tap) */}
-        {PIECES.map((piece) => (
+        {/* 8 Pure Visual Mind-Bloom Props (no text labels; launch directly out of portrait head) */}
+        {PIECES.map((piece, index) => (
           <div
             key={piece.id}
+            ref={(el) => {
+              pieceRefs.current[index] = el;
+            }}
             className={`mind-bloom-item absolute select-none ${piece.posClass}`}
             style={
               {
