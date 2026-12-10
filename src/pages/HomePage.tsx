@@ -151,10 +151,16 @@ export function HomePage() {
             </p>
             <h2 className="mt-3 text-2xl sm:text-4xl font-medium leading-[1.18] tracking-[-0.02em] text-white">
               {pick({
-                en: 'Combining interface craft, spatial clarity, and full-stack systems that continue creating value long after launch.',
-                id: 'Menggabungkan ketelitian antarmuka, kejelasan struktur data, dan sistem full-stack yang terus bernilai setelah rilis.',
+                en: 'Craft that outlives launch.',
+                id: 'Karya yang terus bernilai.',
               })}
             </h2>
+            <p className="mt-3 max-w-[60ch] text-base leading-relaxed text-white/80">
+              {pick({
+                en: 'Combining interface craft, spatial clarity, and full-stack systems built to stay clear long after launch.',
+                id: 'Menggabungkan ketelitian antarmuka, kejelasan struktur data, dan sistem full-stack yang tetap solid setelah rilis.',
+              })}
+            </p>
           </div>
         </div>
       </section>

@@ -21,13 +21,13 @@ export const PROFILE = {
     id: 'Web Developer',
   },
   heroTitle: {
-    en: 'Web Developer who ships with craft',
-    id: 'Web Developer yang merancang dan mengeksekusi',
+    en: 'Web Developer shipping with craft',
+    id: 'Web Developer yang berkarya nyata',
   },
   heroBefore: {
     en: {
       line1: 'Web Developer',
-      line2: 'who ships with craft',
+      line2: 'shipping with craft',
     },
     id: {
       line1: 'Web Developer',
@@ -69,8 +69,8 @@ export const PROFILE = {
     {
       number: '01',
       title: {
-        en: 'Interface craft backed by real engineering',
-        id: 'Kualitas antarmuka yang ditopang rekayasa nyata',
+        en: 'Craft backed by engineering',
+        id: 'Antarmuka ditopang rekayasa nyata',
       },
       description: {
         en: 'Visual polish means little if data flows stall or layouts shift. I pair responsive typography and tactile motion with clean TypeScript architecture.',
@@ -91,8 +91,8 @@ export const PROFILE = {
     {
       number: '03',
       title: {
-        en: 'Performance and accessibility as baseline',
-        id: 'Performa dan aksesibilitas sebagai standar dasar',
+        en: 'Speed and accessibility first',
+        id: 'Performa dan aksesibilitas utama',
       },
       description: {
         en: 'Self-hosted variable fonts, explicit media aspect ratios, keyboard navigation, and reduced-motion fallbacks belong in the first commit, not a cleanup sprint.',
@@ -102,8 +102,8 @@ export const PROFILE = {
     {
       number: '04',
       title: {
-        en: 'Built to ship end to end',
-        id: 'Dibangun untuk tuntas dari hulu ke hilir',
+        en: 'Built to ship complete',
+        id: 'Tuntas dari awal sampai rilis',
       },
       description: {
         en: 'From React + Vite client builds to FastAPI APIs, Laravel storefronts, and automated Python document pipelines, I ship tools people can actually run.',
@@ -113,8 +113,8 @@ export const PROFILE = {
   ] as PrincipleItem[],
   about: {
     title: {
-      en: 'Developer with a sharp eye for how software feels.',
-      id: 'Developer yang peduli pada rasa dan kejelasan perangkat lunak.',
+      en: 'Crafting software that feels clear.',
+      id: 'Membangun software yang terasa jernih.',
     },
     paragraphs: [
       {

@@ -52,8 +52,8 @@ export const PROJECTS: ProjectEntry[] = [
     },
     cardTags: ['WebGIS', 'Full-Stack', 'Spatial Data'],
     cardHeadline: {
-      en: 'Provincial rice balance analytics across 38 provinces',
-      id: 'Analitik neraca beras nasional lintas 38 provinsi',
+      en: 'National rice balance WebGIS',
+      id: 'WebGIS neraca beras nasional',
     },
     cardSubline: {
       en: 'RiceGuard, national supply-demand allocation',
@@ -112,8 +112,8 @@ export const PROJECTS: ProjectEntry[] = [
     },
     cardTags: ['NASA Space Apps', '3D WebGIS', 'Climate'],
     cardHeadline: {
-      en: 'Crop rotation decisions backed by NASA satellite data',
-      id: 'Keputusan rotasi tanaman berbasis data satelit NASA',
+      en: 'Satellite crop rotation engine',
+      id: 'Rotasi tanaman berbasis satelit',
     },
     cardSubline: {
       en: 'ROTASI, climate-risk modeling in 3D',
@@ -172,8 +172,8 @@ export const PROJECTS: ProjectEntry[] = [
     },
     cardTags: ['CLI Tool', 'Automation', 'Python'],
     cardHeadline: {
-      en: 'Automated lab reports with native IDE captures',
-      id: 'Laporan praktikum otomatis dengan tangkapan IDE native',
+      en: 'Automated CS lab reports',
+      id: 'Laporan praktikum otomatis',
     },
     cardSubline: {
       en: 'Ngelaprak, workspace to Word and PDF pipeline',
@@ -233,8 +233,8 @@ export const PROJECTS: ProjectEntry[] = [
     },
     cardTags: ['Laravel', 'Agri-Commerce', 'Livewire'],
     cardHeadline: {
-      en: 'Real-time harvest storefront for young farmers and HoReCa',
-      id: 'Etalase hasil panen presisi untuk petani dan HoReCa',
+      en: 'Direct harvest supply storefront',
+      id: 'Etalase hasil panen presisi',
     },
     cardSubline: {
       en: 'Etalase Pertanian, direct harvest matching',
@@ -293,8 +293,8 @@ export const PROJECTS: ProjectEntry[] = [
     },
     cardTags: ['Brand Web', 'Roastery', 'Interaction'],
     cardHeadline: {
-      en: 'Origin transparency and sensory storytelling for coffee',
-      id: 'Transparansi origin dan pengalaman digital roastery kopi',
+      en: '24-hour coffee brand experience',
+      id: 'Pengalaman web kedai kopi',
     },
     cardSubline: {
       en: 'Kopi Loka, specialty beans and cafe booking',
