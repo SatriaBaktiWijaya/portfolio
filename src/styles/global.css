@@ -161,18 +161,106 @@ html[data-ink="teal"] {
   }
 }
 
+/* Selected Work 16:10 video card hover reveal (GPU transform + opacity, hover-gated) */
+.work-card-media {
+  transition: transform 320ms var(--ease-out-expo);
+}
+
+.work-card-scrim {
+  opacity: 1;
+  transition: opacity 240ms var(--ease-out-expo);
+}
+
+.work-card-reveal {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 240ms var(--ease-out-expo),
+    transform 280ms var(--ease-out-expo);
+}
+
+.work-card-arrow {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity 220ms var(--ease-out-expo),
+    transform 260ms var(--ease-out-expo);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .work-card-scrim {
+    opacity: 0;
+  }
+
+  .work-card-reveal {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  .work-card-arrow {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.92);
+  }
+
+  .work-card:hover .work-card-media,
+  .work-card:focus-visible .work-card-media {
+    transform: scale(1.025);
+  }
+
+  .work-card:hover .work-card-scrim,
+  .work-card:focus-visible .work-card-scrim {
+    opacity: 1;
+  }
+
+  .work-card:hover .work-card-reveal,
+  .work-card:focus-visible .work-card-reveal {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .work-card:hover .work-card-reveal-1,
+  .work-card:focus-visible .work-card-reveal-1 {
+    transition-delay: 0ms;
+  }
+
+  .work-card:hover .work-card-reveal-2,
+  .work-card:focus-visible .work-card-reveal-2 {
+    transition-delay: 45ms;
+  }
+
+  .work-card:hover .work-card-reveal-3,
+  .work-card:focus-visible .work-card-reveal-3 {
+    transition-delay: 85ms;
+  }
+
+  .work-card:hover .work-card-arrow,
+  .work-card:focus-visible .work-card-arrow {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
   .card-hover::before,
-  .card-hover .card-media {
+  .card-hover .card-media,
+  .work-card-media,
+  .work-card-scrim,
+  .work-card-reveal,
+  .work-card-arrow {
     transition: none;
+    transition-delay: 0ms;
   }
 
   .card-hover:hover::before,
-  .card-hover:hover .card-media {
+  .card-hover:hover .card-media,
+  .work-card:hover .work-card-media,
+  .work-card:focus-visible .work-card-media,
+  .work-card-reveal,
+  .work-card-arrow {
     transform: none;
   }
 }

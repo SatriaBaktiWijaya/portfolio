@@ -30,9 +30,9 @@ export function HomePage() {
     <PageTransition>
       <ScrollHero />
 
-      {/* Selected Work Showcase: Screenshot-3 repeated left-card style with placeholder slots + Parallax */}
-      <section id="work" className="mx-auto max-w-[1200px] px-4 sm:px-8 pt-16 sm:pt-24">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+      {/* Selected Work Showcase: Wide 3-column 16:10 video gallery with hover motion overlay */}
+      <section id="work" className="mx-auto w-full max-w-[1680px] px-4 sm:px-6 lg:px-10 pt-16 sm:pt-24">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <h2 className="font-display italic font-medium text-6xl leading-[1.02] tracking-tight text-[var(--ink)]">
             {pick({ en: 'Selected Work', id: 'Karya Pilihan' })}
           </h2>
@@ -41,78 +41,77 @@ export function HomePage() {
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-14">
-          {PROJECTS.map((project, index) => (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+          {PROJECTS.map((project) => (
             <Link
               key={project.slug}
               to={`/work/${project.slug}`}
-              className={`group block ${index === 0 ? 'md:col-span-2' : ''}`}
+              className="work-card group relative block overflow-hidden rounded-[20px] border border-black/8 aspect-[16/10] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+              style={{ backgroundColor: project.accentTint }}
             >
-              {/* Rounded Media Box with Parallax + Top-Right Black Pill Arrow */}
-              <div
-                className={`relative overflow-hidden rounded-[24px] border border-black/8 ${
-                  index === 0 ? 'aspect-[16/10] md:aspect-[2/1]' : 'aspect-[16/10]'
-                }`}
-                style={{ backgroundColor: project.accentTint }}
-              >
-                <ParallaxMedia range={10} className="h-full w-full">
-                  {project.media?.video ? (
-                    <Recording
-                      src={project.media.video}
-                      poster={project.media.poster}
-                      playMode="viewport"
-                      aspectRatio="16 / 10"
-                      className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+              {/* Uncropped 16:10 Video Surface matching exact 1600x1000 render ratio */}
+              <div className="work-card-media h-full w-full">
+                {project.media?.video ? (
+                  <Recording
+                    src={project.media.video}
+                    poster={project.media.poster}
+                    playMode="viewport"
+                    aspectRatio="16 / 10"
+                    className="h-full w-full"
+                  />
+                ) : project.media?.poster ? (
+                  <img
+                    src={project.media.poster}
+                    alt={project.title}
+                    width={1600}
+                    height={1000}
+                    loading="lazy"
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <div className="relative h-full w-full flex flex-col items-center justify-center p-6">
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-5 rounded-2xl border border-dashed border-black/12"
                     />
-                  ) : project.media?.poster ? (
-                    <img
-                      src={project.media.poster}
-                      alt={project.title}
-                      width={1280}
-                      height={800}
-                      loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-                    />
-                  ) : (
-                    <div className="relative h-full w-full flex flex-col items-center justify-center p-6 transition-transform duration-500 ease-out group-hover:scale-[1.03]">
-                      <div
-                        aria-hidden="true"
-                        className="absolute inset-6 rounded-2xl border border-dashed border-black/12"
-                      />
-                      <span className="font-display italic text-4xl text-[#0b0d10]/85">
-                        {project.title}
-                      </span>
-                      <span className="mt-2 font-mono-tech text-xs uppercase tracking-wider text-[var(--ink-faint)]">
-                        Placeholder · /media/{project.slug}.webp
-                      </span>
-                    </div>
-                  )}
-                </ParallaxMedia>
-
-                <span
-                  aria-hidden="true"
-                  className="absolute top-4 right-4 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#0b0d10] text-white shadow-sm transition-transform duration-300 group-hover:scale-105"
-                >
-                  <ArrowUpRight className="h-4 w-4" />
-                </span>
+                    <span className="font-display italic text-4xl text-[#0b0d10]/85">
+                      {project.title}
+                    </span>
+                    <span className="mt-2 font-mono-tech text-xs uppercase tracking-wider text-[var(--ink-faint)]">
+                      Placeholder · /media/{project.slug}.webp
+                    </span>
+                  </div>
+                )}
               </div>
 
-              {/* Minimal Editorial Copy Below Image (Tags -> Headline -> Subline) */}
-              <div className="mt-4">
-                <div className="flex flex-wrap gap-1.5">
+              {/* Hover Scrim + Staggered Motion Overlay Inside Card */}
+              <div
+                aria-hidden="true"
+                className="work-card-scrim pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-black/82 via-black/38 to-black/10"
+              />
+
+              <span
+                aria-hidden="true"
+                className="work-card-arrow pointer-events-none absolute top-4 right-4 z-20 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#0b0d10] shadow-md"
+              >
+                <ArrowUpRight className="h-4 w-4" />
+              </span>
+
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 p-5 sm:p-6">
+                <div className="work-card-reveal work-card-reveal-1 flex flex-wrap gap-1.5">
                   {project.cardTags.map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-md bg-[#f1f3f5] px-2.5 py-1 text-xs font-medium text-[#52525b]"
+                      className="rounded-md bg-white/18 backdrop-blur-md border border-white/20 px-2.5 py-1 text-xs font-medium text-white"
                     >
                       {tag}
                     </span>
                   ))}
                 </div>
-                <h3 className="mt-3 text-2xl font-semibold leading-[1.2] tracking-[-0.02em] text-[#0b0d10] group-hover:text-[#0077e6] transition-colors">
+                <h3 className="work-card-reveal work-card-reveal-2 mt-2.5 text-2xl font-semibold leading-[1.15] tracking-[-0.02em] text-white">
                   {pick(project.cardHeadline)}
                 </h3>
-                <p className="mt-1 text-base text-[#71717a]">
+                <p className="work-card-reveal work-card-reveal-3 mt-1 text-xs text-white/80">
                   {pick(project.cardSubline)}
                 </p>
               </div>
