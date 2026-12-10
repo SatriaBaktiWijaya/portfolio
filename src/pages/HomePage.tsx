@@ -5,7 +5,7 @@ import { useLang } from '@/context/LangContext';
 import { PROFILE } from '@/data/profile';
 import { PROJECTS } from '@/data/projects';
 import { ScrollHero } from '@/components/craft/ScrollHero';
-import { ParallaxMedia } from '@/components/craft/ParallaxMedia';
+import { GitHubActivityCard } from '@/components/craft/GitHubActivityCard';
 import { Recording } from '@/components/craft/Recording';
 import { AskPanel } from '@/components/craft/AskPanel';
 import { VisitorPass } from '@/components/craft/VisitorPass';
@@ -120,48 +120,13 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Bambuk Studio Inspired Full-Bleed Editorial Parallax Band */}
-      <section aria-label={pick({ en: 'Editorial statement', id: 'Pernyataan pendekatan' })} className="mx-auto max-w-[1280px] px-4 sm:px-8 pt-24 sm:pt-32">
-        <div className="relative overflow-hidden rounded-[28px] min-h-[420px] sm:min-h-[540px] flex items-end p-7 sm:p-14 bg-[#0f172a]">
-          <div className="absolute inset-0">
-            <ParallaxMedia range={14} className="h-full w-full">
-              {/* Atmospheric placeholder background ready to replace with /media/studio-banner.webp */}
-              <div
-                aria-hidden="true"
-                className="h-full w-full bg-[radial-gradient(ellipse_at_top_right,_#1d4ed8_0%,_#0f172a_55%,_#090d16_100%)]"
-              />
-            </ParallaxMedia>
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-black/15"
-            />
-          </div>
-
-          <span
-            aria-hidden="true"
-            className="absolute top-5 right-6 z-10 rounded-full border border-white/20 bg-black/35 px-3 py-1 font-mono-tech text-xs text-white/80"
-          >
-            Placeholder · /media/studio-banner.webp
-          </span>
-
-          <div className="relative z-10 max-w-[680px]">
-            <p className="text-xs sm:text-base font-medium text-sky-200 tracking-wide">
-              {pick({ en: 'Why work together', id: 'Kenapa berkolaborasi' })}
-            </p>
-            <h2 className="mt-3 text-2xl sm:text-4xl font-medium leading-[1.18] tracking-[-0.02em] text-white">
-              {pick({
-                en: 'Craft that outlives launch.',
-                id: 'Karya yang terus bernilai.',
-              })}
-            </h2>
-            <p className="mt-3 max-w-[60ch] text-base leading-relaxed text-white/80">
-              {pick({
-                en: 'Combining interface craft, spatial clarity, and full-stack systems built to stay clear long after launch.',
-                id: 'Menggabungkan ketelitian antarmuka, kejelasan struktur data, dan sistem full-stack yang tetap solid setelah rilis.',
-              })}
-            </p>
-          </div>
-        </div>
+      {/* Live GitHub Contributions & Recent Commits Showcase */}
+      <section
+        id="github"
+        aria-label={pick({ en: 'GitHub commits and contributions', id: 'Commit dan kontribusi GitHub' })}
+        className="mx-auto max-w-[1280px] px-4 sm:px-8 pt-24 sm:pt-32"
+      >
+        <GitHubActivityCard />
       </section>
 
       {/* Craft Principles: Editorial Typographic Ledger (distinct rhythm from Work cards) */}
