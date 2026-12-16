@@ -7,6 +7,7 @@ import {
   BEYOND_PHOTOS,
   type BeyondLinkItem,
 } from '@/data/beyondWork';
+import { ForestFlanksBackdrop } from '@/components/craft/PixelWorldBackdrop';
 
 const CARD_COUNT = BEYOND_PHOTOS.length;
 const IDLE_SPEED = 0.11; // rad/s (~57s per full orbit)
@@ -384,10 +385,13 @@ export function BeyondWorkSection() {
     <section
       ref={sectionRef}
       id="beyond"
+      data-biome="forest"
       aria-label={pick({ en: 'Beyond work', id: 'Di luar proyek' })}
-      className="relative mx-auto w-full max-w-[1320px] px-4 sm:px-8 pt-28 sm:pt-36 pb-10"
+      className="relative overflow-x-clip w-full pt-28 sm:pt-36 pb-10"
     >
-      <div className="relative flex flex-col items-center md:justify-center md:min-h-[700px] lg:min-h-[770px]">
+      <ForestFlanksBackdrop />
+      <div className="relative z-10 mx-auto w-full max-w-[1320px] px-4 sm:px-8">
+        <div className="relative flex flex-col items-center md:justify-center md:min-h-[700px] lg:min-h-[770px]">
         {/* Centered Editorial Copy + Inline Brand-Badge Hyperlinks (z-15: above back arc, clear of front arc) */}
         <div className="pointer-events-none relative z-[15] mx-auto max-w-[500px] text-center md:-mt-20 lg:-mt-24 px-4 py-4">
           <h2
@@ -462,6 +466,7 @@ export function BeyondWorkSection() {
                 cardRefs.current[index] = el;
               }}
               type="button"
+              data-perch="card"
               onMouseEnter={() => {
                 hoveredIdxRef.current = index;
               }}
@@ -503,6 +508,7 @@ export function BeyondWorkSection() {
               )}
             </button>
           ))}
+        </div>
         </div>
       </div>
 

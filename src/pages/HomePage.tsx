@@ -10,6 +10,8 @@ import { BeyondWorkSection } from '@/components/craft/BeyondWorkSection';
 import { Recording } from '@/components/craft/Recording';
 import { AskPanel } from '@/components/craft/AskPanel';
 import { VisitorPass } from '@/components/craft/VisitorPass';
+import { CastleFlanksBackdrop, CoastToSeaBackdrop } from '@/components/craft/PixelWorldBackdrop';
+import { PixelCursorCompanion } from '@/components/craft/PixelCursorCompanion';
 import { PageTransition } from '@/components/layout/PageTransition';
 
 export function HomePage() {
@@ -32,22 +34,25 @@ export function HomePage() {
       <ScrollHero />
 
       {/* Selected Work Showcase: Balanced editorial 2-column 16:10 video gallery with tight gaps */}
-      <section id="work" className="mx-auto w-full max-w-[1380px] px-6 sm:px-10 lg:px-14 pt-8 sm:pt-12">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
-          <h2 className="font-display italic font-medium text-6xl leading-[1.02] tracking-tight text-[var(--ink)]">
-            {pick({ en: 'Selected Work', id: 'Karya Pilihan' })}
-          </h2>
-          <span className="font-mono-tech text-xs text-[var(--ink-faint)]">
-            05 {pick({ en: 'PROJECTS', id: 'PROYEK' })}
-          </span>
-        </div>
+      <section id="work" data-biome="castle" className="relative overflow-x-clip w-full pt-8 sm:pt-12">
+        <CastleFlanksBackdrop />
+        <div className="relative z-10 mx-auto w-full max-w-[1380px] px-6 sm:px-10 lg:px-14">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+            <h2 className="font-display italic font-medium text-6xl leading-[1.02] tracking-tight text-[var(--ink)]">
+              {pick({ en: 'Selected Work', id: 'Karya Pilihan' })}
+            </h2>
+            <span className="font-mono-tech text-xs text-[var(--ink-faint)]">
+              05 {pick({ en: 'PROJECTS', id: 'PROYEK' })}
+            </span>
+          </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
-          {PROJECTS.map((project) => (
-            <Link
-              key={project.slug}
-              to={`/work/${project.slug}`}
-              className="work-card group relative block overflow-hidden rounded-[20px] border border-black/8 aspect-[16/10] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+            {PROJECTS.map((project) => (
+              <Link
+                key={project.slug}
+                to={`/work/${project.slug}`}
+                data-perch="card"
+                className="work-card group relative block overflow-hidden rounded-[20px] border border-black/8 aspect-[16/10] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
               style={{ backgroundColor: project.accentTint }}
             >
               {/* Uncropped 16:10 Video Surface matching exact 1600x1000 render ratio */}
@@ -118,12 +123,14 @@ export function HomePage() {
               </div>
             </Link>
           ))}
+          </div>
         </div>
       </section>
 
       {/* Live GitHub Contributions & Recent Commits Showcase */}
       <section
         id="github"
+        data-biome="camp"
         aria-label={pick({ en: 'GitHub commits and contributions', id: 'Commit dan kontribusi GitHub' })}
         className="mx-auto max-w-[1280px] px-4 sm:px-8 pt-24 sm:pt-32"
       >
@@ -134,8 +141,10 @@ export function HomePage() {
       <BeyondWorkSection />
 
       {/* Craft Principles: Editorial Typographic Ledger (distinct rhythm from Work cards) */}
-      <section id="craft" className="mx-auto max-w-[1200px] px-4 sm:px-8 pt-24 sm:pt-32">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
+      <section id="craft" data-biome="sea" className="relative overflow-x-clip pt-24 sm:pt-32">
+        <CoastToSeaBackdrop variant="cliff" />
+        <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
           <div className="lg:col-span-4">
             <h2 className="font-display italic font-medium text-6xl leading-[1.02] tracking-tight text-[var(--ink)]">
               {pick({ en: 'How I Build', id: 'Prinsip Kerja' })}
@@ -165,22 +174,28 @@ export function HomePage() {
               </div>
             ))}
           </div>
+          </div>
         </div>
       </section>
 
       {/* Interactive FAQ / Ask Panel */}
-      <section id="faq" className="mx-auto max-w-[1200px] px-4 sm:px-8 pt-24 sm:pt-32">
-        <div className="mb-8">
-          <h2 className="font-display italic font-medium text-6xl leading-[1.02] tracking-tight text-[var(--ink)]">
-            {pick({ en: 'Questions & Answers', id: 'Tanya & Jawab' })}
-          </h2>
+      <section id="faq" data-biome="sea" className="relative overflow-x-clip pt-24 sm:pt-32">
+        <CoastToSeaBackdrop variant="waves" />
+        <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-8">
+          <div className="mb-8">
+            <h2 className="font-display italic font-medium text-6xl leading-[1.02] tracking-tight text-[var(--ink)]">
+              {pick({ en: 'Questions & Answers', id: 'Tanya & Jawab' })}
+            </h2>
+          </div>
+          <AskPanel />
         </div>
-        <AskPanel />
       </section>
 
       {/* Contact & Visitor Pass Printer */}
-      <section id="contact" className="mx-auto max-w-[1200px] px-4 sm:px-8 pt-24 sm:pt-32 pb-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+      <section id="contact" data-biome="sea" className="relative overflow-x-clip pt-24 sm:pt-32 pb-8">
+        <CoastToSeaBackdrop variant="harbor" />
+        <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           <div className="lg:col-span-6">
             <h2 className="font-display italic font-medium text-6xl leading-[1.02] tracking-tight text-[var(--ink)]">
               {pick({ en: "Let's build something clear.", id: 'Mari bangun produk yang jelas.' })}
@@ -250,8 +265,11 @@ export function HomePage() {
           <div className="lg:col-span-6">
             <VisitorPass />
           </div>
+          </div>
         </div>
       </section>
+
+      <PixelCursorCompanion />
     </PageTransition>
   );
 }

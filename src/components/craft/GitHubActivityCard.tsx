@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { useLang } from '@/context/LangContext';
 import {
@@ -6,6 +6,8 @@ import {
   GITHUB_USERNAME,
   type ContributionTuple,
 } from '@/data/githubSnapshot';
+import { emitKnightPatrol, emitKnightStrike } from '@/data/pixelWorld';
+import { KnightTrainingCamp } from './KnightTrainingCamp';
 
 interface ContributionDay {
   date: string;
@@ -25,6 +27,13 @@ interface TooltipState {
   day: ContributionDay;
   x: number;
   y: number;
+}
+
+interface StrikePopup {
+  id: number;
+  x: number;
+  y: number;
+  xp: number;
 }
 
 const LEVEL_COLORS: Record<0 | 1 | 2 | 3 | 4, string> = {
@@ -111,6 +120,17 @@ export function GitHubActivityCard() {
   const [visible, setVisible] = useState(false);
   const [tooltip, setTooltip] = useState<TooltipState | null>(null);
   const [tooltipOpen, setTooltipOpen] = useState(false);
+  const [sessionXp, setSessionXp] = useState(0);
+  const [strikePopups, setStrikePopups] = useState<StrikePopup[]>([]);
+  const popupIdRef = useRef(0);
+  const popupTimersRef = useRef<number[]>([]);
+
+  useEffect(() => {
+    return () => {
+      popupTimersRef.current.forEach((id) => window.clearTimeout(id));
+      popupTimersRef.current = [];
+    };
+  }, []);
 
   // Trigger smooth wave & counter animation once card scrolls into view
   useEffect(() => {
@@ -154,11 +174,16 @@ export function GitHubActivityCard() {
     return () => controller.abort();
   }, []);
 
-  const handleInspect = (cell: ContributionDay, target: HTMLButtonElement) => {
+  const handleInspect = (cell: ContributionDay, target: HTMLButtonElement, weekIndex: number) => {
     const wrap = heatmapWrapRef.current;
+    const cellRect = target.getBoundingClientRect();
+    emitKnightPatrol({
+      clientX: cellRect.left + cellRect.width / 2,
+      clientY: cellRect.top,
+      weekIndex,
+    });
     if (!wrap) return;
     const wrapRect = wrap.getBoundingClientRect();
-    const cellRect = target.getBoundingClientRect();
     const rawX = cellRect.left - wrapRect.left + cellRect.width / 2;
     const clampedX = Math.min(Math.max(rawX, 92), Math.max(92, wrapRect.width - 92));
     const y = cellRect.top - wrapRect.top - 10;
@@ -168,6 +193,41 @@ export function GitHubActivityCard() {
 
   const handleClearInspect = () => {
     setTooltipOpen(false);
+  };
+
+  const handleDummyStrike = useCallback((xp: number) => {
+    setSessionXp((prev) => prev + xp);
+  }, []);
+
+  const handleCellStrike = (cell: ContributionDay, e: MouseEvent<HTMLButtonElement>) => {
+    const xp = Math.max(1, cell.count);
+    setSessionXp((prev) => prev + xp);
+
+    const cellRect = e.currentTarget.getBoundingClientRect();
+    const clientX = e.clientX || cellRect.left + cellRect.width / 2;
+    const clientY = e.clientY || cellRect.top + cellRect.height / 2;
+
+    const wrap = heatmapWrapRef.current;
+    if (wrap) {
+      const wrapRect = wrap.getBoundingClientRect();
+      const x = cellRect.left - wrapRect.left + cellRect.width / 2;
+      const y = cellRect.top - wrapRect.top - 6;
+      const id = ++popupIdRef.current;
+      setStrikePopups((prev) => [...prev.slice(-6), { id, x, y, xp }]);
+      const timerId = window.setTimeout(() => {
+        setStrikePopups((prev) => prev.filter((item) => item.id !== id));
+        popupTimersRef.current = popupTimersRef.current.filter((t) => t !== timerId);
+      }, 760);
+      popupTimersRef.current.push(timerId);
+    }
+
+    emitKnightStrike({
+      clientX,
+      clientY,
+      xp,
+      dateLabel: formatShortDate(cell.date, lang),
+      source: 'commit',
+    });
   };
 
   // Build Sunday-aligned weekly columns + month labels + telemetry stats
@@ -233,10 +293,31 @@ export function GitHubActivityCard() {
   const animatedPeak = useAnimatedCounter(bestDay ? bestDay.count : 0, visible, 620);
 
   return (
-    <div
-      ref={cardRef}
-      className="relative overflow-hidden rounded-[28px] border border-[var(--line-faded)] bg-white p-6 sm:p-10 lg:p-12 shadow-[0_12px_40px_rgba(11,13,16,0.04)]"
-    >
+    <div ref={cardRef} className="relative">
+      <style>{`
+        @keyframes gh-strike-float {
+          0% { transform: translate3d(-50%, 0, 0) scale(0.9); opacity: 0; }
+          16% { transform: translate3d(-50%, -10px, 0) scale(1); opacity: 1; }
+          100% { transform: translate3d(-50%, -32px, 0) scale(0.96); opacity: 0; }
+        }
+        .gh-strike-popup {
+          animation: gh-strike-float 740ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .gh-strike-popup {
+            animation: none;
+            transform: translate3d(-50%, -18px, 0);
+          }
+        }
+      `}</style>
+
+      <KnightTrainingCamp
+        currentStreak={currentStreak}
+        sessionXp={sessionXp}
+        onDummyStrike={handleDummyStrike}
+      />
+
+      <div className="relative overflow-hidden rounded-[28px] border border-[var(--line-faded)] bg-white p-6 sm:p-10 lg:p-12 shadow-[0_12px_40px_rgba(11,13,16,0.04)]">
       {/* Subtle theme-reactive sky ambient tint */}
       <div
         aria-hidden="true"
@@ -304,6 +385,30 @@ export function GitHubActivityCard() {
 
       {/* 52-Week Contribution Heatmap */}
       <div ref={heatmapWrapRef} className="relative z-10 mt-7">
+        {/* Transient floating pixel strike popups (+N XP + mini pixel slash) */}
+        {strikePopups.map((popup) => (
+          <div
+            key={popup.id}
+            aria-hidden="true"
+            className="gh-strike-popup pointer-events-none absolute left-0 top-0 z-40 flex items-center gap-1 whitespace-nowrap rounded-md bg-[var(--ink)] px-2 py-0.5 font-mono-tech text-[11px] font-medium text-[var(--sky-pale)] shadow-[0_6px_18px_rgba(11,13,16,0.22)] tabular-nums"
+            style={{ left: `${popup.x}px`, top: `${popup.y}px` }}
+          >
+            <svg
+              viewBox="0 0 8 8"
+              width={10}
+              height={10}
+              shapeRendering="crispEdges"
+              className="shrink-0"
+            >
+              <rect x="6" y="0" width="2" height="2" fill="var(--sky-pale)" />
+              <rect x="4" y="2" width="2" height="2" fill="var(--sky-mid)" />
+              <rect x="2" y="4" width="2" height="2" fill="var(--sky-deep)" />
+              <rect x="0" y="6" width="2" height="2" fill="#ffffff" />
+            </svg>
+            <span>+{popup.xp} XP</span>
+          </div>
+        ))}
+
         {/* Gliding floating tooltip right above the hovered/focused day */}
         {tooltip && (
           <div
@@ -384,9 +489,10 @@ export function GitHubActivityCard() {
                           key={cell.date}
                           type="button"
                           aria-label={label}
-                          onMouseEnter={(e) => handleInspect(cell, e.currentTarget)}
-                          onFocus={(e) => handleInspect(cell, e.currentTarget)}
+                          onMouseEnter={(e) => handleInspect(cell, e.currentTarget, wIdx)}
+                          onFocus={(e) => handleInspect(cell, e.currentTarget, wIdx)}
                           onBlur={handleClearInspect}
+                          onClick={(e) => handleCellStrike(cell, e)}
                           className={`gh-cell aspect-square w-full rounded-[3px] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--sky-deep)] ${
                             isFocused ? 'is-active' : ''
                           }`}
@@ -427,6 +533,7 @@ export function GitHubActivityCard() {
             <span>{pick({ en: 'More', id: 'Ramai' })}</span>
           </div>
         </div>
+      </div>
       </div>
     </div>
   );

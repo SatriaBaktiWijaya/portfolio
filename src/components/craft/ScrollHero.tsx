@@ -217,6 +217,8 @@ export function ScrollHero() {
   return (
     <section
       ref={runwayRef}
+      id="hero"
+      data-biome="sky"
       aria-label="Hero"
       className={reducedMotion ? 'relative min-h-[82vh] bg-white' : 'relative h-[260vh] sm:h-[280vh] bg-white'}
     >

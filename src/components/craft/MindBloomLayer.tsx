@@ -1,5 +1,4 @@
 import { forwardRef, useImperativeHandle, useRef, type CSSProperties } from 'react';
-import { KNIGHT_HELMET_PATH } from '@/components/craft/SatriaKnightMark';
 
 export interface MindBloomHandle {
   updateScroll: (progress: number) => void;
@@ -229,196 +228,303 @@ const STEPPED_TRACKS: SteppedTrack[] = [
   },
 ];
 
-function renderArtwork(id: string) {
-  switch (id) {
-    case 'knight':
-      return (
-        <svg viewBox="0 0 100 100" className="w-full h-auto overflow-visible" aria-hidden="true">
-          <defs>
-            <clipPath id="clip-knight-mark">
-              <path fillRule="evenodd" d={KNIGHT_HELMET_PATH} />
-            </clipPath>
-          </defs>
-          <g clipPath="url(#clip-knight-mark)">
-            {/* Diagonal hatching across helmet & cheek guard */}
-            <rect x="0" y="0" width="100" height="100" fill="url(#mb-hatch)" />
-            {/* Solid deep accent across 3-plume crown & brow */}
-            <rect x="0" y="0" width="100" height="39" fill="var(--sky-deep)" />
-            {/* Bayer pixel dither band across dome & visor transition */}
-            <rect x="18" y="34" width="74" height="28" fill="url(#mb-dither-dense)" />
-            <rect x="40" y="64" width="38" height="34" fill="url(#mb-dither-light)" />
-            {/* Stepped pixel accents */}
-            <rect x="52" y="24" width="12" height="10" fill="var(--sky-mid)" />
-            <rect x="24" y="66" width="12" height="12" fill="var(--sky-deep)" />
-          </g>
-          {/* Friendly sky-deep circular eye */}
-          <circle cx="70.64" cy="63.57" r="3.5" fill="var(--sky-deep)" />
-        </svg>
-      );
+type PixelColorKey = 'D' | 'M' | 'P' | 'W';
 
-    case 'antigravity':
-      return (
-        <svg viewBox="0 0 180 180" className="w-full h-auto overflow-visible" aria-hidden="true">
-          <defs>
-            <clipPath id="clip-ag">
-              <path d="M90 18C104 18 114 28 122 48L158 144C162 154 152 162 142 154L114 130C102 120 78 120 66 130L38 154C28 162 18 154 22 144L58 48C66 28 76 18 90 18ZM90 64L70 112C82 104 98 104 110 112L90 64Z" />
-            </clipPath>
-          </defs>
-          <g clipPath="url(#clip-ag)">
-            <rect x="0" y="0" width="180" height="180" fill="url(#mb-hatch)" />
-            <rect x="0" y="14" width="180" height="68" fill="var(--sky-deep)" />
-            <rect x="24" y="66" width="132" height="44" fill="url(#mb-dither-dense)" />
-            <rect x="96" y="34" width="24" height="24" fill="var(--sky-mid)" />
-            <rect x="52" y="84" width="18" height="18" fill="var(--sky-deep)" />
-            <rect x="116" y="116" width="20" height="20" fill="var(--sky-mid)" />
-          </g>
-          <rect x="134" y="24" width="10" height="10" fill="var(--sky-deep)" />
-          <rect x="146" y="34" width="6" height="6" fill="var(--sky-mid)" />
-        </svg>
-      );
+const PIXEL_PALETTE: Record<PixelColorKey, string> = {
+  D: 'var(--sky-deep)',
+  M: 'var(--sky-mid)',
+  P: 'var(--sky-pale)',
+  W: '#ffffff',
+};
 
-    case 'gdgoc':
-      return (
-        <svg viewBox="0 0 180 140" className="w-full h-auto overflow-visible" aria-hidden="true">
-          <defs>
-            <clipPath id="clip-gdgoc">
-              <path d="M74 20L24 58C18 62.5 18 71.5 24 76L74 114C81 119 91 114 89 105L85 95L48 67L85 39L89 29C91 20 81 15 74 20Z" />
-              <path d="M106 20L156 58C162 62.5 162 71.5 156 76L106 114C99 119 89 114 91 105L95 95L132 67L95 39L91 29C89 20 99 15 106 20Z" />
-            </clipPath>
-          </defs>
-          <g clipPath="url(#clip-gdgoc)">
-            <rect x="0" y="0" width="180" height="140" fill="url(#mb-hatch)" />
-            <rect x="16" y="14" width="76" height="54" fill="var(--sky-deep)" />
-            <rect x="88" y="66" width="78" height="58" fill="url(#mb-dither-dense)" />
-            <rect x="102" y="22" width="38" height="32" fill="var(--sky-mid)" />
-            <rect x="34" y="76" width="24" height="24" fill="url(#mb-dither-light)" />
-            <rect x="128" y="54" width="18" height="18" fill="var(--sky-deep)" />
-          </g>
-        </svg>
-      );
+interface PixelRun {
+  x: number;
+  y: number;
+  w: number;
+  fill: string;
+}
 
-    case 'barbell':
-      return (
-        <svg viewBox="0 0 210 120" className="w-full h-auto overflow-visible" aria-hidden="true">
-          <defs>
-            <clipPath id="clip-barbell">
-              <rect x="10" y="53" width="190" height="14" rx="4" />
-              <rect x="24" y="26" width="18" height="68" rx="5" />
-              <rect x="46" y="16" width="22" height="88" rx="6" />
-              <rect x="142" y="16" width="22" height="88" rx="6" />
-              <rect x="168" y="26" width="18" height="68" rx="5" />
-            </clipPath>
-          </defs>
-          <g clipPath="url(#clip-barbell)">
-            <rect x="0" y="0" width="210" height="120" fill="url(#mb-hatch)" />
-            <rect x="20" y="16" width="52" height="46" fill="var(--sky-deep)" />
-            <rect x="140" y="58" width="52" height="48" fill="var(--sky-deep)" />
-            <rect x="68" y="50" width="74" height="20" fill="url(#mb-dither-dense)" />
-            <rect x="142" y="16" width="22" height="42" fill="url(#mb-dither-dense)" />
-            <rect x="46" y="62" width="22" height="22" fill="var(--sky-mid)" />
-          </g>
-          <rect x="74" y="45" width="8" height="30" rx="2" fill="var(--sky-deep)" />
-          <rect x="128" y="45" width="8" height="30" rx="2" fill="var(--sky-deep)" />
-        </svg>
-      );
+interface PixelSprite {
+  width: number;
+  height: number;
+  runs: PixelRun[];
+}
 
-    case 'coffee':
-      return (
-        <svg viewBox="0 0 160 180" className="w-full h-auto overflow-visible" aria-hidden="true">
-          <defs>
-            <clipPath id="clip-coffee">
-              <polygon points="88,12 100,12 90,62 78,62" />
-              <path d="M36 62C36 38 56 26 80 26C104 26 124 38 124 62Z" />
-              <rect x="28" y="58" width="104" height="14" rx="6" />
-              <polygon points="36,74 124,74 110,164 50,164" />
-            </clipPath>
-          </defs>
-          <g clipPath="url(#clip-coffee)">
-            <rect x="0" y="0" width="160" height="180" fill="url(#mb-hatch)" />
-            <rect x="34" y="112" width="92" height="56" fill="var(--sky-deep)" />
-            <rect x="34" y="74" width="92" height="42" fill="url(#mb-dither-dense)" />
-            <rect x="28" y="58" width="104" height="14" fill="var(--sky-deep)" />
-            <rect x="76" y="10" width="28" height="52" fill="var(--sky-mid)" />
-            <rect x="54" y="84" width="18" height="18" fill="#ffffff" />
-            <rect x="86" y="92" width="16" height="16" fill="#ffffff" />
-          </g>
-        </svg>
-      );
+function compilePixelGrid(rows: readonly string[]): PixelSprite {
+  const height = rows.length;
+  const width = rows[0]?.length ?? 0;
+  const runs: PixelRun[] = [];
 
-    case 'headphones':
-      return (
-        <svg viewBox="0 0 170 160" className="w-full h-auto overflow-visible" aria-hidden="true">
-          <defs>
-            <clipPath id="clip-hp">
-              <path d="M26 94V80C26 44 52 18 85 18C118 18 144 44 144 80V94H128V80C128 53 109 34 85 34C61 34 42 53 42 80V94H26Z" />
-              <rect x="18" y="84" width="32" height="58" rx="14" />
-              <rect x="120" y="84" width="32" height="58" rx="14" />
-            </clipPath>
-          </defs>
-          <g clipPath="url(#clip-hp)">
-            <rect x="0" y="0" width="170" height="160" fill="url(#mb-hatch)" />
-            <rect x="22" y="16" width="126" height="44" fill="var(--sky-deep)" />
-            <rect x="16" y="84" width="36" height="32" fill="url(#mb-dither-dense)" />
-            <rect x="118" y="106" width="36" height="38" fill="var(--sky-deep)" />
-            <rect x="118" y="82" width="36" height="24" fill="url(#mb-dither-light)" />
-          </g>
-          <rect x="72" y="94" width="6" height="24" rx="2" fill="var(--sky-mid)" />
-          <rect x="82" y="84" width="6" height="44" rx="2" fill="var(--sky-deep)" />
-          <rect x="92" y="98" width="6" height="16" rx="2" fill="var(--sky-mid)" />
-        </svg>
-      );
-
-    case 'terminal':
-      return (
-        <svg viewBox="0 0 180 140" className="w-full h-auto overflow-visible" aria-hidden="true">
-          <defs>
-            <clipPath id="clip-term">
-              <rect x="14" y="16" width="152" height="108" rx="16" />
-            </clipPath>
-          </defs>
-          <g clipPath="url(#clip-term)">
-            <rect x="0" y="0" width="180" height="140" fill="url(#mb-hatch)" />
-            <rect x="14" y="16" width="152" height="28" fill="var(--sky-deep)" />
-            <rect x="96" y="44" width="70" height="80" fill="url(#mb-dither-light)" />
-          </g>
-          <rect x="14" y="16" width="152" height="108" rx="16" fill="none" stroke="var(--sky-deep)" strokeWidth="3" />
-          <circle cx="32" cy="30" r="4" fill="#ffffff" />
-          <circle cx="46" cy="30" r="4" fill="var(--sky-pale)" />
-          <circle cx="60" cy="30" r="4" fill="var(--sky-mid)" />
-          <path d="M62 66L42 84L62 102" fill="none" stroke="var(--sky-deep)" strokeWidth="8" strokeLinecap="square" />
-          <path d="M118 66L138 84L118 102" fill="none" stroke="var(--sky-deep)" strokeWidth="8" strokeLinecap="square" />
-          <path d="M98 60L82 108" fill="none" stroke="var(--sky-deep)" strokeWidth="8" strokeLinecap="square" />
-        </svg>
-      );
-
-    case 'film':
-      return (
-        <svg viewBox="0 0 180 160" className="w-full h-auto overflow-visible" aria-hidden="true">
-          <g transform="rotate(-14 26 56)">
-            <rect x="22" y="28" width="134" height="24" rx="4" fill="var(--sky-deep)" />
-            <polygon points="44,28 58,28 48,52 34,52" fill="#ffffff" />
-            <polygon points="80,28 94,28 84,52 70,52" fill="#ffffff" />
-            <polygon points="116,28 130,28 120,52 106,52" fill="#ffffff" />
-          </g>
-          <defs>
-            <clipPath id="clip-slate">
-              <rect x="22" y="56" width="136" height="88" rx="8" />
-            </clipPath>
-          </defs>
-          <g clipPath="url(#clip-slate)">
-            <rect x="0" y="0" width="180" height="160" fill="url(#mb-hatch)" />
-            <rect x="22" y="56" width="136" height="22" fill="var(--sky-deep)" />
-            <rect x="22" y="78" width="66" height="66" fill="url(#mb-dither-dense)" />
-            <rect x="116" y="108" width="42" height="36" fill="var(--sky-mid)" />
-          </g>
-          <rect x="22" y="56" width="136" height="88" rx="8" fill="none" stroke="var(--sky-deep)" strokeWidth="3" />
-          <polygon points="82,94 82,126 108,110" fill="var(--sky-deep)" />
-        </svg>
-      );
-
-    default:
-      return null;
+  for (let y = 0; y < height; y++) {
+    const row = rows[y];
+    let x = 0;
+    while (x < row.length) {
+      const ch = row[x];
+      if (ch === '.' || ch === ' ') {
+        x++;
+        continue;
+      }
+      const fill = PIXEL_PALETTE[ch as PixelColorKey];
+      if (!fill) {
+        x++;
+        continue;
+      }
+      let end = x + 1;
+      while (end < row.length && row[end] === ch) {
+        end++;
+      }
+      runs.push({ x, y, w: end - x, fill });
+      x = end;
+    }
   }
+
+  return { width, height, runs };
+}
+
+const PIXEL_SPRITES: Record<string, PixelSprite> = {
+  // Logo Variant 2: right-facing rounded knight helmet, circular hinge gap,
+  // visor with bright sky eye pixel, stair-stepped pixel-dissolve plume & detached pixels on left
+  knight: compilePixelGrid([
+    '............................',
+    '.........DDDDDDDD...........',
+    '........DDDDDDDDDD..........',
+    '.......DDDDDDDDDDDD.........',
+    '......DDDDDWWDDDDDD.........',
+    '.....DDDDDWWDDMMMDDD........',
+    '...DDDDDD..D.DDMMMDDDD......',
+    '...DDDDD..DD.DDDDDDDDDD.....',
+    '........DD..DDDDDDDDDDW.....',
+    '.....DD.DD..DDDDDDDDWWDD....',
+    '.....DD.DD.DDDDDDWWDDDMMD...',
+    '..DD...DD..DDDDWWDDDDDDMD...',
+    '..DD...DD..DWWWWDDWWWWWWD...',
+    '......DD...DWDDWWDDDDDDDD...',
+    '.....DD....DWDDWDDDDPPDDD...',
+    '.....DD....DWWWWDDDDPPDDDD..',
+    '..DD.......DDDDWDDWWWWWWWW..',
+    '..DD....DDDDDDDWDDDDDDDDMD..',
+    '.......DDDDDDDDWDDDDDDDDMD..',
+    '.......DDDDDDDDWDDDDDDDMMD..',
+    '......DDDDDDDDDWDDDDDDMMD...',
+    '.......DDDDDDDD.DDDDDDDD....',
+    '.................DDDDDD.....',
+    '............................',
+  ]),
+
+  // Antigravity: floating upward A-chevron with crisp highlight & pixel sparks
+  antigravity: compilePixelGrid([
+    '........................',
+    '..........DDDD..........',
+    '.........DDWWDD.........',
+    '........DDWPPDDD...DD...',
+    '........DDPPDDDD...DD...',
+    '.......DDPPDDMMDD.......',
+    '.......DDDDDDMMDD....M..',
+    '......DDDDDDMMDDDD......',
+    '......DDDDD..MMDDD......',
+    '.....DDDDD....MMDDD.....',
+    '.....DDDD......MMDDD....',
+    '....DDDDD......MMMDD....',
+    '....DDDDD......MMMDD....',
+    '...DDDDDD.WWWW.MMMMDD...',
+    '...DDDDDDPPPPPPMMMMDD...',
+    '..DDDDDDDDDDDDDDMMMMDD..',
+    '..DDDDDDDD....DDMMMMDD..',
+    '..DDDDDD........MMMMDD..',
+    '..DDDDD..........MMMMD..',
+    '..DDDD............MMMD..',
+    '...DD..............DD...',
+    '........................',
+    '........................',
+    '........................',
+  ]),
+
+  // GDG on Campus: opposing two-tone pixel brackets < >
+  gdgoc: compilePixelGrid([
+    '............................',
+    '............................',
+    '.........DDD....DDD.........',
+    '........DDWDD..DDMDD........',
+    '.......DDWDDD..DDPMDD.......',
+    '......DDDDDD....DDPMDD......',
+    '.....DDDDDD......DDPMDD.....',
+    '....DDDDDD........DDPMDD....',
+    '...DDDDDD..........DDPMDD...',
+    '..DDDDDD............DDPMDD..',
+    '.DDDDDD..............DDPMDD.',
+    '.DDPMDD..............DDDDDD.',
+    '..DDPMDD............DDDDDD..',
+    '...DDPMDD..........DDDDDD...',
+    '....DDPMDD........DDDDDD....',
+    '.....DDPMDD......DDDDDD.....',
+    '......DDPMDD....DDDDDD......',
+    '.......DDPMDD..DDDWWDD......',
+    '........DDMDD..DDWDD........',
+    '.........DDD....DDD.........',
+    '............................',
+    '............................',
+  ]),
+
+  // Barbell: crisp horizontal bar, collars, and dual weight plates on each side
+  barbell: compilePixelGrid([
+    '..............................',
+    '.......DDDD........DDDD.......',
+    '.......DWWD........DWWD.......',
+    '...DDD.DPPD........DPPD.DDD...',
+    '...DWD.DMDD........DMDD.DWD...',
+    '...DPD.DMDD........DMDD.DPD...',
+    '...DMD.DMDD.D....D.DMDD.DMD...',
+    '.DDDDDDDMDDDDDDDDDDDDMDDDDDDD.',
+    '.DWPDDDDMDDWPPPPPPWDDMDDDDPWD.',
+    '.DMMDDDDMDDMMMMMMMMDDMDDDDMMD.',
+    '.DDDDDDDMDDDDDDDDDDDDMDDDDDDD.',
+    '...DMD.DMDD.D....D.DMDD.DMD...',
+    '...DMD.DMDD........DMDD.DMD...',
+    '...DMD.DMDD........DMDD.DMD...',
+    '...DDD.DMDD........DMDD.DDD...',
+    '.......DMDD........DMDD.......',
+    '.......DDDD........DDDD.......',
+    '..............................',
+  ]),
+
+  // Iced coffee: tilted straw, domed lid, tapered cup, ice cubes & espresso layer
+  coffee: compilePixelGrid([
+    '........................',
+    '.............DDD........',
+    '.............DWD........',
+    '............DWD.........',
+    '............DWD.........',
+    '.......DDDDDDDDDD.......',
+    '......DDWWPPDWDMMD......',
+    '.....DDWWPPPDWDMMMD.....',
+    '....DDWPPPPPDWDMMMMD....',
+    '...DDDDDDDDDDDDDDDDDD...',
+    '...DWWWWPPPPPPPPPMMMD...',
+    '...DDDDDDDDDDDDDDDDDD...',
+    '....DDMMMMMMMMMMMMDD....',
+    '....DDMMWWWMMMWWMMDD....',
+    '....DDMMWPPDMMWPMMDD....',
+    '.....DDMWPPDMMWPMDD.....',
+    '.....DDMMMMMMMWPMDD.....',
+    '.....DDMMMMMMMMMMDD.....',
+    '.....DDMMDDDDDDMMDD.....',
+    '......DDDDDDDDDDDD......',
+    '......DDPDDDDDDMDD......',
+    '......DDPDDDDDDMDD......',
+    '......DDDDDDDDDDDD......',
+    '.......DDDDDDDDDD.......',
+    '.......DDDDDDDDDD.......',
+    '........DDDDDDDD........',
+    '........................',
+    '........................',
+  ]),
+
+  // Headphones: curved over-ear band, cushioned earcups & floating EQ bars
+  headphones: compilePixelGrid([
+    '........................',
+    '........DDDDDDDD........',
+    '......DDDDWWPPDDDD......',
+    '.....DDWWPDDDDPMMDD.....',
+    '....DDWPDD....DDMMDD....',
+    '...DDWPDD......DDMMDD...',
+    '...DDPDD........DDMMD...',
+    '..DDPDD..........DDMMD..',
+    '..DDDD............DDDD..',
+    '..DDDD............DDDD..',
+    '..DDDD............DDDD..',
+    '.DDDDD.....DD.....DDDDD.',
+    '.DWPPD.....DW.....DPPWD.',
+    '.DWPPD..D..DD..D..DPPWD.',
+    '.DMPPD..W..DD..W..DPPMD.',
+    '.DMPPD..M..DD..M..DPPMD.',
+    '.DMPPD..M..DD..M..DPPMD.',
+    '.DMPPD..M..DD..M..DPPMD.',
+    '.DMMDD..M..DD..M..DDMMD.',
+    '.DDDDD.....DD.....DDDDD.',
+    '..DDD..............DDD..',
+    '........................',
+    '........................',
+    '........................',
+  ]),
+
+  // Code terminal: pixel window frame, title bar dots & crisp </> glyphs
+  terminal: compilePixelGrid([
+    '..........................',
+    '..DDDDDDDDDDDDDDDDDDDDDD..',
+    '.DDDDDDDDDDDDDDDDDDDDDDDD.',
+    '.DDWWDDPPDDMMDDDDDDDDDDDD.',
+    '.DDWWDDPPDDMMDDDDDDDDDDDD.',
+    '.DDDDDDDDDDDDDDDDDDDDDDDD.',
+    '.DWWWWWWWWWWWWWWWWPPPPPPD.',
+    '.DWWWWWWWWWWWWWWWWPPPPPPD.',
+    '.DWWWWWWWWWWWDDWWWPPPPPPD.',
+    '.DWWWWWDDWWWWDDWWDDPPPPPD.',
+    '.DWWWWDDWWWWDDWWWWDDPPPPD.',
+    '.DWWWDDWWWWWDDWWWWWDDPPPD.',
+    '.DWWDDWWWWWWDDWWWWWWDDPPD.',
+    '.DWWWDDWWWWDDWWWWWWDDPPPD.',
+    '.DWWWWDDWWWDDWWWWWDDPPPPD.',
+    '.DWWWWWDDWDDWWWWWDDPPPPPD.',
+    '.DWWWWWWWWDDWWWWWWPPPPPPD.',
+    '.DPPPPPPPPPPPPPPPPPPPPPPD.',
+    '.DDDDDDDDDDDDDDDDDDDDDDDD.',
+    '..DDDDDDDDDDDDDDDDDDDDDD..',
+    '..........................',
+    '..........................',
+  ]),
+
+  // Film clapperboard: angled striped clapper top, slate header & play triangle
+  film: compilePixelGrid([
+    '..........................',
+    '....................DDDD..',
+    '...............DDDDDWWDD..',
+    '..........DDDDDWWDDDWWDD..',
+    '.....DDDDDWWDDDWWDDDDDD...',
+    '..DDDDWWDDWWDDDDDDWWDD....',
+    '..DDWDDWDDDDDDWWDDWWDD....',
+    '..DDDDDDDDWWDDWWDDDD......',
+    '..DDDDDDDDWWDDDD..........',
+    '..DDDDDDDDDDDDDDDDDDDDDD..',
+    '..DDWWDDPPDDWWDDPPDDWWDD..',
+    '..DDDDDDDDDDDDDDDDDDDDDD..',
+    '..DWWWWWWWWWWWWWWPPPPPPD..',
+    '..DWWWWWWWWDDWWWWPPPPPPD..',
+    '..DWWWWWWWWDDDDWWPPPPPPD..',
+    '..DWWWWWWWWDDDDDDPPPPPPD..',
+    '..DWWWWWWWWDDDDWWPPPPPPD..',
+    '..DWWWWWWWWDDWWWWPPPPPPD..',
+    '..DWWWWWWWWWWWWWWPPPPPPD..',
+    '..DPPPPPPPPPPPPPPPPPPPPD..',
+    '..DDDDDDDDDDDDDDDDDDDDDD..',
+    '...DDDDDDDDDDDDDDDDDDDD...',
+    '..........................',
+    '..........................',
+  ]),
+};
+
+function renderArtwork(id: string) {
+  const sprite = PIXEL_SPRITES[id];
+  if (!sprite) return null;
+
+  return (
+    <svg
+      viewBox={`0 0 ${sprite.width} ${sprite.height}`}
+      shapeRendering="crispEdges"
+      className="w-full h-auto overflow-visible"
+      aria-hidden="true"
+    >
+      {sprite.runs.map((run, idx) => (
+        <rect
+          key={idx}
+          x={run.x}
+          y={run.y}
+          width={run.w}
+          height={1}
+          fill={run.fill}
+        />
+      ))}
+    </svg>
+  );
 }
 
 /**
@@ -500,37 +606,6 @@ export const MindBloomLayer = forwardRef<MindBloomHandle, MindBloomLayerProps>(
           active ? 'is-active' : ''
         }`}
       >
-        {/* Shared SVG texture patterns (45-deg diagonal hatching + Bayer pixel dithers) */}
-        <svg width="0" height="0" className="absolute" aria-hidden="true">
-          <defs>
-            <pattern
-              id="mb-hatch"
-              width="7"
-              height="7"
-              patternUnits="userSpaceOnUse"
-              patternTransform="rotate(45)"
-            >
-              <line
-                x1="0"
-                y1="0"
-                x2="0"
-                y2="7"
-                stroke="var(--sky-deep)"
-                strokeWidth="2.6"
-              />
-            </pattern>
-            <pattern id="mb-dither-dense" width="6" height="6" patternUnits="userSpaceOnUse">
-              <rect x="0" y="0" width="3" height="3" fill="var(--sky-deep)" />
-              <rect x="3" y="3" width="3" height="3" fill="var(--sky-deep)" />
-              <rect x="3" y="0" width="3" height="3" fill="var(--sky-pale)" />
-            </pattern>
-            <pattern id="mb-dither-light" width="8" height="8" patternUnits="userSpaceOnUse">
-              <rect x="0" y="0" width="4" height="4" fill="var(--sky-mid)" />
-              <rect x="4" y="4" width="4" height="4" fill="var(--sky-pale)" />
-            </pattern>
-          </defs>
-        </svg>
-
         {/* Soft perimeter sky-dither halo wash (surfaces calmly on portrait hover) */}
         <div className="mind-bloom-wash absolute inset-0" />
 
