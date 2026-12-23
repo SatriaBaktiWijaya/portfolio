@@ -259,19 +259,13 @@ function drawPixelTower(
       );
     }
 
-    // Crisp silhouette flagpole + small pennant at spire peak
+    // Crisp silhouette flagpole (animated waving pennant drawn on midAnimCanvas)
     if (spec.pennantDir && spec.tone !== 'far') {
       const peakY = spireBaseY - snap(spec.spireH, UNIT);
       const poleX = cx - Math.floor(DITHER / 2);
       const poleH = UNIT * 3;
       ctx.fillStyle = pal.deep;
       ctx.fillRect(poleX, peakY - poleH, DITHER, poleH);
-
-      const dir = spec.pennantDir;
-      const fx = dir === 1 ? poleX + DITHER : poleX - UNIT * 3;
-      ctx.fillStyle = pal.deep;
-      ctx.fillRect(fx, peakY - poleH, UNIT * 3, DITHER);
-      ctx.fillRect(dir === 1 ? fx : fx + UNIT, peakY - poleH + DITHER, UNIT * 2, DITHER);
     }
   }
 }
@@ -468,7 +462,7 @@ const MID_TOWERS: readonly TowerSpec[] = [
   // Central Royal Citadel Keep (always framed dead-center on mobile, tablet & desktop!)
   { cx: -216, topY: 184, baseY: 420, w: 54, spireH: 78, battlements: true, tone: 'mid', rim: true },
   { cx: -120, topY: 158, baseY: 420, w: 66, spireH: 90, battlements: true, pennantDir: -1, tone: 'mid', rim: true },
-  { cx: 0, topY: 126, baseY: 420, w: 84, spireH: 108, battlements: true, pennantDir: 1, tone: 'deep', rim: true },
+  { cx: 0, topY: 138, baseY: 420, w: 84, spireH: 102, battlements: true, pennantDir: 1, tone: 'deep', rim: true },
   { cx: 108, topY: 164, baseY: 420, w: 60, spireH: 84, battlements: true, pennantDir: 1, tone: 'mid', rim: true },
   { cx: 204, topY: 192, baseY: 420, w: 48, spireH: 66, battlements: true, tone: 'deep', rim: true },
 
@@ -493,19 +487,132 @@ const FOREGROUND_CLOUDS: readonly CloudPuff[] = [
   { cx: 860, baseY: 432, rx: 132, ry: 72 },
 ];
 
-const FLOATING_WISPS: ReadonlyArray<{ cx: number; y: number; w: number; h: number }> = [
-  { cx: -640, y: 126, w: 120, h: 12 },
-  { cx: -290, y: 108, w: 96, h: 12 },
-  { cx: 260, y: 114, w: 114, h: 12 },
-  { cx: 610, y: 132, w: 108, h: 12 },
+const FLOATING_WISPS: ReadonlyArray<{ cx: number; y: number; w: number; h: number; speed: number }> = [
+  { cx: -640, y: 126, w: 120, h: 12, speed: 9 },
+  { cx: -290, y: 108, w: 96, h: 12, speed: 12 },
+  { cx: 260, y: 114, w: 114, h: 12, speed: 8 },
+  { cx: 610, y: 132, w: 108, h: 12, speed: 10 },
 ];
+
+const GLIDING_BIRDS: ReadonlyArray<{
+  y: number;
+  speed: number;
+  offset: number;
+  flapOffset: number;
+  tone: 'mid' | 'deep';
+}> = [
+  { y: 118, speed: 24, offset: 0.12, flapOffset: 0, tone: 'deep' },
+  { y: 136, speed: 20, offset: 0.48, flapOffset: 1.4, tone: 'mid' },
+  { y: 102, speed: 28, offset: 0.78, flapOffset: 2.3, tone: 'mid' },
+];
+
+const SKY_SPARKLES: ReadonlyArray<{ cx: number; y: number; phase: number }> = [
+  { cx: -540, y: 100, phase: 0.0 },
+  { cx: -195, y: 92, phase: 1.2 },
+  { cx: 62, y: 78, phase: 2.1 },
+  { cx: 240, y: 118, phase: 0.7 },
+  { cx: 516, y: 98, phase: 1.8 },
+];
+
+/**
+ * Draws a crisp 4-frame waving pixel pennant flag at the top of a castle spire flagpole.
+ */
+function drawWavingPennant(
+  ctx: CanvasRenderingContext2D,
+  poleX: number,
+  poleTopY: number,
+  dir: 1 | -1,
+  frame: number,
+  isRoyalKeep: boolean,
+  pal: SkyPalette,
+): void {
+  const segW = UNIT;
+  const segCount = isRoyalKeep ? 4 : 3;
+  const flagH = isRoyalKeep ? DITHER * 3 : DITHER * 2;
+  const stepX = dir === 1 ? poleX + DITHER : poleX - segW;
+
+  for (let s = 0; s < segCount; s++) {
+    const sx = stepX + s * segW * dir;
+    const waveOffset = Math.round(Math.sin((frame * 0.9) - s * 1.15) * 1.0) * DITHER;
+    const taper = s === segCount - 1 ? DITHER : 0;
+    const sy = poleTopY + waveOffset;
+    const sh = Math.max(DITHER, flagH - taper);
+
+    ctx.fillStyle = pal.deep;
+    ctx.fillRect(sx, sy, segW, sh);
+
+    // Subtle sunlit top pixel highlight on royal banners
+    if (s < segCount - 1 && isRoyalKeep) {
+      ctx.fillStyle = pal.pale;
+      ctx.fillRect(sx, sy, segW, DITHER);
+    } else if (s === 0) {
+      ctx.fillStyle = pal.mid;
+      ctx.fillRect(sx, sy, segW, DITHER);
+    }
+  }
+}
+
+/**
+ * Draws a tiny crisp 2-frame pixel bird silhouette gliding across the sky horizon.
+ */
+function drawPixelBird(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  wingsUp: boolean,
+  color: string,
+): void {
+  const px = snap(x, DITHER);
+  const py = snap(y, DITHER);
+  ctx.fillStyle = color;
+  // Body center
+  ctx.fillRect(px + DITHER * 2, py + DITHER, DITHER, DITHER);
+  if (wingsUp) {
+    ctx.fillRect(px + DITHER, py, DITHER, DITHER);
+    ctx.fillRect(px + DITHER * 3, py, DITHER, DITHER);
+    ctx.fillRect(px, py - DITHER, DITHER, DITHER);
+    ctx.fillRect(px + DITHER * 4, py - DITHER, DITHER, DITHER);
+  } else {
+    ctx.fillRect(px + DITHER, py + DITHER, DITHER, DITHER);
+    ctx.fillRect(px + DITHER * 3, py + DITHER, DITHER, DITHER);
+    ctx.fillRect(px, py + DITHER * 2, DITHER, DITHER);
+    ctx.fillRect(px + DITHER * 4, py + DITHER * 2, DITHER, DITHER);
+  }
+}
+
+/**
+ * Draws a crisp 3-state pixel sparkle twinkle in the sky haze.
+ */
+function drawPixelSparkle(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  stage: number,
+  color: string,
+): void {
+  if (stage <= 0) return;
+  const px = snap(x, DITHER);
+  const py = snap(y, DITHER);
+  ctx.fillStyle = color;
+  if (stage === 1) {
+    ctx.fillRect(px, py, DITHER, DITHER);
+  } else {
+    ctx.fillRect(px, py, DITHER, DITHER);
+    ctx.fillRect(px - DITHER, py, DITHER, DITHER);
+    ctx.fillRect(px + DITHER, py, DITHER, DITHER);
+    ctx.fillRect(px, py - DITHER, DITHER, DITHER);
+    ctx.fillRect(px, py + DITHER, DITHER, DITHER);
+  }
+}
 
 export function SkyKingdomTransition() {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const farWrapRef = useRef<HTMLDivElement | null>(null);
   const midWrapRef = useRef<HTMLDivElement | null>(null);
   const farCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const farAnimCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const midCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const midAnimCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const foreCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -618,14 +725,7 @@ export function SkyKingdomTransition() {
       );
     }
 
-    // Distant floating cloud wisps in lightest atmospheric white/pale
-    for (const wisp of FLOATING_WISPS) {
-      const wx = snap(ox + WORLD_W / 2 + wisp.cx, UNIT);
-      const wy = snap(oyBleed + wisp.y, UNIT);
-      fillBayerRect(farCtx, wx - wisp.w / 2, wy, wisp.w, wisp.h, null, pal.bgPage, 0.5, DITHER);
-      farCtx.fillStyle = pal.bgPage;
-      farCtx.fillRect(wx - wisp.w * 0.3, wy + DITHER, snap(wisp.w * 0.6, UNIT), UNIT);
-    }
+    // Distant floating cloud wisps moved to animated farAnimCanvas for calm drifting motion
 
     // Far horizon castle spires & connecting distant ridge wall
     drawArchedWall(farCtx, ox, oyBleed, -740, 720, 250, 380, UNIT * 5, 'far', pal);
@@ -684,6 +784,153 @@ export function SkyKingdomTransition() {
     }
     foreCtx.fillStyle = pal.bgPage;
     foreCtx.fill(dotPath);
+  }, [size, inkRevision]);
+
+  // Lightweight ~10 FPS stepped pixel animations: waving flags, drifting cloud wisps, gliding birds & sky sparkles
+  useEffect(() => {
+    const root = rootRef.current;
+    const farAnimCanvas = farAnimCanvasRef.current;
+    const midAnimCanvas = midAnimCanvasRef.current;
+    if (!root || !farAnimCanvas || !midAnimCanvas || size.w === 0 || size.h === 0) return;
+
+    const farCtx = farAnimCanvas.getContext('2d');
+    const midCtx = midAnimCanvas.getContext('2d');
+    if (!farCtx || !midCtx) return;
+
+    const vw = size.w;
+    const vh = size.h;
+    const bleedH = vh + BLEED_Y * 2;
+    farAnimCanvas.width = vw;
+    farAnimCanvas.height = bleedH;
+    midAnimCanvas.width = vw;
+    midAnimCanvas.height = bleedH;
+    farCtx.imageSmoothingEnabled = false;
+    midCtx.imageSmoothingEnabled = false;
+
+    const pal = readSkyPalette();
+    const ox = snap((vw - WORLD_W) / 2, UNIT);
+    const oyFore = snap(vh - WORLD_H, UNIT);
+    const oyBleed = oyFore + BLEED_Y;
+    const worldCenter = ox + WORLD_W / 2;
+
+    const flagTowers = MID_TOWERS.filter((t) => t.pennantDir && t.tone !== 'far' && t.spireH);
+
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let reduced = mq.matches;
+    let inView = false;
+    let rafId = 0;
+    let lastTick = 0;
+
+    const drawAnimFrame = (tSec: number) => {
+      farCtx.clearRect(0, 0, vw, bleedH);
+      midCtx.clearRect(0, 0, vw, bleedH);
+
+      // 1. Slowly drifting atmospheric pixel cloud wisps
+      for (let i = 0; i < FLOATING_WISPS.length; i++) {
+        const wisp = FLOATING_WISPS[i];
+        const drift = reduced ? 0 : Math.sin(tSec * 0.25 + i * 1.6) * 28;
+        const wx = snap(worldCenter + wisp.cx + drift, UNIT);
+        const wy = snap(oyBleed + wisp.y, UNIT);
+        fillBayerRect(farCtx, wx - wisp.w / 2, wy, wisp.w, wisp.h, null, pal.bgPage, 0.5, DITHER);
+        farCtx.fillStyle = pal.bgPage;
+        farCtx.fillRect(wx - wisp.w * 0.3, wy + DITHER, snap(wisp.w * 0.6, UNIT), UNIT);
+      }
+
+      // 2. Calm gliding pixel birds behind the citadel spires
+      for (let i = 0; i < GLIDING_BIRDS.length; i++) {
+        const b = GLIDING_BIRDS[i];
+        const span = vw + 120;
+        const bx = reduced
+          ? vw * (0.28 + i * 0.24)
+          : ((b.offset * span + tSec * b.speed) % span) - 60;
+        const by = oyBleed + b.y + (reduced ? 0 : Math.sin(tSec * 0.9 + b.flapOffset) * 4);
+        const wingsUp = reduced ? i % 2 === 0 : Math.floor((tSec * 2.4 + b.flapOffset) % 2) === 0;
+        drawPixelBird(farCtx, bx, by, wingsUp, b.tone === 'deep' ? pal.deep : pal.mid);
+      }
+
+      // 3. Subtle white sky-light sparkles near tall spires
+      for (const sp of SKY_SPARKLES) {
+        const wave = reduced ? 0.5 : (Math.sin(tSec * 1.5 + sp.phase) + 1) * 0.5;
+        const stage = wave > 0.86 ? 2 : wave > 0.68 ? 1 : 0;
+        drawPixelSparkle(farCtx, worldCenter + sp.cx, oyBleed + sp.y, stage, pal.bgPage);
+      }
+
+      // 4. Crisp waving royal pennant flags locked 1:1 on top of the midground citadel spires
+      const stepFrame = reduced ? 0 : tSec * 4.5;
+      for (let i = 0; i < flagTowers.length; i++) {
+        const spec = flagTowers[i];
+        const cx = snap(worldCenter + spec.cx, UNIT);
+        const topY = snap(oyBleed + spec.topY, UNIT);
+        const spireBaseY = spec.battlements ? topY - UNIT : topY;
+        const peakY = spireBaseY - snap(spec.spireH ?? 0, UNIT);
+        const poleX = cx - Math.floor(DITHER / 2);
+        const poleTopY = peakY - UNIT * 3;
+        drawWavingPennant(
+          midCtx,
+          poleX,
+          poleTopY,
+          spec.pennantDir ?? 1,
+          stepFrame + i * 1.1,
+          spec.cx === 0,
+          pal,
+        );
+      }
+    };
+
+    const tick = (now: number) => {
+      rafId = 0;
+      if (!inView || reduced) return;
+      if (now - lastTick >= 100) {
+        lastTick = now;
+        drawAnimFrame(now / 1000);
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const start = () => {
+      if (!rafId && inView && !reduced) {
+        lastTick = 0;
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const onReducedChange = (e: MediaQueryListEvent) => {
+      reduced = e.matches;
+      if (reduced) {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        drawAnimFrame(0);
+      } else {
+        start();
+      }
+    };
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        inView = entries.some((e) => e.isIntersecting);
+        if (inView) {
+          drawAnimFrame(performance.now() / 1000);
+          start();
+        } else if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      },
+      { rootMargin: '120px 0px' },
+    );
+    io.observe(root);
+    mq.addEventListener('change', onReducedChange);
+
+    // Paint initial static frame immediately
+    drawAnimFrame(0);
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      io.disconnect();
+      mq.removeEventListener('change', onReducedChange);
+    };
   }, [size, inkRevision]);
 
   // Smooth GPU-accelerated scroll parallax ("descending past the floating kingdom")
@@ -771,7 +1018,7 @@ export function SkyKingdomTransition() {
       aria-hidden="true"
       className="pointer-events-none relative z-0 w-full overflow-hidden select-none bg-[var(--bg-page)] h-[340px] sm:h-[420px] lg:h-[480px]"
     >
-      {/* Layer 1: Far Horizon (lightest atmospheric sky haze + distant spires) */}
+      {/* Layer 1: Far Horizon (lightest atmospheric sky haze + distant spires + drifting wisps/birds) */}
       <div
         ref={farWrapRef}
         className="pointer-events-none absolute inset-x-0 -top-[48px] -bottom-[48px]"
@@ -781,9 +1028,14 @@ export function SkyKingdomTransition() {
           className="block h-full w-full"
           style={{ imageRendering: 'pixelated' }}
         />
+        <canvas
+          ref={farAnimCanvasRef}
+          className="pointer-events-none absolute inset-0 block h-full w-full"
+          style={{ imageRendering: 'pixelated' }}
+        />
       </div>
 
-      {/* Layer 2: Mid-ground Royal Citadel Silhouette */}
+      {/* Layer 2: Mid-ground Royal Citadel Silhouette + waving royal pennant flags */}
       <div
         ref={midWrapRef}
         className="pointer-events-none absolute inset-x-0 -top-[48px] -bottom-[48px]"
@@ -791,6 +1043,11 @@ export function SkyKingdomTransition() {
         <canvas
           ref={midCanvasRef}
           className="block h-full w-full"
+          style={{ imageRendering: 'pixelated' }}
+        />
+        <canvas
+          ref={midAnimCanvasRef}
+          className="pointer-events-none absolute inset-0 block h-full w-full"
           style={{ imageRendering: 'pixelated' }}
         />
       </div>
