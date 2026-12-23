@@ -11,6 +11,7 @@ export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [isScrolling, setIsScrolling] = useState(false);
   const [navHovered, setNavHovered] = useState(false);
+  const [brandHovered, setBrandHovered] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(() =>
     typeof window !== 'undefined'
       ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -102,9 +103,13 @@ export function Navbar() {
           <Link
             to="/"
             aria-label="Satria home"
+            onPointerEnter={(e) => {
+              if (e.pointerType === 'mouse') setBrandHovered(true);
+            }}
+            onPointerLeave={() => setBrandHovered(false)}
             className="inline-flex h-9 items-center gap-2 rounded-full pl-1.5 pr-2.5 text-base font-semibold text-[var(--ink)] hover:bg-slate-100 transition-colors"
           >
-            <SatriaKnightMark size={24} />
+            <SatriaKnightMark size={24} lookForward={brandHovered} />
             <span className="hidden xs:inline">Satria</span>
           </Link>
 
