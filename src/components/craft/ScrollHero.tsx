@@ -112,6 +112,7 @@ export function ScrollHero() {
       if (!runway || !sticky) return;
 
       const rect = runway.getBoundingClientRect();
+      if (rect.bottom < -120 || rect.top > window.innerHeight + 120) return;
       const maxScroll = Math.max(1, runway.offsetHeight - sticky.offsetHeight);
       const p = clamp01(-rect.top / maxScroll);
 
@@ -127,7 +128,6 @@ export function ScrollHero() {
         const u = clamp01((p - start) / 0.14);
         el.style.opacity = String(1 - u);
         el.style.transform = `translate3d(0, ${(-12 * u).toFixed(2)}px, 0)`;
-        el.style.filter = u > 0.01 ? `blur(${(5 * u).toFixed(2)}px)` : 'none';
       }
 
       // 4. After headline staggered word entry (p in [0.70, 0.96])
@@ -139,7 +139,6 @@ export function ScrollHero() {
         const u = easeOutCubic(clamp01((p - start) / 0.13));
         el.style.opacity = String(u);
         el.style.transform = `translate3d(0, ${(12 * (1 - u)).toFixed(2)}px, 0)`;
-        el.style.filter = u < 0.99 ? `blur(${(5 * (1 - u)).toFixed(2)}px)` : 'none';
       }
 
       // 5. Center ASCII Portrait reveal (p in [0.22, 0.58]) -> hold -> dock into slot (p in [0.68, 0.94])
@@ -240,6 +239,61 @@ export function ScrollHero() {
         {/* Freefall Mind-Bloom Layer (present from start, rises past you as you scroll) */}
         <MindBloomLayer ref={mindBloomRef} active={mindOpen} reducedMotion={reducedMotion} />
 
+        {/* Grounded ambient Pixel Bird gliding quietly across upper sky margin */}
+        {!reducedMotion && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-[14%] left-0 right-0 z-[6] overflow-hidden"
+          >
+            <style>{`
+              @keyframes hero-bird-glide {
+                0% { transform: translate3d(10vw, 0, 0); }
+                50% { transform: translate3d(78vw, -10px, 0); }
+                100% { transform: translate3d(10vw, 0, 0); }
+              }
+              @keyframes hero-bird-flap-a { 0%, 49.9% { opacity: 1; } 50%, 100% { opacity: 0; } }
+              @keyframes hero-bird-flap-b { 0%, 49.9% { opacity: 0; } 50%, 100% { opacity: 1; } }
+              .hero-bird-track { animation: hero-bird-glide 24s ease-in-out infinite; }
+              .hero-bird-a { animation: hero-bird-flap-a 380ms steps(1) infinite; }
+              .hero-bird-b { animation: hero-bird-flap-b 380ms steps(1) infinite; }
+            `}</style>
+            <div className="hero-bird-track inline-block opacity-75">
+              <svg viewBox="0 0 16 10" width={30} height={19} shapeRendering="crispEdges">
+                <g className="hero-bird-a">
+                  <rect x="5" y="0" width="2" height="1" fill="var(--ink)" />
+                  <rect x="4" y="1" width="1" height="1" fill="var(--ink)" />
+                  <rect x="5" y="1" width="2" height="1" fill="var(--sky-deep)" />
+                  <rect x="7" y="1" width="1" height="1" fill="var(--ink)" />
+                  <rect x="5" y="2" width="3" height="1" fill="var(--sky-mid)" />
+                  <rect x="12" y="3" width="2" height="1" fill="var(--ink)" />
+                  <rect x="1" y="5" width="2" height="1" fill="var(--ink)" />
+                  <rect x="6" y="5" width="6" height="1" fill="var(--sky-mid)" />
+                  <rect x="12" y="5" width="3" height="1" fill="var(--ink)" />
+                  <rect x="0" y="6" width="1" height="1" fill="var(--ink)" />
+                  <rect x="1" y="6" width="2" height="1" fill="var(--sky-deep)" />
+                  <rect x="3" y="6" width="12" height="1" fill="var(--sky-mid)" />
+                  <rect x="15" y="6" width="1" height="1" fill="var(--sky-deep)" />
+                  <rect x="3" y="7" width="10" height="1" fill="var(--sky-pale)" />
+                  <rect x="5" y="8" width="6" height="1" fill="var(--ink)" />
+                </g>
+                <g className="hero-bird-b">
+                  <rect x="12" y="2" width="2" height="1" fill="var(--ink)" />
+                  <rect x="1" y="4" width="2" height="1" fill="var(--ink)" />
+                  <rect x="6" y="4" width="6" height="1" fill="var(--ink)" />
+                  <rect x="12" y="4" width="3" height="1" fill="var(--ink)" />
+                  <rect x="0" y="5" width="1" height="1" fill="var(--ink)" />
+                  <rect x="1" y="5" width="2" height="1" fill="var(--sky-deep)" />
+                  <rect x="3" y="5" width="12" height="1" fill="var(--sky-mid)" />
+                  <rect x="15" y="5" width="1" height="1" fill="var(--sky-deep)" />
+                  <rect x="3" y="6" width="10" height="1" fill="var(--sky-pale)" />
+                  <rect x="4" y="7" width="5" height="1" fill="var(--sky-deep)" />
+                  <rect x="5" y="8" width="3" height="1" fill="var(--ink)" />
+                </g>
+              </svg>
+            </div>
+          </div>
+        )}
+
         {/* Morphing Floating ASCII Portrait Layer (Frame 3 center -> Frame 5 inline dock) */}
         {!reducedMotion && (
           <div
@@ -281,7 +335,7 @@ export function ScrollHero() {
                         ref={(el) => {
                           beforeWordRefs.current[idx] = el;
                         }}
-                        className="inline-block will-change-[opacity,transform,filter]"
+                        className="inline-block"
                       >
                         {word}
                       </span>
@@ -297,7 +351,7 @@ export function ScrollHero() {
                         ref={(el) => {
                           beforeWordRefs.current[idx] = el;
                         }}
-                        className="inline-block will-change-[opacity,transform,filter]"
+                        className="inline-block"
                       >
                         {word}
                       </span>
@@ -322,7 +376,7 @@ export function ScrollHero() {
                         afterWordRefs.current[idx] = el;
                       }}
                       style={{ opacity: reducedMotion ? 1 : 0 }}
-                      className="inline-block will-change-[opacity,transform,filter]"
+                      className="inline-block"
                     >
                       {word}
                     </span>
@@ -350,7 +404,7 @@ export function ScrollHero() {
                         afterWordRefs.current[idx] = el;
                       }}
                       style={{ opacity: reducedMotion ? 1 : 0 }}
-                      className="inline-block will-change-[opacity,transform,filter]"
+                      className="inline-block"
                     >
                       {word}
                     </span>
@@ -368,7 +422,7 @@ export function ScrollHero() {
                         afterWordRefs.current[idx] = el;
                       }}
                       style={{ opacity: reducedMotion ? 1 : 0 }}
-                      className="inline-block will-change-[opacity,transform,filter]"
+                      className="inline-block"
                     >
                       {word}
                     </span>

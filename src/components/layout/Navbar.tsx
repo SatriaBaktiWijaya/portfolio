@@ -87,11 +87,10 @@ export function Navbar() {
             ? undefined
             : {
                 opacity: hideWhileScrolling ? 0 : 1,
-                filter: hideWhileScrolling ? 'blur(6px)' : 'blur(0px)',
                 transform: hideWhileScrolling ? 'translate3d(0, -12px, 0)' : 'translate3d(0, 0, 0)',
                 transition: hideWhileScrolling
-                  ? 'opacity 150ms ease-out, filter 150ms ease-out, transform 150ms ease-out'
-                  : 'opacity 240ms cubic-bezier(0.22, 1, 0.36, 1), filter 240ms cubic-bezier(0.22, 1, 0.36, 1), transform 240ms cubic-bezier(0.22, 1, 0.36, 1)',
+                  ? 'opacity 150ms ease-out, transform 150ms ease-out'
+                  : 'opacity 240ms cubic-bezier(0.22, 1, 0.36, 1), transform 240ms cubic-bezier(0.22, 1, 0.36, 1)',
               }
         }
       >

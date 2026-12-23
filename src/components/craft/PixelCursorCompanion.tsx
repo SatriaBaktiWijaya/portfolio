@@ -92,11 +92,25 @@ const VALID_BIOMES: ReadonlySet<string> = new Set<PixelBiomeId>([
 ]);
 
 const PIXEL_SCALE = 2;
-const PERCH_SCAN_INTERVAL_MS = 180;
+const PERCH_SCAN_INTERVAL_MS = 280;
 const PERCH_DETECT_RADIUS = 200;
 const PERCH_RELEASE_RADIUS = 110;
 const MORPH_PUFF_DURATION_MS = 180;
 const STRIKE_DURATION_MS = 280;
+const IDLE_DRAW_INTERVAL_MS = 120;
+
+interface BiomeSpan {
+  id: PixelBiomeId;
+  top: number;
+  bottom: number;
+}
+
+interface DirtyRect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
 
 function compileSprite(rows: readonly string[]): CompiledSprite {
   const height = rows.length;
@@ -479,30 +493,46 @@ function clamp(value: number, min: number, max: number): number {
   return value < min ? min : value > max ? max : value;
 }
 
-function detectActiveBiome(sampleY: number): PixelBiomeId {
+function measureBiomeSpans(): BiomeSpan[] {
   const sections = document.querySelectorAll<HTMLElement>('[data-biome]');
-  if (sections.length === 0) return 'sky';
-
-  let bestBiome: PixelBiomeId = 'sky';
-  let bestDist = Number.POSITIVE_INFINITY;
+  const scrollY = window.scrollY;
+  const spans: BiomeSpan[] = [];
 
   for (let i = 0; i < sections.length; i++) {
     const el = sections[i];
     const raw = el.dataset.biome;
     if (!raw || !VALID_BIOMES.has(raw)) continue;
-
     const rect = el.getBoundingClientRect();
     if (rect.height <= 0) continue;
+    spans.push({
+      id: raw as PixelBiomeId,
+      top: rect.top + scrollY,
+      bottom: rect.bottom + scrollY,
+    });
+  }
 
-    if (sampleY >= rect.top && sampleY <= rect.bottom) {
-      return raw as PixelBiomeId;
+  return spans;
+}
+
+function detectActiveBiomeFromCache(
+  spans: readonly BiomeSpan[],
+  viewportSampleY: number,
+): PixelBiomeId {
+  if (spans.length === 0) return 'sky';
+  const docY = window.scrollY + viewportSampleY;
+
+  let bestBiome: PixelBiomeId = 'sky';
+  let bestDist = Number.POSITIVE_INFINITY;
+
+  for (let i = 0; i < spans.length; i++) {
+    const span = spans[i];
+    if (docY >= span.top && docY <= span.bottom) {
+      return span.id;
     }
-
-    const dist =
-      sampleY < rect.top ? rect.top - sampleY : sampleY - rect.bottom;
+    const dist = docY < span.top ? span.top - docY : docY - span.bottom;
     if (dist < bestDist) {
       bestDist = dist;
-      bestBiome = raw as PixelBiomeId;
+      bestBiome = span.id;
     }
   }
 
@@ -595,21 +625,34 @@ export function PixelCursorCompanion() {
 
     let vw = window.innerWidth;
     let vh = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let biomeSpans: BiomeSpan[] = measureBiomeSpans();
+    let lastDirtyRect: DirtyRect | null = null;
+    let lastDrawAt = 0;
+    let bodyResizeTimer = 0;
 
     const resizeCanvas = () => {
       vw = window.innerWidth;
       vh = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.floor(vw * dpr));
-      canvas.height = Math.max(1, Math.floor(vh * dpr));
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // Pixelated 2px sprites look identical at DPR 1 while cutting canvas VRAM/fill by 75% on HiDPI
+      canvas.width = Math.max(1, Math.floor(vw));
+      canvas.height = Math.max(1, Math.floor(vh));
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.imageSmoothingEnabled = false;
+      lastDirtyRect = null;
     };
     resizeCanvas();
 
+    const bodyResizeObserver = new ResizeObserver(() => {
+      if (bodyResizeTimer) window.clearTimeout(bodyResizeTimer);
+      bodyResizeTimer = window.setTimeout(() => {
+        biomeSpans = measureBiomeSpans();
+        perchDirty = true;
+      }, 160);
+    });
+    bodyResizeObserver.observe(document.body);
+
     // Companion simulation state (zero React state, imperative only)
-    let activeBiome: PixelBiomeId = detectActiveBiome(vh * 0.45);
+    let activeBiome: PixelBiomeId = detectActiveBiomeFromCache(biomeSpans, vh * 0.45);
     let x = Math.round(vw * 0.78);
     let y = Math.round(vh * 0.36);
     let vx = 0;
@@ -753,8 +796,9 @@ export function PixelCursorCompanion() {
     // Draw reduced-motion static perched sprite at active biome landmark
     const renderReducedMotionFrame = () => {
       ctx.clearRect(0, 0, vw, vh);
+      lastDirtyRect = null;
       const sampleY = vh * 0.45;
-      const biome = detectActiveBiome(sampleY);
+      const biome = detectActiveBiomeFromCache(biomeSpans, sampleY);
       if (biome !== activeBiome) {
         activeBiome = biome;
       }
@@ -816,6 +860,7 @@ export function PixelCursorCompanion() {
 
     const onResize = () => {
       resizeCanvas();
+      biomeSpans = measureBiomeSpans();
       perchDirty = true;
       if (prefersReduced) {
         renderReducedMotionFrame();
@@ -1407,16 +1452,19 @@ export function PixelCursorCompanion() {
         pointerSpeed *= 0.85;
       }
 
-      // Detect active biome (cursor Y on desktop, 0.45*innerHeight on scroll/mobile)
+      // Detect active biome via cached document-space spans (zero DOM queries per frame)
       const biomeSampleY =
         !isCoarse && pointerActive ? pointerY : vh * 0.45;
-      const detectedBiome = detectActiveBiome(biomeSampleY);
+      const detectedBiome = detectActiveBiomeFromCache(biomeSpans, biomeSampleY);
       if (detectedBiome !== activeBiome) {
         switchBiome(detectedBiome);
       }
 
-      // Throttled perch landmark scan
-      if (perchDirty || now - lastPerchScanAt >= PERCH_SCAN_INTERVAL_MS) {
+      // Strictly throttled perch landmark scan (never forced on every scroll pixel)
+      if (
+        (perchDirty && now - lastPerchScanAt >= PERCH_SCAN_INTERVAL_MS) ||
+        now - lastPerchScanAt >= PERCH_SCAN_INTERVAL_MS * 2
+      ) {
         perches = scanPerchesForBiome(activeBiome, vw, vh);
         lastPerchScanAt = now;
         perchDirty = false;
@@ -1433,10 +1481,61 @@ export function PixelCursorCompanion() {
         updateSeaSailboat(dt, now);
       }
 
-      // Render crisp integer-grid frame
-      ctx.clearRect(0, 0, vw, vh);
+      const isQuietIdle =
+        !hop.active &&
+        !strike &&
+        particles.length === 0 &&
+        ripples.length === 0 &&
+        Math.hypot(vx, vy) < 1.2 &&
+        (isPerched || activeBiome === 'camp' || (activeBiome === 'sea' && anchorProgress > 0.7));
+
+      if (isQuietIdle && lastDirtyRect !== null && now - lastDrawAt < IDLE_DRAW_INTERVAL_MS) {
+        rafId = requestAnimationFrame(tick);
+        return;
+      }
+      lastDrawAt = now;
+
+      // Clear only previous dirty bounding box (falls back to full clear after resize)
+      if (lastDirtyRect) {
+        ctx.clearRect(lastDirtyRect.x, lastDirtyRect.y, lastDirtyRect.w, lastDirtyRect.h);
+      } else {
+        ctx.clearRect(0, 0, vw, vh);
+      }
+
       renderParticlesAndRipples(dtMs);
       renderActiveCompanion();
+
+      // Compute padded dirty bounding box for next frame's clear
+      let minX = x - 48;
+      let minY = y - 64;
+      let maxX = x + 48;
+      let maxY = y + 36;
+      if (strike) {
+        minX = Math.min(minX, strike.x - 28);
+        minY = Math.min(minY, strike.y - 28);
+        maxX = Math.max(maxX, strike.x + 28);
+        maxY = Math.max(maxY, strike.y + 28);
+      }
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        minX = Math.min(minX, p.x - 8);
+        minY = Math.min(minY, p.y - 8);
+        maxX = Math.max(maxX, p.x + p.size + 8);
+        maxY = Math.max(maxY, p.y + p.size + 8);
+      }
+      for (let i = 0; i < ripples.length; i++) {
+        const r = ripples[i];
+        const halfW = (r.width + 18) * 0.5;
+        minX = Math.min(minX, r.x - halfW);
+        minY = Math.min(minY, r.y - 6);
+        maxX = Math.max(maxX, r.x + halfW);
+        maxY = Math.max(maxY, r.y + 10);
+      }
+      const dx = Math.max(0, Math.floor(minX));
+      const dy = Math.max(0, Math.floor(minY));
+      const dw = Math.min(vw - dx, Math.ceil(maxX - dx));
+      const dh = Math.min(vh - dy, Math.ceil(maxY - dy));
+      lastDirtyRect = dw > 0 && dh > 0 ? { x: dx, y: dy, w: dw, h: dh } : null;
 
       rafId = requestAnimationFrame(tick);
     };
@@ -1454,6 +1553,8 @@ export function PixelCursorCompanion() {
 
     return () => {
       if (rafId !== 0) cancelAnimationFrame(rafId);
+      if (bodyResizeTimer) window.clearTimeout(bodyResizeTimer);
+      bodyResizeObserver.disconnect();
       themeObserver.disconnect();
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerleave', onPointerLeave);

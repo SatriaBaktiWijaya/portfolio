@@ -147,9 +147,26 @@ export function BeyondWorkSection() {
     let rafId = 0;
     let lastTs = 0;
 
+    let stageW = stage.clientWidth || 1000;
+    let stageH = stage.clientHeight || 720;
+
+    const syncCardSizes = () => {
+      stageW = stage.clientWidth || 1000;
+      stageH = stage.clientHeight || 720;
+      const isDesktop = stageW >= 768;
+      const baseCardScale = isDesktop ? (stageW < 1024 ? 0.82 : 1) : 0.62;
+      for (let i = 0; i < CARD_COUNT; i++) {
+        const el = cardRefs.current[i];
+        if (!el) continue;
+        const slot = BEYOND_PHOTOS[i];
+        el.style.width = `${(slot.width * baseCardScale).toFixed(1)}px`;
+        el.style.height = `${(slot.height * baseCardScale).toFixed(1)}px`;
+      }
+    };
+
     const layoutFrame = (dt: number) => {
-      const w = stage.clientWidth || 1000;
-      const h = stage.clientHeight || 720;
+      const w = stageW;
+      const h = stageH;
       const isDesktop = w >= 768;
 
       // Orbit geometry: surrounds centered copy on desktop; compact horizontal 3D ring on mobile
@@ -234,22 +251,14 @@ export function BeyondWorkSection() {
               ? Math.round(2 + depth * 18)
               : Math.round(17 + (depth - 0.46) * 20);
 
-        // Soft atmospheric depth-of-field behind text, crisp in foreground
+        // Soft atmospheric depth-of-field via opacity & scale (composite-only, zero blur repaint)
         const baseOpacity =
           depth < 0.46 ? 0.24 + (depth / 0.46) * 0.62 : 0.86 + ((depth - 0.46) / 0.54) * 0.14;
         const opacity = Math.min(1, baseOpacity + boost * 0.25);
 
-        const blurPx =
-          depth < 0.42 && boost < 0.2
-            ? ((0.42 - depth) / 0.42) * (isDesktop ? 2.1 : 1.4)
-            : 0;
-
-        el.style.width = `${cardW.toFixed(1)}px`;
-        el.style.height = `${cardH.toFixed(1)}px`;
         el.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0) scale(${finalScale.toFixed(3)})`;
         el.style.opacity = opacity.toFixed(3);
         el.style.zIndex = String(z);
-        el.style.filter = blurPx > 0.08 ? `blur(${blurPx.toFixed(2)}px)` : 'none';
       }
     };
 
@@ -270,6 +279,7 @@ export function BeyondWorkSection() {
     };
 
     // Paint initial static frame immediately
+    syncCardSizes();
     layoutFrame(0);
 
     const io = new IntersectionObserver(
@@ -288,6 +298,7 @@ export function BeyondWorkSection() {
     io.observe(section);
 
     const ro = new ResizeObserver(() => {
+      syncCardSizes();
       layoutFrame(0);
     });
     ro.observe(stage);

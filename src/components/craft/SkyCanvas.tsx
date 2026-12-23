@@ -279,7 +279,7 @@ export function SkyCanvas({
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx || size.w === 0 || size.h === 0) return;
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = 1;
     canvas.width = Math.round(size.w * dpr);
     canvas.height = Math.round(size.h * dpr);
 
@@ -359,6 +359,10 @@ export function SkyCanvas({
 
     const drawStatic = () => {
       const dStep = getSteppedDissolve();
+      if (dStep >= 1) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        return;
+      }
       const clearScale = Math.max(0.22, 1 - dStep * 0.85);
       const geom = buildSkyGeometry(size.w, size.h, cell, seed, 0, clearBox, edgeOnly, clearScale);
       drawFrame(geom, 1, 1 - dStep);
@@ -392,7 +396,7 @@ export function SkyCanvas({
     let lastDraw = -Infinity;
     let lastDissolve = -1;
     let rafId = 0;
-    const frameInterval = 1000 / 24; // 24 FPS signature cadence
+    const frameInterval = 1000 / 10; // 10 FPS retro pixel cloud cadence
     const speedPxPerSec = size.w / Math.max(drift, 1);
 
     const tick = (now: number) => {
@@ -406,6 +410,11 @@ export function SkyCanvas({
       if (!dissolveChanged && now - lastDraw < frameInterval) return;
       lastDraw = now;
       lastDissolve = dStep;
+
+      if (dStep >= 1) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        return;
+      }
 
       const elapsed = now - startTime;
       const rawProgress = revealMs > 0 ? Math.min(1, elapsed / revealMs) : 1;

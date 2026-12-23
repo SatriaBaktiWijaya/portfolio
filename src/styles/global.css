@@ -262,7 +262,6 @@ html[data-ink="teal"] {
     opacity 200ms var(--ease-out-expo),
     transform 240ms var(--ease-out-expo);
   transition-delay: 0ms;
-  will-change: transform, opacity;
 }
 
 .mind-bloom-root.is-active .mind-bloom-item {
@@ -289,41 +288,23 @@ html[data-ink="teal"] {
   animation-delay: var(--float-delay, 0s);
 }
 
-/* GitHub Activity Heatmap: silky left-to-right column wave + smooth cell spotlight */
-.gh-col {
-  opacity: 0;
-  transform: translate3d(0, 6px, 0);
-  transition:
-    opacity 420ms var(--ease-out-expo),
-    transform 520ms var(--ease-out-expo);
-  transition-delay: var(--col-delay, 0ms);
-  will-change: transform, opacity;
-}
-
-.gh-grid.is-visible .gh-col {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-}
-
+/* GitHub Activity Heatmap: calm, crisp cell hover & tooltip */
 .gh-cell {
   position: relative;
-  transform: scale(1);
-  transition:
-    transform 260ms var(--ease-out-expo),
-    opacity 220ms ease,
-    box-shadow 220ms ease;
-  will-change: transform, opacity;
+  transition: transform 140ms ease-out;
 }
 
-.gh-grid.is-inspecting .gh-cell {
-  opacity: 0.56;
+@media (hover: hover) and (pointer: fine) {
+  .gh-cell:hover {
+    z-index: 10;
+    transform: scale(1.14);
+  }
 }
 
-.gh-grid.is-inspecting .gh-cell.is-active,
-.gh-cell:focus-visible {
-  opacity: 1;
+.gh-cell:focus-visible,
+.gh-cell.is-selected {
   z-index: 10;
-  transform: scale(1.34);
+  transform: scale(1.14);
 }
 
 .no-scrollbar {
@@ -338,9 +319,8 @@ html[data-ink="teal"] {
 .gh-tooltip {
   pointer-events: none;
   transition:
-    transform 180ms var(--ease-out-expo),
-    opacity 160ms var(--ease-out-expo);
-  will-change: transform, opacity;
+    transform 140ms ease-out,
+    opacity 140ms ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -356,16 +336,10 @@ html[data-ink="teal"] {
   .work-card-arrow,
   .mind-bloom-wash,
   .mind-bloom-item,
-  .gh-col,
   .gh-cell,
   .gh-tooltip {
     transition: none;
     transition-delay: 0ms;
-  }
-
-  .gh-col {
-    opacity: 1;
-    transform: none;
   }
 
   .card-hover:hover::before,
@@ -376,8 +350,9 @@ html[data-ink="teal"] {
   .work-card-arrow,
   .mind-bloom-wash,
   .mind-bloom-item,
-  .gh-grid.is-inspecting .gh-cell.is-active,
-  .gh-cell:focus-visible {
+  .gh-cell:hover,
+  .gh-cell:focus-visible,
+  .gh-cell.is-selected {
     transform: none;
   }
 

@@ -8,6 +8,7 @@ interface PixelRect {
 }
 
 const PALETTE: Record<string, string> = {
+  K: 'var(--ink)',
   D: 'var(--sky-deep)',
   M: 'var(--sky-mid)',
   P: 'var(--sky-pale)',
@@ -47,6 +48,23 @@ const BACKDROP_KEYFRAMES_CSS = `
   50% { transform: translate3d(10px, 0, 0); }
 }
 
+@keyframes pw-sway-a {
+  0%, 49.9% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+@keyframes pw-sway-b {
+  0%, 49.9% { opacity: 0; }
+  50%, 100% { opacity: 1; }
+}
+
+@keyframes pw-sail-drift {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  25% { transform: translate3d(42px, -2px, 0); }
+  50% { transform: translate3d(84px, 0, 0); }
+  75% { transform: translate3d(42px, 2px, 0); }
+}
+
 .pw-pennant {
   animation: pw-pennant 2.4s steps(2, end) infinite;
 }
@@ -67,14 +85,29 @@ const BACKDROP_KEYFRAMES_CSS = `
   animation: pw-wave-drift 9s ease-in-out infinite;
 }
 
+.pw-sway-a {
+  animation: pw-sway-a 840ms steps(1) infinite;
+}
+
+.pw-sway-b {
+  animation: pw-sway-b 840ms steps(1) infinite;
+}
+
+.pw-sail-drift {
+  animation: pw-sail-drift 16s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pw-pennant,
   .pw-firefly-a,
   .pw-firefly-b,
   .pw-beacon,
-  .pw-wave-drift {
+  .pw-wave-drift,
+  .pw-sail-drift {
     animation: none !important;
   }
+  .pw-sway-a { animation: none !important; opacity: 1; }
+  .pw-sway-b { animation: none !important; opacity: 0; }
 }
 `;
 
@@ -418,6 +451,86 @@ const CASTLE_DISTANT_ROWS: readonly string[] = [
   '...LLLLLLLL...',
 ];
 
+// Grounded perched pixel monkey (16x14, 2-frame gentle tail sway)
+const MONKEY_PERCH_A_ROWS: readonly string[] = [
+  '......KKKK......',
+  '.....KPPPPK.....',
+  '....KKPWPWPK....',
+  '....KPKPPPPK....',
+  '.....KKPPPK.....',
+  '.KK...KDDDK.....',
+  'K..K.KDDDDDK....',
+  'K.KK.KKKPKKK....',
+  '.KK..KKKKKKK....',
+  '....KKKKKKKK....',
+  '....KKKPPKKK....',
+  '...KKKK..KKKK...',
+  '...KKK....KKK...',
+  '................',
+];
+
+const MONKEY_PERCH_B_ROWS: readonly string[] = [
+  '......KKKK......',
+  '.....KPPPPK.....',
+  '....KKPWPWPK....',
+  '....KPKPPPPK....',
+  '.....KKPPPK.....',
+  '..KK..KDDDK.....',
+  '.K..KKDDDDDK....',
+  '.K...KKKPKKK....',
+  '..KK.KKKKKKK....',
+  '....KKKKKKKK....',
+  '....KKKPPKKK....',
+  '...KKKK..KKKK...',
+  '...KKK....KKK...',
+  '................',
+];
+
+// Grounded Mini Knight Pixel Sailboat (20x16)
+const SAILBOAT_ROWS: readonly string[] = [
+  '........KDD.........',
+  '........KDDD........',
+  '........KWK.........',
+  '.......KWWPK........',
+  '......KWWWPPK.......',
+  '.....KWWWWPPPK......',
+  '....KWWWWMPPPPK.....',
+  '....KWWWWMPPPPK.....',
+  '....KKKKKKKKKKK.....',
+  '........K..DD.......',
+  '........K.KKPK......',
+  '.KKKKKKKKKKKWKKKKKK.',
+  '..KDDDDDDDDDDDDDDK..',
+  '...KFFFFFFFFFFFFK...',
+  '....KKKKKKKKKKKK....',
+  '....................',
+];
+
+function PerchedPixelMonkey({ className = '', flip = false }: { className?: string; flip?: boolean }) {
+  const rectsA = useMemo(() => gridToRects(MONKEY_PERCH_A_ROWS), []);
+  const rectsB = useMemo(() => gridToRects(MONKEY_PERCH_B_ROWS), []);
+  return (
+    <svg
+      viewBox="0 0 16 14"
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+      className={className}
+      style={flip ? { transform: 'scaleX(-1)' } : undefined}
+    >
+      <g className="pw-sway-a">
+        {rectsA.map((r, i) => (
+          <rect key={i} x={r.x} y={r.y} width={r.w} height={1} fill={r.fill} />
+        ))}
+      </g>
+      <g className="pw-sway-b">
+        {rectsB.map((r, i) => (
+          <rect key={i} x={r.x} y={r.y} width={r.w} height={1} fill={r.fill} />
+        ))}
+      </g>
+    </svg>
+  );
+}
+
 export function CastleFlanksBackdrop() {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const farLayerRef = useRef<HTMLDivElement | null>(null);
@@ -467,6 +580,8 @@ export function CastleFlanksBackdrop() {
             <rect x="0" y="3" width="7" height="1" fill="var(--sky-deep)" />
             <rect x="0" y="4" width="4" height="1" fill="var(--sky-deep)" />
           </svg>
+          {/* Grounded Pixel Monkey perched directly on left tower battlement */}
+          <PerchedPixelMonkey className="pointer-events-none absolute top-[9.5%] left-[12%] w-[24%] h-auto opacity-95" />
           {/* Perch anchors aligned to left tower battlements */}
           <div
             data-perch="castle"
@@ -764,6 +879,11 @@ export function ForestFlanksBackdrop() {
         {/* Right Pine Flank */}
         <div className="absolute top-[14%] -right-2 sm:right-0 w-[76px] sm:w-[116px] lg:w-[154px] xl:w-[184px] aspect-[38/72]">
           <PixelGridSvg rows={FOREST_RIGHT_ROWS} width={38} height={72} className="h-full w-full" />
+          {/* Grounded Pixel Monkey perched directly on right pine upper branch */}
+          <PerchedPixelMonkey
+            flip
+            className="pointer-events-none absolute top-[24.5%] left-[14%] w-[21%] h-auto opacity-95"
+          />
           <div
             data-perch="tree"
             className="pointer-events-none absolute top-[32%] left-[5%] h-2 w-[48%]"
@@ -1204,6 +1324,11 @@ function HarborBackdrop() {
             <rect x="16" y="1" width="8" height="9" fill="var(--sky-pale)" opacity="0.4" />
             <rect x="24" y="0" width="10" height="11" fill="var(--sky-pale)" opacity="0.2" />
           </svg>
+        </div>
+
+        {/* Grounded Mini Knight Pixel Sailboat gliding calmly on harbor waves */}
+        <div className="pw-sail-drift pointer-events-none absolute bottom-4 left-[22%] sm:left-[26%] w-[36px] sm:w-[44px] aspect-[20/16] opacity-90">
+          <PixelGridSvg rows={SAILBOAT_ROWS} width={20} height={16} className="h-full w-full" />
         </div>
 
         {/* Stepped Pixel Wooden Pier exposing data-perch="dock" for the Pixel Sailboat */}

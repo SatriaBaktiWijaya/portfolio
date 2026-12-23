@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { useLang } from '@/context/LangContext';
-import { emitKnightStrike } from '@/data/pixelWorld';
+import {
+  emitKnightStrike,
+  KNIGHT_PATROL_EVENT,
+  KNIGHT_STRIKE_EVENT,
+  type KnightPatrolDetail,
+} from '@/data/pixelWorld';
 
 export interface KnightTrainingCampProps {
   currentStreak: number;
-  sessionXp: number;
-  onDummyStrike: (xp: number) => void;
 }
 
 interface PixelRect {
@@ -36,12 +39,7 @@ function compilePixelRows(
       while (end < row.length && row[end] === ch) {
         end += 1;
       }
-      rects.push({
-        x: x + offsetX,
-        y: y + offsetY,
-        w: end - x,
-        fill,
-      });
+      rects.push({ x: x + offsetX, y: y + offsetY, w: end - x, fill });
       x = end;
     }
   }
@@ -60,20 +58,18 @@ function PixelLayer({ rects }: { rects: PixelRect[] }) {
 
 const PALETTE: Record<string, string> = {
   K: 'var(--ink)',
-  M: 'var(--ink-muted)',
   F: 'var(--ink-faint)',
   D: 'var(--sky-deep)',
   S: 'var(--sky-mid)',
   P: 'var(--sky-pale)',
   W: '#ffffff',
-  L: 'var(--bg-subtle)',
 };
 
-// Command Tent (28x20)
-const TENT_BASE_ROWS = [
-  '.............K..............',
-  '.............K..............',
-  '.............K..............',
+// Minimal Command Tent (28x20) with static pennant
+const TENT_ROWS = [
+  '.............KDDDDD.........',
+  '.............KDDSSDD........',
+  '.............KDDDD..........',
   '.............K..............',
   '............KKK.............',
   '..........KKDDPKK...........',
@@ -93,116 +89,6 @@ const TENT_BASE_ROWS = [
   'KKKKKKKKKKKKKKKKKKKKKKKKKKKK',
 ];
 
-const TENT_FLAG_F1 = [
-  '..............DDDDD.........',
-  '..............DDSSDD........',
-  '..............DDDD..........',
-];
-
-const TENT_FLAG_F2 = [
-  '..............DDDD..........',
-  '..............DDSSDDD.......',
-  '..............DDDDD.........',
-];
-
-// Weapon Rack (14x16)
-const WEAPON_RACK_ROWS = [
-  '..D...........',
-  '..DS....S.....',
-  '..D.....S.....',
-  '..K.....S.....',
-  '..K.....S.....',
-  '.KKKKKKKKKKKK.',
-  '..K..K..S..K..',
-  '..K.KPK.S..K..',
-  '..K.KDKKSK.K..',
-  '..K.KPK.K..K..',
-  '..K..K..K..K..',
-  '..K.....K..K..',
-  '.KKKKKKKKKKKK.',
-  '..K........K..',
-  '..K........K..',
-  '.KKK......KKK.',
-];
-
-// 4-Frame Sparring Pixel Squire (18x18)
-const SQUIRE_F1 = [
-  '.....DD...........',
-  '....DDDD..........',
-  '.....KKKK.........',
-  '....KPPPK.........',
-  '....KPKPK...S.....',
-  '.....KKKK...S.....',
-  '....KDDDK...S.....',
-  '...KDDDDDK.KSK....',
-  '...KDDKDDKK.K.....',
-  '...KDDKDDK........',
-  '....KDDDK.........',
-  '....KKKKK.........',
-  '....K...K.........',
-  '....K...K.........',
-  '...KK...KK........',
-  '..................',
-];
-
-const SQUIRE_F2 = [
-  '....DD............',
-  '...DDDD...........',
-  '....KKKK..........',
-  '...KPPPK..........',
-  '...KPKPK..........',
-  '....KKKK...S......',
-  '...KDDDK..S.......',
-  '..KDDDDDKS........',
-  '..KDDKDDKK........',
-  '..KDDKDDK.........',
-  '...KDDDK..........',
-  '...KKKKK..........',
-  '...K...K..........',
-  '...K...K..........',
-  '..KK...KK.........',
-  '..................',
-];
-
-const SQUIRE_F3 = [
-  '......DD..........',
-  '.....DDDD.........',
-  '......KKKK........',
-  '.....KPPPK........',
-  '.....KPKPK........',
-  '......KKKK.....PP.',
-  '.....KDDDK......P.',
-  '....KDDDDDKKSSSSW.',
-  '....KDDKDDK....PP.',
-  '....KDDKDDK.......',
-  '.....KDDDK........',
-  '.....KKKKK........',
-  '....K....K........',
-  '...K......K.......',
-  '..KK......KK......',
-  '..................',
-];
-
-const SQUIRE_F4 = [
-  '.....DD...........',
-  '....DDDD..........',
-  '.....KKKK.........',
-  '....KPPPK.........',
-  '....KPKPK....S....',
-  '.....KKKK...S.....',
-  '....KDDDK..S......',
-  '...KDDDDDKK.......',
-  '...KDDKDDK........',
-  '...KDDKDDK........',
-  '....KDDDK.........',
-  '....KKKKK.........',
-  '....K...K.........',
-  '....K...K.........',
-  '...KK...KK........',
-  '..................',
-];
-
-// Campfire Base (16x6)
 const CAMPFIRE_BASE_ROWS = [
   '....KK....KK....',
   '...KFFK..KFFK...',
@@ -212,8 +98,7 @@ const CAMPFIRE_BASE_ROWS = [
   '.KKKKKKKKKKKKKK.',
 ];
 
-// Streak-tiered Flames (16x14)
-const FLAME_T0_A = [
+const FLAME_LOW_A = [
   '................',
   '................',
   '................',
@@ -230,7 +115,7 @@ const FLAME_T0_A = [
   '......DDD.......',
 ];
 
-const FLAME_T0_B = [
+const FLAME_LOW_B = [
   '................',
   '................',
   '................',
@@ -247,8 +132,7 @@ const FLAME_T0_B = [
   '......DDD.......',
 ];
 
-const FLAME_T1_A = [
-  '................',
+const FLAME_ACTIVE_A = [
   '................',
   '................',
   '................',
@@ -260,12 +144,12 @@ const FLAME_T1_A = [
   '.....DSPSD......',
   '....DSPPSD......',
   '....DSWWSD......',
+  '....DSWWSD......',
   '.....DWWWD......',
   '......DDD.......',
 ];
 
-const FLAME_T1_B = [
-  '................',
+const FLAME_ACTIVE_B = [
   '................',
   '................',
   '................',
@@ -277,79 +161,11 @@ const FLAME_T1_B = [
   '.....DSPSD......',
   '....DSPPSD......',
   '....DSWWSD......',
+  '....DSWWSD......',
   '.....DWWWD......',
   '......DDD.......',
 ];
 
-const FLAME_T2_A = [
-  '................',
-  '................',
-  '................',
-  '.......D........',
-  '......DSD.......',
-  '.....DSSSD......',
-  '....DDSSSDD.....',
-  '....DSSPSSD.....',
-  '...DSSPPSSD.....',
-  '...DSPPWPSD.....',
-  '...DSWWWWSD.....',
-  '....DWWWWWD.....',
-  '.....DWWWD......',
-  '......DDD.......',
-];
-
-const FLAME_T2_B = [
-  '................',
-  '................',
-  '................',
-  '........D.......',
-  '.......DSD......',
-  '.....DSSSD......',
-  '....DDSSSDD.....',
-  '....DSSPSSD.....',
-  '...DSSPPSSD.....',
-  '...DSPPWPSD.....',
-  '...DSWWWWSD.....',
-  '....DWWWWWD.....',
-  '.....DWWWD......',
-  '......DDD.......',
-];
-
-const FLAME_T3_A = [
-  '.......D........',
-  '......DSD.......',
-  '.....DSSSD......',
-  '....DDSSSDD.....',
-  '....DSSPSSD.....',
-  '...DSSPPSSD.....',
-  '..DDSSPPSSDD....',
-  '..DSSPPPPSSD....',
-  '..DSPPWWPPSD....',
-  '..DSPPWWWPSD....',
-  '...DSWWWWSD.....',
-  '...DDWWWWDD.....',
-  '....DDWWDD......',
-  '......DD........',
-];
-
-const FLAME_T3_B = [
-  '........D.......',
-  '.......DSD......',
-  '.....DSSSD......',
-  '....DDSSSDD.....',
-  '....DSSPSSD.....',
-  '...DSSPPSSD.....',
-  '..DDSSPPSSDD....',
-  '..DSSPPPPSSD....',
-  '..DSPPWWPPSD....',
-  '..DSPPWWWPSD....',
-  '...DSWWWWSD.....',
-  '...DDWWWWDD.....',
-  '....DDWWDD......',
-  '......DD........',
-];
-
-// Pixel Training Dummy (16x20)
 const DUMMY_ROWS = [
   '.......KK.......',
   '......KPPK......',
@@ -373,89 +189,301 @@ const DUMMY_ROWS = [
   '................',
 ];
 
-interface DummyHitState {
-  hitKey: number;
-  active: boolean;
-}
+// Grounded Mounted Knight on Horseback (22x16, facing right)
+const KNIGHT_TROT_A = [
+  '......DDS.............',
+  '.....DDDDKK...........',
+  '......KKKPPK..........',
+  '.....KKKPKWK..........',
+  '....KDDKKKKK..........',
+  '..KKDDDKKPKK....W.....',
+  '.KDDDDDKKKKKKKWWP.....',
+  '.KDDDDKKFFKKKPPK......',
+  '..KKKKKFFFFKKKKK......',
+  '....KKFFFFFFFKKFK.....',
+  '....KFFFFFFFFFKKFK....',
+  '....KFFKKKKKFFK.KK....',
+  '....KFK.....KFK.......',
+  '...KFK.......KFK......',
+  '...KK.........KK......',
+  '......................',
+];
 
-export function KnightTrainingCamp({
-  currentStreak,
-  sessionXp,
-  onDummyStrike,
-}: KnightTrainingCampProps) {
+const KNIGHT_TROT_B = [
+  '.....DDS..............',
+  '....DDDDKK............',
+  '.....KKKPPK...........',
+  '....KKKPKWK...........',
+  '...KDDKKKKK...........',
+  '.KKDDDKKPKK.....W.....',
+  'KDDDDDKKKKKKKWWP......',
+  '.KDDDDKKFFKKKPPK......',
+  '..KKKKKFFFFKKKKK......',
+  '....KKFFFFFFFKKFK.....',
+  '....KFFFFFFFFFKKFK....',
+  '....KFFKKKKKFFK.KK....',
+  '.....KFK...KFK........',
+  '.....KFK...KFK........',
+  '.....KK.....KK........',
+  '......................',
+];
+
+const KNIGHT_STRIKE = [
+  '.....DDS..............',
+  '....DDDDKK............',
+  '.....KKKPPK...........',
+  '....KKKPKWK...........',
+  '...KDDKKKKK...........',
+  '.KKDDDKKPKKKKKWWWWW...',
+  'KDDDDDKKKKKKKKPPPPWW..',
+  '.KDDDDKKFFKKKKKK......',
+  '..KKKKKFFFFKKKKK......',
+  '....KKFFFFFFFKKFK.....',
+  '....KFFFFFFFFFKKFK....',
+  '....KFFKKKKKFFK.KK....',
+  '...KFK.......KFK......',
+  '..KFK.........KFK.....',
+  '..KK...........KK.....',
+  '......................',
+];
+
+export function KnightTrainingCamp({ currentStreak }: KnightTrainingCampProps) {
   const { pick } = useLang();
-  const [dummyHits, setDummyHits] = useState<[DummyHitState, DummyHitState]>([
-    { hitKey: 0, active: false },
-    { hitKey: 0, active: false },
-  ]);
-  const timersRef = useRef<Array<number | null>>([null, null]);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const knightRef = useRef<HTMLDivElement | null>(null);
+
+  const [tilted, setTilted] = useState(false);
+  const timerRef = useRef<number | null>(null);
 
   useEffect(() => {
     return () => {
-      timersRef.current.forEach((id) => {
-        if (id !== null) window.clearTimeout(id);
-      });
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
     };
   }, []);
 
-  const streakTier = useMemo(() => {
-    if (currentStreak >= 21) return 3;
-    if (currentStreak >= 7) return 2;
-    if (currentStreak >= 1) return 1;
-    return 0;
+  const sprites = useMemo(() => {
+    const isActiveStreak = currentStreak > 0;
+    return {
+      tent: compilePixelRows(TENT_ROWS, PALETTE),
+      campfireBase: compilePixelRows(CAMPFIRE_BASE_ROWS, PALETTE, 0, 14),
+      flameA: compilePixelRows(isActiveStreak ? FLAME_ACTIVE_A : FLAME_LOW_A, PALETTE),
+      flameB: compilePixelRows(isActiveStreak ? FLAME_ACTIVE_B : FLAME_LOW_B, PALETTE),
+      dummy: compilePixelRows(DUMMY_ROWS, PALETTE),
+      knightA: compilePixelRows(KNIGHT_TROT_A, PALETTE),
+      knightB: compilePixelRows(KNIGHT_TROT_B, PALETTE),
+      knightStrike: compilePixelRows(KNIGHT_STRIKE, PALETTE),
+    };
   }, [currentStreak]);
 
-  const sprites = useMemo(() => {
-    const flamePair =
-      streakTier === 3
-        ? [FLAME_T3_A, FLAME_T3_B]
-        : streakTier === 2
-          ? [FLAME_T2_A, FLAME_T2_B]
-          : streakTier === 1
-            ? [FLAME_T1_A, FLAME_T1_B]
-            : [FLAME_T0_A, FLAME_T0_B];
+  // Grounded rooftop patrol directly on the stone ledge between Tent & Campfire/Dummy
+  useEffect(() => {
+    const root = rootRef.current;
+    const track = trackRef.current;
+    const knightEl = knightRef.current;
+    if (!root || !track || !knightEl) return;
 
-    return {
-      tentBase: compilePixelRows(TENT_BASE_ROWS, PALETTE),
-      tentFlag1: compilePixelRows(TENT_FLAG_F1, PALETTE),
-      tentFlag2: compilePixelRows(TENT_FLAG_F2, PALETTE),
-      weaponRack: compilePixelRows(WEAPON_RACK_ROWS, PALETTE),
-      squire1: compilePixelRows(SQUIRE_F1, PALETTE),
-      squire2: compilePixelRows(SQUIRE_F2, PALETTE),
-      squire3: compilePixelRows(SQUIRE_F3, PALETTE),
-      squire4: compilePixelRows(SQUIRE_F4, PALETTE),
-      campfireBase: compilePixelRows(CAMPFIRE_BASE_ROWS, PALETTE, 0, 14),
-      flameA: compilePixelRows(flamePair[0], PALETTE),
-      flameB: compilePixelRows(flamePair[1], PALETTE),
-      dummy: compilePixelRows(DUMMY_ROWS, PALETTE),
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let reduced = mq.matches;
+    let inView = false;
+    let rafId = 0;
+
+    let minX = 76;
+    let maxX = 240;
+    let x = 110;
+    let facing: 1 | -1 = 1;
+    let mode: 'patrol' | 'inspect' | 'strike' = 'patrol';
+    let targetX: number | null = null;
+    let pauseUntil = 0;
+    let strikeUntil = 0;
+    let stepAccum = 0;
+    let stepFrame: 'a' | 'b' | 'strike' = 'a';
+    let lastTs = 0;
+
+    const measureTrack = () => {
+      const w = track.clientWidth || 320;
+      const knightW = 48;
+      // Keep knight cleanly between the left tent and right campfire/dummy
+      const leftPad = w < 420 ? 16 : 78;
+      const rightPad = w < 420 ? 96 : 138;
+      minX = leftPad;
+      maxX = Math.max(minX + 16, w - rightPad - knightW);
+      x = Math.min(Math.max(x, minX), maxX);
+      knightEl.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0) scaleX(${facing})`;
     };
-  }, [streakTier]);
 
-  const handleDummyClick = (index: 0 | 1, e: MouseEvent<HTMLButtonElement>) => {
+    const setFrame = (next: 'a' | 'b' | 'strike') => {
+      if (stepFrame !== next) {
+        stepFrame = next;
+        knightEl.dataset.frame = next;
+      }
+    };
+
+    measureTrack();
+    knightEl.dataset.frame = 'a';
+
+    const tick = (now: number) => {
+      rafId = 0;
+      if (!inView || reduced) return;
+
+      const dt = lastTs ? Math.min(0.05, (now - lastTs) / 1000) : 0.016;
+      lastTs = now;
+
+      if (now < strikeUntil) {
+        setFrame('strike');
+        knightEl.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0) scaleX(${facing})`;
+        rafId = requestAnimationFrame(tick);
+        return;
+      }
+
+      if (now < pauseUntil) {
+        setFrame('a');
+        rafId = requestAnimationFrame(tick);
+        return;
+      }
+
+      if (mode === 'inspect' || mode === 'strike') {
+        const dest = targetX ?? maxX;
+        const diff = dest - x;
+        if (Math.abs(diff) <= 4) {
+          x = dest;
+          if (mode === 'strike') {
+            facing = 1;
+            strikeUntil = now + 260;
+            pauseUntil = now + 900;
+            setFrame('strike');
+          } else {
+            pauseUntil = now + 2400;
+            setFrame('a');
+          }
+          mode = 'patrol';
+          targetX = null;
+        } else {
+          // Strict monotonic direction (12px deadband prevents any left-right jitter)
+          if (Math.abs(diff) > 12) {
+            facing = diff > 0 ? 1 : -1;
+          }
+          const speed = mode === 'strike' ? 115 : 82;
+          const step = Math.min(Math.abs(diff), speed * dt);
+          x += Math.sign(diff) * step;
+          stepAccum += dt * 1000;
+          if (stepAccum >= 130) {
+            stepAccum = 0;
+            setFrame(stepFrame === 'a' ? 'b' : 'a');
+          }
+        }
+      } else {
+        // Calm steady rooftop patrol from minX to maxX and back
+        const speed = 42;
+        x += facing * speed * dt;
+        if (x >= maxX) {
+          x = maxX;
+          facing = -1;
+          pauseUntil = now + 650;
+          setFrame('a');
+        } else if (x <= minX) {
+          x = minX;
+          facing = 1;
+          pauseUntil = now + 650;
+          setFrame('a');
+        } else {
+          stepAccum += dt * 1000;
+          if (stepAccum >= 180) {
+            stepAccum = 0;
+            setFrame(stepFrame === 'a' ? 'b' : 'a');
+          }
+        }
+      }
+
+      knightEl.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0) scaleX(${facing})`;
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const startLoop = () => {
+      if (!rafId && inView && !reduced) {
+        lastTs = 0;
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const onPatrol = (ev: Event) => {
+      if (reduced) return;
+      const detail = (ev as CustomEvent<KnightPatrolDetail>).detail;
+      if (!detail) return;
+      const rect = track.getBoundingClientRect();
+      const localX = detail.clientX - rect.left - 24;
+      targetX = Math.min(Math.max(localX, minX), maxX);
+      mode = 'inspect';
+      pauseUntil = 0;
+      strikeUntil = 0;
+      startLoop();
+    };
+
+    const onStrike = () => {
+      if (reduced) return;
+      targetX = maxX;
+      mode = 'strike';
+      pauseUntil = 0;
+      strikeUntil = 0;
+      startLoop();
+    };
+
+    const onReducedChange = (e: MediaQueryListEvent) => {
+      reduced = e.matches;
+      if (reduced) {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        setFrame('a');
+      } else {
+        startLoop();
+      }
+    };
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        inView = entries.some((e) => e.isIntersecting);
+        if (inView) {
+          startLoop();
+        } else if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      },
+      { rootMargin: '120px 0px' },
+    );
+    io.observe(root);
+
+    const ro = new ResizeObserver(measureTrack);
+    ro.observe(track);
+
+    window.addEventListener(KNIGHT_PATROL_EVENT, onPatrol);
+    window.addEventListener(KNIGHT_STRIKE_EVENT, onStrike);
+    mq.addEventListener('change', onReducedChange);
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      io.disconnect();
+      ro.disconnect();
+      window.removeEventListener(KNIGHT_PATROL_EVENT, onPatrol);
+      window.removeEventListener(KNIGHT_STRIKE_EVENT, onStrike);
+      mq.removeEventListener('change', onReducedChange);
+    };
+  }, []);
+
+  const handleDummyClick = (e: MouseEvent<HTMLButtonElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const clientX = e.clientX || rect.left + rect.width / 2;
     const clientY = e.clientY || rect.top + rect.height / 2;
 
-    if (timersRef.current[index] !== null) {
-      window.clearTimeout(timersRef.current[index]!);
-    }
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    setTilted(true);
+    timerRef.current = window.setTimeout(() => {
+      setTilted(false);
+      timerRef.current = null;
+    }, 180);
 
-    setDummyHits((prev) => {
-      const next: [DummyHitState, DummyHitState] = [...prev] as [DummyHitState, DummyHitState];
-      next[index] = { hitKey: prev[index].hitKey + 1, active: true };
-      return next;
-    });
-
-    timersRef.current[index] = window.setTimeout(() => {
-      setDummyHits((prev) => {
-        const next: [DummyHitState, DummyHitState] = [...prev] as [DummyHitState, DummyHitState];
-        next[index] = { ...prev[index], active: false };
-        return next;
-      });
-      timersRef.current[index] = null;
-    }, 520);
-
-    onDummyStrike(1);
     emitKnightStrike({
       clientX,
       clientY,
@@ -464,295 +492,124 @@ export function KnightTrainingCamp({
     });
   };
 
-  const sparkCount = streakTier + 1;
-
   return (
     <div
-      className="ktc-root relative mx-4 sm:mx-8 -mb-[1px] select-none"
+      ref={rootRef}
+      className="relative mx-4 sm:mx-8 -mb-[1px] select-none"
       aria-label={pick({
-        en: 'Knight training camp rooftop courtyard',
-        id: 'Halaman atap kamp latihan ksatria',
+        en: 'Knight training camp rooftop silhouette',
+        id: 'Siluet kamp latihan ksatria',
       })}
     >
       <style>{`
-        @keyframes ktc-step-2a { 0%, 49.9% { opacity: 1; } 50%, 100% { opacity: 0; } }
-        @keyframes ktc-step-2b { 0%, 49.9% { opacity: 0; } 50%, 100% { opacity: 1; } }
-        @keyframes ktc-step-4a { 0%, 24.9% { opacity: 1; } 25%, 100% { opacity: 0; } }
-        @keyframes ktc-step-4b { 0%, 24.9% { opacity: 0; } 25%, 49.9% { opacity: 1; } 50%, 100% { opacity: 0; } }
-        @keyframes ktc-step-4c { 0%, 49.9% { opacity: 0; } 50%, 74.9% { opacity: 1; } 75%, 100% { opacity: 0; } }
-        @keyframes ktc-step-4d { 0%, 74.9% { opacity: 0; } 75%, 100% { opacity: 1; } }
-        @keyframes ktc-spark-rise {
-          0% { transform: translate3d(0, 0, 0); opacity: 0; }
-          18% { opacity: 0.95; }
-          100% { transform: translate3d(var(--sx, 2px), -14px, 0); opacity: 0; }
-        }
-        @keyframes ktc-dummy-wobble {
-          0% { transform: rotate(0deg); }
-          20% { transform: rotate(11deg); }
-          45% { transform: rotate(-8deg); }
-          70% { transform: rotate(4deg); }
-          100% { transform: rotate(0deg); }
-        }
-        @keyframes ktc-hit-spark {
-          0% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
-          100% { transform: translate3d(var(--dx, 10px), var(--dy, -12px), 0) scale(0.6); opacity: 0; }
-        }
-        @keyframes ktc-xp-pop {
-          0% { transform: translate3d(-50%, 2px, 0); opacity: 0; }
-          18% { transform: translate3d(-50%, -6px, 0); opacity: 1; }
-          100% { transform: translate3d(-50%, -22px, 0); opacity: 0; }
-        }
-        .ktc-flag-1 { animation: ktc-step-2a 900ms steps(1) infinite; }
-        .ktc-flag-2 { animation: ktc-step-2b 900ms steps(1) infinite; }
-        .ktc-flame-1 { animation: ktc-step-2a 420ms steps(1) infinite; }
-        .ktc-flame-2 { animation: ktc-step-2b 420ms steps(1) infinite; }
-        .ktc-sq-1 { animation: ktc-step-4a 1280ms steps(1) infinite; }
-        .ktc-sq-2 { animation: ktc-step-4b 1280ms steps(1) infinite; }
-        .ktc-sq-3 { animation: ktc-step-4c 1280ms steps(1) infinite; }
-        .ktc-sq-4 { animation: ktc-step-4d 1280ms steps(1) infinite; }
-        .ktc-spark { animation: ktc-spark-rise 1.5s linear infinite; }
-        .ktc-dummy-wobble {
-          transform-origin: 50% 92%;
-          animation: ktc-dummy-wobble 340ms cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        .ktc-hit-spark { animation: ktc-hit-spark 380ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-        .ktc-xp-pop { animation: ktc-xp-pop 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        @keyframes ktc-calm-a { 0%, 49.9% { opacity: 1; } 50%, 100% { opacity: 0; } }
+        @keyframes ktc-calm-b { 0%, 49.9% { opacity: 0; } 50%, 100% { opacity: 1; } }
+        .ktc-flame-a { animation: ktc-calm-a 900ms steps(1) infinite; }
+        .ktc-flame-b { animation: ktc-calm-b 900ms steps(1) infinite; }
+        .ktc-knight [data-pose] { display: none; }
+        .ktc-knight[data-frame="a"] [data-pose="a"],
+        .ktc-knight[data-frame="b"] [data-pose="b"],
+        .ktc-knight[data-frame="strike"] [data-pose="strike"] { display: inline; }
         @media (prefers-reduced-motion: reduce) {
-          .ktc-flag-1, .ktc-flame-1, .ktc-sq-1 { animation: none; opacity: 1; }
-          .ktc-flag-2, .ktc-flame-2, .ktc-sq-2, .ktc-sq-3, .ktc-sq-4 { animation: none; opacity: 0; }
-          .ktc-spark, .ktc-dummy-wobble, .ktc-hit-spark, .ktc-xp-pop { animation: none; }
+          .ktc-flame-a { animation: none; opacity: 1; }
+          .ktc-flame-b { animation: none; opacity: 0; }
         }
       `}</style>
 
-      {/* Subtle panoramic distant battlement silhouette behind courtyard */}
+      {/* Rooftop scaffolding track */}
       <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-14 overflow-hidden opacity-35"
+        ref={trackRef}
+        className="relative z-10 flex items-end justify-between px-3 sm:px-6 pt-2"
       >
+        {/* Left: Quiet Command Tent (hidden on ultra-narrow <420px so horse has clean room) */}
         <svg
-          viewBox="0 0 240 28"
-          preserveAspectRatio="none"
+          viewBox="0 0 28 20"
+          width={56}
+          height={40}
           shapeRendering="crispEdges"
-          className="h-full w-full"
+          aria-hidden="true"
+          className="hidden min-[420px]:block shrink-0 opacity-85"
         >
-          <rect x="0" y="24" width="240" height="4" fill="var(--sky-pale)" />
-          <rect x="4" y="20" width="8" height="4" fill="var(--sky-pale)" />
-          <rect x="20" y="20" width="8" height="4" fill="var(--sky-pale)" />
-          <rect x="36" y="20" width="8" height="4" fill="var(--sky-pale)" />
-          <rect x="188" y="20" width="8" height="4" fill="var(--sky-pale)" />
-          <rect x="204" y="20" width="8" height="4" fill="var(--sky-pale)" />
-          <rect x="220" y="20" width="8" height="4" fill="var(--sky-pale)" />
+          <PixelLayer rects={sprites.tent} />
         </svg>
-      </div>
 
-      {/* Main Courtyard Stage */}
-      <div className="relative z-10 flex flex-wrap items-end justify-between gap-3 px-2 sm:px-5 pt-2">
-        {/* (a) Command Tent + Live HUD Banner */}
-        <div className="flex items-end gap-3">
+        {/* Grounded Mounted Knight patrolling along the rooftop scaffolding above commits */}
+        <div
+          ref={knightRef}
+          aria-hidden="true"
+          data-frame="a"
+          className="ktc-knight pointer-events-none absolute bottom-0 left-0 z-20"
+          style={{ transformOrigin: 'center bottom' }}
+        >
           <svg
-            viewBox="0 0 28 20"
-            width={70}
-            height={50}
+            viewBox="0 0 22 16"
+            width={48}
+            height={35}
+            shapeRendering="crispEdges"
+            className="block"
+          >
+            <g data-pose="a">
+              <PixelLayer rects={sprites.knightA} />
+            </g>
+            <g data-pose="b">
+              <PixelLayer rects={sprites.knightB} />
+            </g>
+            <g data-pose="strike">
+              <PixelLayer rects={sprites.knightStrike} />
+            </g>
+          </svg>
+        </div>
+
+        {/* Right: Quiet Campfire + 1 Clickable Training Dummy */}
+        <div className="ml-auto flex items-end gap-4 opacity-90">
+          <svg
+            viewBox="0 0 16 20"
+            width={32}
+            height={40}
             shapeRendering="crispEdges"
             aria-hidden="true"
             className="shrink-0"
           >
-            <PixelLayer rects={sprites.tentBase} />
-            <g className="ktc-flag-1">
-              <PixelLayer rects={sprites.tentFlag1} />
+            <g className="ktc-flame-a">
+              <PixelLayer rects={sprites.flameA} />
             </g>
-            <g className="ktc-flag-2">
-              <PixelLayer rects={sprites.tentFlag2} />
+            <g className="ktc-flame-b">
+              <PixelLayer rects={sprites.flameB} />
             </g>
+            <PixelLayer rects={sprites.campfireBase} />
           </svg>
 
-          <div className="mb-1.5 flex flex-wrap items-center gap-1.5 rounded-lg border border-[var(--line-faded)] bg-white/95 px-2.5 py-1.5 shadow-[0_2px_10px_rgba(11,13,16,0.04)]">
-            <span className="inline-flex items-center gap-1.5 font-mono-tech text-[11px] font-medium uppercase tracking-wider text-[var(--ink)]">
-              <span
-                aria-hidden="true"
-                className="inline-block h-2 w-2 bg-[var(--sky-deep)]"
-              />
-              {pick({ en: 'TRAINING CAMP', id: 'KAMP LATIHAN' })}
-            </span>
-
-            <span aria-hidden="true" className="text-[var(--line-strong)]">
-              /
-            </span>
-
-            <span className="font-mono-tech text-[11px] text-[var(--ink-muted)] tabular-nums">
-              {currentStreak} {pick({ en: 'd streak', id: 'h streak' })}
-            </span>
-
-            <span
-              className="ml-0.5 rounded bg-[var(--sky-pale)]/65 px-1.5 py-0.5 font-mono-tech text-[11px] font-medium text-[var(--ink)] tabular-nums"
-              aria-live="polite"
-            >
-              +{sessionXp} XP
-            </span>
-          </div>
-        </div>
-
-        {/* (b) Weapon Rack + Animated 4-Frame Sparring Pixel Squire */}
-        <div
-          aria-hidden="true"
-          className="hidden md:flex items-end gap-2.5"
-        >
-          <svg
-            viewBox="0 0 14 16"
-            width={35}
-            height={40}
-            shapeRendering="crispEdges"
-            className="shrink-0"
-          >
-            <PixelLayer rects={sprites.weaponRack} />
-          </svg>
-
-          <svg
-            viewBox="0 0 18 16"
-            width={45}
-            height={40}
-            shapeRendering="crispEdges"
-            className="shrink-0"
-          >
-            <g className="ktc-sq-1">
-              <PixelLayer rects={sprites.squire1} />
-            </g>
-            <g className="ktc-sq-2">
-              <PixelLayer rects={sprites.squire2} />
-            </g>
-            <g className="ktc-sq-3">
-              <PixelLayer rects={sprites.squire3} />
-            </g>
-            <g className="ktc-sq-4">
-              <PixelLayer rects={sprites.squire4} />
-            </g>
-          </svg>
-        </div>
-
-        {/* (c) Streak-Reactive Pixel Campfire + (d) 2 Clickable Training Dummies */}
-        <div className="flex items-end gap-4 sm:gap-5">
-          {/* Streak-Reactive Campfire */}
-          <div
-            className="relative flex flex-col items-center"
-            title={pick({
-              en: `Campfire intensity: ${currentStreak}-day streak`,
-              id: `Api unggun: streak ${currentStreak} hari`,
+          <button
+            type="button"
+            data-perch="camp"
+            onClick={handleDummyClick}
+            aria-label={pick({
+              en: 'Tap knight training dummy',
+              id: 'Ketuk boneka latihan ksatria',
             })}
+            className="rounded px-0.5 pt-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sky-deep)]"
           >
-            {/* Rising pixel sparks scaled by streak tier */}
-            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-2 h-6">
-              {Array.from({ length: sparkCount }).map((_, idx) => (
-                <span
-                  key={idx}
-                  className="ktc-spark absolute bottom-1 h-[3px] w-[3px]"
-                  style={{
-                    left: `${36 + idx * 10}%`,
-                    backgroundColor: idx % 2 === 0 ? 'var(--sky-deep)' : 'var(--sky-mid)',
-                    animationDelay: `${idx * 340}ms`,
-                    ['--sx' as string]: idx % 2 === 0 ? '4px' : '-4px',
-                  }}
-                />
-              ))}
-            </div>
-
             <svg
               viewBox="0 0 16 20"
-              width={40}
-              height={50}
+              width={32}
+              height={40}
               shapeRendering="crispEdges"
               aria-hidden="true"
-              className="shrink-0"
+              className="origin-bottom transition-transform duration-150 ease-out"
+              style={{
+                transform: tilted ? 'translate3d(2px, 0, 0) rotate(7deg)' : 'translate3d(0, 0, 0)',
+              }}
             >
-              <g className="ktc-flame-1">
-                <PixelLayer rects={sprites.flameA} />
-              </g>
-              <g className="ktc-flame-2">
-                <PixelLayer rects={sprites.flameB} />
-              </g>
-              <PixelLayer rects={sprites.campfireBase} />
+              <PixelLayer rects={sprites.dummy} />
             </svg>
-          </div>
-
-          {/* 2 Clickable Pixel Training Dummies */}
-          <div className="flex items-end gap-2 sm:gap-3">
-            {([0, 1] as const).map((idx) => {
-              const hit = dummyHits[idx];
-              return (
-                <button
-                  key={idx}
-                  type="button"
-                  data-perch="camp"
-                  onClick={(e) => handleDummyClick(idx, e)}
-                  aria-label={pick({
-                    en: `Strike pixel training dummy ${idx + 1} (+1 XP)`,
-                    id: `Latih boneka kayu pixel ${idx + 1} (+1 XP)`,
-                  })}
-                  className="group relative flex items-end justify-center rounded-md px-1 pt-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sky-deep)]"
-                >
-                  {/* Floating +1 XP & pixel sparks on strike */}
-                  {hit.active && (
-                    <span
-                      key={hit.hitKey}
-                      aria-hidden="true"
-                      className="ktc-xp-pop pointer-events-none absolute -top-2 left-1/2 z-20 whitespace-nowrap rounded bg-[var(--ink)] px-1.5 py-0.5 font-mono-tech text-[10px] font-medium text-[var(--sky-pale)] shadow-sm"
-                    >
-                      +1 XP
-                    </span>
-                  )}
-
-                  {hit.active && (
-                    <span
-                      key={`sparks-${hit.hitKey}`}
-                      aria-hidden="true"
-                      className="pointer-events-none absolute left-1/2 top-4 z-20"
-                    >
-                      <span
-                        className="ktc-hit-spark absolute h-[4px] w-[4px] bg-[var(--sky-deep)]"
-                        style={{ ['--dx' as string]: '-12px', ['--dy' as string]: '-10px' }}
-                      />
-                      <span
-                        className="ktc-hit-spark absolute h-[4px] w-[4px] bg-[var(--sky-mid)]"
-                        style={{ ['--dx' as string]: '12px', ['--dy' as string]: '-12px' }}
-                      />
-                      <span
-                        className="ktc-hit-spark absolute h-[3px] w-[3px] bg-[var(--ink)]"
-                        style={{ ['--dx' as string]: '10px', ['--dy' as string]: '4px' }}
-                      />
-                      <span
-                        className="ktc-hit-spark absolute h-[3px] w-[3px] bg-[var(--sky-pale)]"
-                        style={{ ['--dx' as string]: '-10px', ['--dy' as string]: '3px' }}
-                      />
-                    </span>
-                  )}
-
-                  <svg
-                    key={hit.active ? `wobble-${hit.hitKey}` : 'rest'}
-                    viewBox="0 0 16 20"
-                    width={40}
-                    height={50}
-                    shapeRendering="crispEdges"
-                    aria-hidden="true"
-                    className={`transition-transform duration-150 group-hover:-translate-y-0.5 ${
-                      hit.active ? 'ktc-dummy-wobble' : ''
-                    }`}
-                  >
-                    <PixelLayer rects={sprites.dummy} />
-                  </svg>
-                </button>
-              );
-            })}
-          </div>
+          </button>
         </div>
       </div>
 
-      {/* Stepped pixel stone courtyard ledge bridging directly onto GitHubActivityCard roof */}
+      {/* Stepped pixel stone scaffolding ledge bridging onto GitHubActivityCard */}
       <div
         aria-hidden="true"
-        className="relative z-10 h-[6px] w-full overflow-hidden rounded-t-[2px] border-x border-t border-[var(--line-faded)] bg-[var(--bg-subtle)]"
-        style={{
-          backgroundImage:
-            'repeating-linear-gradient(90deg, var(--line-faded) 0px, var(--line-faded) 1px, transparent 1px, transparent 16px)',
-        }}
+        className="relative z-10 h-[5px] w-full overflow-hidden rounded-t-[2px] border-x border-t border-[var(--line-faded)] bg-[var(--bg-subtle)]"
       />
     </div>
   );

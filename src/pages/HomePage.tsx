@@ -11,7 +11,6 @@ import { Recording } from '@/components/craft/Recording';
 import { AskPanel } from '@/components/craft/AskPanel';
 import { VisitorPass } from '@/components/craft/VisitorPass';
 import { CastleFlanksBackdrop, CoastToSeaBackdrop } from '@/components/craft/PixelWorldBackdrop';
-import { PixelCursorCompanion } from '@/components/craft/PixelCursorCompanion';
 import { PageTransition } from '@/components/layout/PageTransition';
 
 export function HomePage() {
@@ -61,7 +60,7 @@ export function HomePage() {
                   <Recording
                     src={project.media.video}
                     poster={project.media.poster}
-                    playMode="viewport"
+                    playMode="hover"
                     aspectRatio="16 / 10"
                     className="h-full w-full"
                   />
@@ -268,8 +267,6 @@ export function HomePage() {
           </div>
         </div>
       </section>
-
-      <PixelCursorCompanion />
     </PageTransition>
   );
 }

@@ -54,12 +54,21 @@ export function Recording({
     }
 
     if (playMode === 'hover') {
-      const host = video.parentElement;
+      const host = video.closest('a, button') ?? video.parentElement;
+      const onVis = () => {
+        if (document.hidden) pause();
+      };
       host?.addEventListener('pointerenter', play);
       host?.addEventListener('pointerleave', pause);
+      host?.addEventListener('focusin', play);
+      host?.addEventListener('focusout', pause);
+      document.addEventListener('visibilitychange', onVis);
       return () => {
         host?.removeEventListener('pointerenter', play);
         host?.removeEventListener('pointerleave', pause);
+        host?.removeEventListener('focusin', play);
+        host?.removeEventListener('focusout', pause);
+        document.removeEventListener('visibilitychange', onVis);
         pause();
       };
     }
