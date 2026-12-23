@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, Play, X } from 'lucide-react';
 import { useLang } from '@/context/LangContext';
 import {
   BEYOND_LINKS,
@@ -494,13 +494,23 @@ export function BeyondWorkSection() {
               style={{ background: slot.tint }}
             >
               {slot.src ? (
-                <img
-                  src={slot.src}
-                  alt={slot.tag}
-                  draggable={false}
-                  loading="lazy"
-                  className="h-full w-full object-cover pointer-events-none"
-                />
+                <>
+                  <img
+                    src={slot.src}
+                    alt={slot.tag}
+                    draggable={false}
+                    loading="lazy"
+                    className="h-full w-full object-cover pointer-events-none"
+                  />
+                  {slot.video && (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute bottom-2.5 right-2.5 inline-flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm border border-white/20"
+                    >
+                      <Play className="h-3 w-3 fill-current translate-x-[0.5px]" />
+                    </span>
+                  )}
+                </>
               ) : (
                 <div className="relative flex h-full w-full flex-col justify-between p-3 sm:p-4 pointer-events-none">
                   <div
@@ -532,13 +542,33 @@ export function BeyondWorkSection() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-[540px] overflow-hidden rounded-[28px] border border-white/15 bg-white shadow-[0_32px_90px_rgba(11,13,16,0.35)]"
+            className={`relative w-full overflow-hidden rounded-[28px] border border-white/15 bg-white shadow-[0_32px_90px_rgba(11,13,16,0.35)] ${
+              selectedSlot.height > selectedSlot.width ? 'max-w-[440px]' : 'max-w-[580px]'
+            }`}
           >
             <div
-              className="relative aspect-[4/3] w-full overflow-hidden"
-              style={{ background: selectedSlot.tint }}
+              className={`relative w-full overflow-hidden ${
+                selectedSlot.video
+                  ? 'aspect-[9/16] max-h-[68vh] bg-black'
+                  : selectedSlot.height > selectedSlot.width
+                    ? 'aspect-[3/4] max-h-[66vh]'
+                    : 'aspect-[4/3]'
+              }`}
+              style={{ background: selectedSlot.video ? '#0b0d10' : selectedSlot.tint }}
             >
-              {selectedSlot.src ? (
+              {selectedSlot.video ? (
+                <video
+                  key={selectedSlot.video}
+                  src={selectedSlot.video}
+                  poster={selectedSlot.src}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  controls
+                  className="h-full w-full object-contain"
+                />
+              ) : selectedSlot.src ? (
                 <img
                   src={selectedSlot.src}
                   alt={selectedSlot.tag}

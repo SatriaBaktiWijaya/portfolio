@@ -358,7 +358,7 @@ export function GitHubActivityCard() {
 
         <div className="mt-6 grid grid-cols-3 gap-4 sm:gap-10 border-y border-[var(--line-faded)] py-4 sm:py-5">
           <div>
-            <span className="block font-mono-tech text-xs uppercase tracking-wider text-[var(--ink-faint)]">
+            <span className="block text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--ink-faint)]">
               {pick({ en: 'Last 12 months', id: '12 bulan terakhir' })}
             </span>
             <span className="mt-1 block text-2xl sm:text-4xl font-semibold tracking-tight text-[var(--ink)] tabular-nums">
@@ -367,25 +367,25 @@ export function GitHubActivityCard() {
           </div>
 
           <div>
-            <span className="block font-mono-tech text-xs uppercase tracking-wider text-[var(--ink-faint)]">
+            <span className="block text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--ink-faint)]">
               {pick({ en: 'Current streak', id: 'Streak aktif' })}
             </span>
             <span className="mt-1 block text-2xl sm:text-4xl font-semibold tracking-tight text-[var(--ink)] tabular-nums">
               {currentStreak}
-              <span className="ml-1 font-mono-tech text-xs font-normal text-[var(--ink-muted)]">
+              <span className="ml-1.5 text-sm sm:text-base font-medium tracking-normal text-[var(--ink-muted)]">
                 {pick({ en: 'days', id: 'hari' })}
               </span>
             </span>
           </div>
 
           <div>
-            <span className="block font-mono-tech text-xs uppercase tracking-wider text-[var(--ink-faint)]">
+            <span className="block text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--ink-faint)]">
               {pick({ en: 'Peak day', id: 'Hari terpadat' })}
             </span>
             <span className="mt-1 block text-2xl sm:text-4xl font-semibold tracking-tight text-[var(--ink)] tabular-nums">
               {bestDay ? bestDay.count : 0}
               {bestDay && bestDay.count > 0 && (
-                <span className="ml-1.5 hidden sm:inline font-mono-tech text-xs font-normal text-[var(--ink-muted)]">
+                <span className="ml-1.5 hidden sm:inline text-sm sm:text-base font-medium tracking-normal text-[var(--ink-muted)]">
                   {formatShortDate(bestDay.date, lang)}
                 </span>
               )}

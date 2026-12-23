@@ -239,7 +239,7 @@ export function AsciiPortrait({
       const cellH = h / sampled.rows;
       const fontSize = Math.max(5.5, cellH * 1.18);
 
-      ctx.font = `600 ${fontSize.toFixed(1)}px "IBM Plex Mono", ui-monospace, monospace`;
+      ctx.font = `600 ${fontSize.toFixed(1)}px ui-monospace, monospace`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
