@@ -491,7 +491,7 @@ export function KnightTrainingCamp({ currentStreak }: KnightTrainingCampProps) {
   return (
     <div
       ref={rootRef}
-      className="pointer-events-none relative z-20 mx-auto w-[86%] sm:w-[76%] lg:w-[68%] -mb-3 sm:-mb-5 select-none"
+      className="pointer-events-none relative z-20 mx-auto w-[80%] sm:w-[70%] lg:w-[62%] -mb-[10px] sm:-mb-[12px] select-none"
       aria-label={pick({
         en: 'Floating island knight training camp',
         id: 'Kamp latihan ksatria di atas pulau terbang',

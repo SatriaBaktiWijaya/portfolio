@@ -9,6 +9,11 @@ import {
 import { emitKnightPatrol } from '@/data/pixelWorld';
 import { KnightTrainingCamp } from './KnightTrainingCamp';
 import { FloatingIslandCanvas } from './FloatingIslandUnderside';
+import {
+  generateIslandPlants,
+  IslandFloraOverlay,
+  type IslandPlant,
+} from './IslandFloraOverlay';
 
 interface ContributionDay {
   date: string;
@@ -96,6 +101,16 @@ export function GitHubActivityCard() {
   const [tooltip, setTooltip] = useState<TooltipState | null>(null);
   const [tooltipOpen, setTooltipOpen] = useState(false);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const [plants, setPlants] = useState<IslandPlant[]>([]);
+  const floraWaveRef = useRef(0);
+  const floraTimerRef = useRef<number | null>(null);
+  const plantCountRef = useRef(0);
+
+  useEffect(() => {
+    return () => {
+      if (floraTimerRef.current !== null) window.clearTimeout(floraTimerRef.current);
+    };
+  }, []);
 
   // Hydrate live contributions on mount (graceful fallback to real snapshot)
   useEffect(() => {
@@ -219,24 +234,112 @@ export function GitHubActivityCard() {
     setTooltipOpen(false);
   };
 
+  const syncGardenCount = (targetCount: number, seedBase: number) => {
+    if (floraTimerRef.current !== null) {
+      window.clearTimeout(floraTimerRef.current);
+      floraTimerRef.current = null;
+    }
+
+    const nextCount = Math.max(0, Math.min(120, Math.round(targetCount)));
+    const prevCount = plantCountRef.current;
+    plantCountRef.current = nextCount;
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // 1. Target is 0: retract every active plant cleanly
+    if (nextCount === 0) {
+      if (prevCount === 0 || prefersReduced) {
+        setPlants([]);
+        return;
+      }
+      setPlants((prev) =>
+        prev.map((p, i) => ({
+          ...p,
+          exiting: true,
+          delayMs: Math.min((prev.length - 1 - i) * 5, 110),
+        })),
+      );
+      floraTimerRef.current = window.setTimeout(() => {
+        setPlants([]);
+        floraTimerRef.current = null;
+      }, 360);
+      return;
+    }
+
+    // 2. Going DOWN (e.g. 49 -> 15): only retract the excess plants, keeping the rest standing
+    if (nextCount < prevCount) {
+      if (prefersReduced) {
+        setPlants((prev) => prev.filter((p) => !p.exiting).slice(0, nextCount));
+        return;
+      }
+      setPlants((prev) => {
+        const active = prev.filter((p) => !p.exiting);
+        return active.map((p, idx) =>
+          idx >= nextCount
+            ? {
+                ...p,
+                exiting: true,
+                delayMs: Math.min((active.length - 1 - idx) * 6, 120),
+              }
+            : p,
+        );
+      });
+      floraTimerRef.current = window.setTimeout(() => {
+        setPlants((prev) => prev.filter((p) => !p.exiting));
+        floraTimerRef.current = null;
+      }, 380);
+      return;
+    }
+
+    // 3. Going UP (e.g. 0 -> 39, or 39 -> 49):
+    //    If plants are already up, quickly dip them down and grow a fresh wave of `nextCount` random plants
+    floraWaveRef.current += 1;
+    const wave = floraWaveRef.current;
+    const nextBatch = generateIslandPlants(nextCount, seedBase + wave * 131, wave);
+
+    if (prevCount === 0 || prefersReduced) {
+      setPlants(nextBatch);
+      return;
+    }
+
+    setPlants((prev) =>
+      prev.map((p, i) => ({
+        ...p,
+        exiting: true,
+        delayMs: Math.min((prev.length - 1 - i) * 4, 80),
+      })),
+    );
+    floraTimerRef.current = window.setTimeout(() => {
+      setPlants(nextBatch);
+      floraTimerRef.current = null;
+    }, 240);
+  };
+
   const handleSelectCell = (
     cell: ContributionDay,
     target: HTMLButtonElement,
     weekIndex: number,
   ) => {
-    setSelectedDate((prev) => (prev === cell.date ? null : cell.date));
+    const isDeselect = selectedDate === cell.date;
+    setSelectedDate(isDeselect ? null : cell.date);
+
     const cellRect = target.getBoundingClientRect();
     emitKnightPatrol({
       clientX: cellRect.left + cellRect.width / 2,
       clientY: cellRect.top,
       weekIndex,
     });
+
+    const dateNum = Number(cell.date.replace(/-/g, '')) || 1;
+    syncGardenCount(isDeselect ? 0 : cell.count, dateNum);
   };
 
   return (
     <div className="relative">
       {/* Clean Editorial Header & Telemetry Stats aligned above the Floating Island */}
-      <div className="mx-auto max-w-[1160px]">
+      <div className="relative z-10 mx-auto max-w-[1160px]">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h2 className="font-display italic font-medium text-4xl sm:text-6xl leading-[1.02] tracking-tight text-[var(--ink)]">
             {pick({ en: 'Shipping in public.', id: 'Konsisten menulis kode.' })}
@@ -299,6 +402,9 @@ export function GitHubActivityCard() {
         {/* 3-Layer Pixel Floating Island: 3D Plateau + Organic Cliff + Detached Fragments + Cloud Wisps */}
         <FloatingIslandCanvas stageRef={stageRef} plateauRef={plateauRef} />
 
+        {/* Pixel plants blooming around the floating island rim matching clicked day count */}
+        <IslandFloraOverlay stageRef={stageRef} plateauRef={plateauRef} plants={plants} />
+
         {/* Grounded Sky-Blue Knight Training Camp patrolling on the island's back ridge */}
         <KnightTrainingCamp currentStreak={currentStreak} />
 
@@ -337,8 +443,8 @@ export function GitHubActivityCard() {
             </div>
           )}
 
-          <div ref={scrollWrapRef} className="no-scrollbar overflow-x-auto px-1 pt-1 pb-2">
-            <div className="gh-island-perspective min-w-[640px] lg:min-w-0">
+          <div ref={scrollWrapRef} className="no-scrollbar overflow-x-auto lg:overflow-visible pt-1 pb-2">
+            <div className="gh-island-perspective min-w-[680px] lg:min-w-0 px-5 sm:px-7">
               <div className="gh-island-plane">
                 {/* Month labels aligned accurately over the week columns */}
                 <div className="flex items-center gap-2 mb-2">
@@ -437,8 +543,8 @@ export function GitHubActivityCard() {
             </div>
           </div>
 
-          {/* 3D Legend strictly synced with grid colors & flush with the right edge */}
-          <div className="mt-2 flex justify-end font-mono-tech text-xs">
+          {/* 3D Legend strictly synced with grid colors & aligned with bottom-right Dec edge */}
+          <div className="mt-1 pr-5 sm:pr-7 flex justify-end font-mono-tech text-xs">
             <div className="inline-flex items-center gap-1.5 text-[var(--ink-muted)]">
               <span>{pick({ en: 'Less', id: 'Sedikit' })}</span>
               {([0, 1, 2, 3, 4] as const).map((lvl) => (

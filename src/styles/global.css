@@ -293,24 +293,24 @@ html[data-ink="teal"] {
 
 /* GitHub Activity Heatmap: 3D perspective ground, extruded pixel tiles & ambient island motion */
 .gh-island-perspective {
-  perspective: 820px;
-  perspective-origin: 50% 24%;
+  perspective: 860px;
+  perspective-origin: 50% 28%;
 }
 
 .gh-island-plane {
-  transform: rotateX(22deg);
-  transform-origin: 50% 42%;
+  transform: rotateX(20deg);
+  transform-origin: 50% 50%;
 }
 
 @media (min-width: 768px) {
   .gh-island-perspective {
-    perspective: 940px;
-    perspective-origin: 50% 22%;
+    perspective: 980px;
+    perspective-origin: 50% 26%;
   }
 
   .gh-island-plane {
-    transform: rotateX(34deg);
-    transform-origin: 50% 44%;
+    transform: rotateX(28deg);
+    transform-origin: 50% 50%;
   }
 }
 
@@ -353,12 +353,26 @@ html[data-ink="teal"] {
   }
 }
 
+@keyframes island-far-drift {
+  0%,
+  100% {
+    transform: translate3d(-6px, 0, 0);
+  }
+  50% {
+    transform: translate3d(6px, 0, 0);
+  }
+}
+
 .island-fragment-bob {
   animation: island-fragment-bob 5.6s ease-in-out infinite;
 }
 
 .island-cloud-drift {
   animation: island-cloud-drift 15s ease-in-out infinite;
+}
+
+.island-far-drift {
+  animation: island-far-drift 22s ease-in-out infinite;
 }
 
 .no-scrollbar {
@@ -414,7 +428,8 @@ html[data-ink="teal"] {
   }
 
   .island-fragment-bob,
-  .island-cloud-drift {
+  .island-cloud-drift,
+  .island-far-drift {
     animation: none;
   }
 
