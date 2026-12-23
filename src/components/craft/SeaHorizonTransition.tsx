@@ -59,7 +59,7 @@ function drawPixelLighthouse(
     }
   }
 
-  // Lantern gallery + glowing core + cap
+  // Lantern gallery + glowing core + cap (animated beacon beam drawn on midAnimCanvas)
   const lanternY = towerBottom - 15 * UNIT;
   ctx.fillStyle = pal.deep;
   ctx.fillRect(x - UNIT * 3, lanternY - UNIT, UNIT * 6, UNIT);
@@ -68,18 +68,69 @@ function drawPixelLighthouse(
   ctx.fillStyle = pal.deep;
   ctx.fillRect(x - UNIT * 2, lanternY - UNIT * 5, UNIT * 4, UNIT);
   ctx.fillRect(x - UNIT, lanternY - UNIT * 6, UNIT * 2, UNIT);
+}
 
-  // Ordered Bayer-dithered sky-light beacon cone projecting right across the harbor sky
-  const beamStartX = x + UNIT * 2;
+/**
+ * Draws the animated sweeping lighthouse beacon cone + rippling water reflection.
+ */
+function drawAnimatedBeacon(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  horizonY: number,
+  tSec: number,
+  reduced: boolean,
+  pal: SkyPalette,
+): void {
+  const x = snap(cx, UNIT);
+  const hy = snap(horizonY, UNIT);
+  const lanternY = hy - UNIT * 19;
   const beamMidY = lanternY - UNIT * 3;
-  fillBayerRect(ctx, beamStartX, beamMidY - UNIT, UNIT * 8, UNIT * 3, null, pal.bgPage, 0.75, DITHER);
-  fillBayerRect(ctx, beamStartX + UNIT * 8, beamMidY - UNIT * 2, UNIT * 12, UNIT * 5, null, pal.bgPage, 0.5, DITHER);
-  fillBayerRect(ctx, beamStartX + UNIT * 20, beamMidY - UNIT * 3, UNIT * 16, UNIT * 7, null, pal.bgPage, 0.25, DITHER);
 
-  // Shimmering vertical Bayer reflection on the calm sea surface
+  // Sweep phase: gently expands/contracts and switches right <-> left across harbor sky
+  const sweep = reduced ? 0.85 : Math.cos(tSec * 0.85);
+  const strength = Math.abs(sweep);
+  if (strength > 0.12) {
+    const dir = sweep >= 0 ? 1 : -1;
+    const len1 = snap(UNIT * 8 * strength, UNIT);
+    const len2 = snap(UNIT * 12 * strength, UNIT);
+    const len3 = snap(UNIT * 15 * strength, UNIT);
+
+    const s1 = dir === 1 ? x + UNIT * 2 : x - UNIT * 2 - len1;
+    const s2 = dir === 1 ? s1 + len1 : s1 - len2;
+    const s3 = dir === 1 ? s2 + len2 : s2 - len3;
+
+    if (len1 > 0) {
+      fillBayerRect(ctx, s1, beamMidY - UNIT, len1, UNIT * 3, null, pal.bgPage, 0.75, DITHER);
+    }
+    if (len2 > 0) {
+      fillBayerRect(ctx, s2, beamMidY - UNIT * 2, len2, UNIT * 5, null, pal.bgPage, 0.5, DITHER);
+    }
+    if (len3 > 0) {
+      fillBayerRect(ctx, s3, beamMidY - UNIT * 3, len3, UNIT * 7, null, pal.bgPage, 0.25, DITHER);
+    }
+  }
+
+  // Subtle lantern twinkle pulse
+  if (!reduced && Math.sin(tSec * 3.2) > 0.35) {
+    ctx.fillStyle = pal.bgPage;
+    ctx.fillRect(x - UNIT, lanternY - UNIT * 3, UNIT * 2, UNIT);
+  }
+
+  // Rippling vertical Bayer reflection on calm water
   for (let i = 0; i < 6; i++) {
+    const waveShift = reduced ? 0 : Math.round(Math.sin(tSec * 2.1 + i * 0.9) * 1.4) * DITHER;
     const rw = Math.max(UNIT * 2, UNIT * 8 - i * UNIT);
-    fillBayerRect(ctx, x - rw / 2, hy + UNIT * (3 + i * 2), rw, UNIT, null, pal.bgPage, 0.5, DITHER);
+    fillBayerRect(
+      ctx,
+      x - rw / 2 + waveShift,
+      hy + UNIT * (3 + i * 2),
+      rw,
+      UNIT,
+      null,
+      pal.bgPage,
+      0.5,
+      DITHER,
+    );
   }
 }
 
@@ -120,10 +171,13 @@ function drawSkySailboat(
   ctx: CanvasRenderingContext2D,
   cx: number,
   waterY: number,
+  tSec: number,
+  reduced: boolean,
   pal: SkyPalette,
 ): void {
   const x = snap(cx, UNIT);
-  const wy = snap(waterY, UNIT);
+  const bobY = reduced ? 0 : Math.round(Math.sin(tSec * 1.8) * 1.0) * DITHER;
+  const wy = snap(waterY, UNIT) + bobY;
 
   // Hull (pure --sky-deep + --sky-mid upper rail, zero black outline)
   ctx.fillStyle = pal.deep;
@@ -132,10 +186,12 @@ function drawSkySailboat(
   ctx.fillStyle = pal.mid;
   ctx.fillRect(x - UNIT * 5, wy - UNIT * 2, UNIT * 10, DITHER);
 
-  // Mast + crisp pennant
+  // Mast + crisp animated waving pennant
   ctx.fillStyle = pal.deep;
   ctx.fillRect(x - DITHER, wy - UNIT * 10, DITHER, UNIT * 8);
-  ctx.fillRect(x, wy - UNIT * 10, UNIT * 3, DITHER);
+  const flagWave = reduced ? 0 : Math.round(Math.sin(tSec * 5.0)) * DITHER;
+  ctx.fillRect(x, wy - UNIT * 10, UNIT * 2, DITHER);
+  ctx.fillRect(x + UNIT * 2, wy - UNIT * 10 + (flagWave > 0 ? DITHER : 0), UNIT, DITHER);
   ctx.fillRect(x, wy - UNIT * 10 + DITHER, UNIT * 2, DITHER);
 
   // Billowing pure white + --sky-pale pixel sail
@@ -154,9 +210,52 @@ function drawSkySailboat(
   ctx.fillRect(x + UNIT, wy - UNIT * 4, DITHER, UNIT);
 
   // Gentle Bayer water reflection below hull
-  fillBayerRect(ctx, x - UNIT * 5, wy + UNIT, UNIT * 10, UNIT, null, pal.bgPage, 0.5, DITHER);
-  fillBayerRect(ctx, x - UNIT * 3, wy + UNIT * 2, UNIT * 6, UNIT, null, pal.pale, 0.5, DITHER);
+  const refShift = reduced ? 0 : Math.round(Math.cos(tSec * 2.1)) * DITHER;
+  fillBayerRect(ctx, x - UNIT * 5 + refShift, snap(waterY, UNIT) + UNIT, UNIT * 10, UNIT, null, pal.bgPage, 0.5, DITHER);
+  fillBayerRect(ctx, x - UNIT * 3 - refShift, snap(waterY, UNIT) + UNIT * 2, UNIT * 6, UNIT, null, pal.pale, 0.5, DITHER);
 }
+
+function drawSeagull(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  wingsUp: boolean,
+  pal: SkyPalette,
+): void {
+  const px = snap(x, DITHER);
+  const py = snap(y, DITHER);
+  ctx.fillStyle = pal.bgPage;
+  ctx.fillRect(px + DITHER * 2, py + DITHER, DITHER, DITHER);
+  if (wingsUp) {
+    ctx.fillRect(px + DITHER, py, DITHER, DITHER);
+    ctx.fillRect(px + DITHER * 3, py, DITHER, DITHER);
+    ctx.fillStyle = pal.mid;
+    ctx.fillRect(px, py - DITHER, DITHER, DITHER);
+    ctx.fillRect(px + DITHER * 4, py - DITHER, DITHER, DITHER);
+  } else {
+    ctx.fillRect(px + DITHER, py + DITHER, DITHER, DITHER);
+    ctx.fillRect(px + DITHER * 3, py + DITHER, DITHER, DITHER);
+    ctx.fillStyle = pal.mid;
+    ctx.fillRect(px, py + DITHER * 2, DITHER, DITHER);
+    ctx.fillRect(px + DITHER * 4, py + DITHER * 2, DITHER, DITHER);
+  }
+}
+
+const SEA_GULLS: ReadonlyArray<{ y: number; speed: number; offset: number; phase: number }> = [
+  { y: 146, speed: 22, offset: 0.14, phase: 0.0 },
+  { y: 162, speed: 18, offset: 0.42, phase: 1.2 },
+  { y: 132, speed: 25, offset: 0.78, phase: 2.4 },
+];
+
+const SEA_GLINTS: ReadonlyArray<{ cx: number; rowOffset: number; lenUnits: number; phase: number }> = [
+  { cx: -680, rowOffset: 2, lenUnits: 3, phase: 0.0 },
+  { cx: -420, rowOffset: 5, lenUnits: 4, phase: 1.1 },
+  { cx: -280, rowOffset: 8, lenUnits: 5, phase: 2.3 },
+  { cx: -60, rowOffset: 11, lenUnits: 3, phase: 0.7 },
+  { cx: 140, rowOffset: 3, lenUnits: 4, phase: 1.8 },
+  { cx: 340, rowOffset: 6, lenUnits: 5, phase: 2.9 },
+  { cx: 620, rowOffset: 9, lenUnits: 3, phase: 1.4 },
+];
 
 const SEA_FOAM_BANKS: readonly CloudPuff[] = [
   { cx: -880, baseY: 404, rx: 132, ry: 48 },
@@ -176,7 +275,9 @@ export function SeaHorizonTransition() {
   const farWrapRef = useRef<HTMLDivElement | null>(null);
   const midWrapRef = useRef<HTMLDivElement | null>(null);
   const farCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const farAnimCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const midCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const midAnimCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const foreCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const size = useContainerSize(rootRef);
@@ -259,23 +360,13 @@ export function SeaHorizonTransition() {
     midCtx.fillRect(0, horizonY + UNIT * 8, vw, UNIT * 7);
     fillBayerRect(midCtx, 0, horizonY + UNIT * 15, vw, bleedH - (horizonY + UNIT * 15), pal.mid, pal.deep, 0.5, DITHER);
 
-    // Crisp horizontal white shimmer bars across open water
-    const glints = [-680, -420, -280, -60, 140, 340, 620];
-    midCtx.fillStyle = pal.bgPage;
-    for (let i = 0; i < glints.length; i++) {
-      const gx = snap(center + glints[i], UNIT);
-      const gy = horizonY + UNIT * (2 + (i % 4) * 3);
-      midCtx.fillRect(gx, gy, UNIT * (3 + (i % 3)), DITHER);
-    }
+    // Static sea shimmer glints, beacon beam & bobbing sailboat moved to animated midAnimCanvas
 
     // Lighthouse (framed cleanly left-of-center so visible on mobile, tablet & desktop)
     drawPixelLighthouse(midCtx, center - 156, horizonY + UNIT * 2, pal);
 
     // Wooden Pier (framed right-of-center)
     drawPixelPier(midCtx, center + 168, horizonY + UNIT * 4, 240, pal);
-
-    // Mini Knight Pixel Sailboat sailing calmly in the center harbor water
-    drawSkySailboat(midCtx, center + 18, horizonY + UNIT * 10, pal);
 
     // ------------------------------------------------------------------------
     // LAYER 3 — Foreground White Bayer Sea-Foam Bank (Seamless Merge to Footer)
@@ -294,6 +385,153 @@ export function SeaHorizonTransition() {
     );
   }, [size, inkRevision]);
 
+  // Lightweight ~10 FPS stepped micro-animations: sweeping beacon, bobbing boat, seagulls & water shimmers
+  useEffect(() => {
+    const root = rootRef.current;
+    const farAnimCanvas = farAnimCanvasRef.current;
+    const midAnimCanvas = midAnimCanvasRef.current;
+    if (!root || !farAnimCanvas || !midAnimCanvas || size.w === 0 || size.h === 0) return;
+
+    const farCtx = farAnimCanvas.getContext('2d');
+    const midCtx = midAnimCanvas.getContext('2d');
+    if (!farCtx || !midCtx) return;
+
+    const vw = size.w;
+    const vh = size.h;
+    const bleedH = vh + BLEED_Y * 2;
+    farAnimCanvas.width = vw;
+    farAnimCanvas.height = bleedH;
+    midAnimCanvas.width = vw;
+    midAnimCanvas.height = bleedH;
+    farCtx.imageSmoothingEnabled = false;
+    midCtx.imageSmoothingEnabled = false;
+
+    const pal = readSkyPalette();
+    const ox = snap((vw - WORLD_W) / 2, UNIT);
+    const oyFore = snap(vh - WORLD_H, UNIT);
+    const oyBleed = oyFore + BLEED_Y;
+    const center = ox + WORLD_W / 2;
+    const horizonY = snap(oyBleed + 246, UNIT);
+
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let reduced = mq.matches;
+    let inView = false;
+    let rafId = 0;
+    let lastTick = 0;
+
+    const drawFrame = (tSec: number) => {
+      farCtx.clearRect(0, 0, vw, bleedH);
+      midCtx.clearRect(0, 0, vw, bleedH);
+
+      // 1. Calm drifting sky cloud wisps above horizon
+      const drift1 = reduced ? 0 : Math.sin(tSec * 0.25) * 26;
+      const drift2 = reduced ? 0 : Math.cos(tSec * 0.2) * 22;
+      fillBayerRect(
+        farCtx,
+        snap(center - 460 + drift1, UNIT),
+        snap(oyBleed + 118, UNIT),
+        120,
+        UNIT * 2,
+        null,
+        pal.bgPage,
+        0.5,
+        DITHER,
+      );
+      fillBayerRect(
+        farCtx,
+        snap(center + 320 + drift2, UNIT),
+        snap(oyBleed + 104, UNIT),
+        108,
+        UNIT * 2,
+        null,
+        pal.bgPage,
+        0.5,
+        DITHER,
+      );
+
+      // 2. Tiny gliding pixel seagulls over the open sea
+      for (let i = 0; i < SEA_GULLS.length; i++) {
+        const g = SEA_GULLS[i];
+        const span = vw + 120;
+        const gx = reduced
+          ? vw * (0.28 + i * 0.24)
+          : ((g.offset * span + tSec * g.speed) % span) - 60;
+        const gy = oyBleed + g.y + (reduced ? 0 : Math.sin(tSec * 0.9 + g.phase) * 4);
+        const wingsUp = reduced ? i % 2 === 0 : Math.floor((tSec * 2.2 + g.phase) % 2) === 0;
+        drawSeagull(farCtx, gx, gy, wingsUp, pal);
+      }
+
+      // 3. Animated white sea shimmer bars glinting softly across the tide
+      for (const gl of SEA_GLINTS) {
+        const pulse = reduced ? 0.8 : (Math.sin(tSec * 1.9 + gl.phase) + 1) * 0.5;
+        if (pulse < 0.25) continue;
+        const gx = snap(center + gl.cx + (reduced ? 0 : Math.sin(tSec * 0.7 + gl.phase) * 12), UNIT);
+        const gy = horizonY + UNIT * gl.rowOffset;
+        midCtx.fillStyle = pulse > 0.6 ? pal.bgPage : pal.pale;
+        midCtx.fillRect(gx, gy, UNIT * gl.lenUnits, DITHER);
+      }
+
+      // 4. Sweeping lighthouse beacon beam + rippling water reflection
+      drawAnimatedBeacon(midCtx, center - 156, horizonY + UNIT * 2, tSec, reduced, pal);
+
+      // 5. Gently bobbing Mini Knight Sailboat + waving pennant flag
+      drawSkySailboat(midCtx, center + 18, horizonY + UNIT * 10, tSec, reduced, pal);
+    };
+
+    const tick = (now: number) => {
+      rafId = 0;
+      if (!inView || reduced) return;
+      if (now - lastTick >= 100) {
+        lastTick = now;
+        drawFrame(now / 1000);
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const start = () => {
+      if (!rafId && inView && !reduced) {
+        lastTick = 0;
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const onReducedChange = (e: MediaQueryListEvent) => {
+      reduced = e.matches;
+      if (reduced) {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        drawFrame(0);
+      } else {
+        start();
+      }
+    };
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        inView = entries.some((e) => e.isIntersecting);
+        if (inView) {
+          drawFrame(performance.now() / 1000);
+          start();
+        } else if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      },
+      { rootMargin: '120px 0px' },
+    );
+    io.observe(root);
+    mq.addEventListener('change', onReducedChange);
+    drawFrame(0);
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      io.disconnect();
+      mq.removeEventListener('change', onReducedChange);
+    };
+  }, [size, inkRevision]);
+
   return (
     <div
       ref={rootRef}
@@ -309,6 +547,11 @@ export function SeaHorizonTransition() {
           className="block h-full w-full"
           style={{ imageRendering: 'pixelated' }}
         />
+        <canvas
+          ref={farAnimCanvasRef}
+          className="pointer-events-none absolute inset-0 block h-full w-full"
+          style={{ imageRendering: 'pixelated' }}
+        />
       </div>
 
       <div
@@ -318,6 +561,11 @@ export function SeaHorizonTransition() {
         <canvas
           ref={midCanvasRef}
           className="block h-full w-full"
+          style={{ imageRendering: 'pixelated' }}
+        />
+        <canvas
+          ref={midAnimCanvasRef}
+          className="pointer-events-none absolute inset-0 block h-full w-full"
           style={{ imageRendering: 'pixelated' }}
         />
       </div>

@@ -135,12 +135,62 @@ const FOREST_MIST_CLOUDS: readonly CloudPuff[] = [
   { cx: 920, baseY: 378, rx: 132, ry: 66 },
 ];
 
+const FOREST_BIRDS: ReadonlyArray<{ y: number; speed: number; offset: number; phase: number; tone: 'mid' | 'deep' }> = [
+  { y: 118, speed: 22, offset: 0.16, phase: 0.0, tone: 'mid' },
+  { y: 136, speed: 18, offset: 0.54, phase: 1.5, tone: 'deep' },
+  { y: 108, speed: 26, offset: 0.82, phase: 2.3, tone: 'mid' },
+];
+
+const FOREST_MOTES: ReadonlyArray<{ cx: number; baseY: number; amp: number; speed: number; phase: number }> = [
+  { cx: -620, baseY: 270, amp: 24, speed: 0.7, phase: 0.2 },
+  { cx: -410, baseY: 240, amp: 28, speed: 0.55, phase: 1.1 },
+  { cx: -210, baseY: 265, amp: 22, speed: 0.8, phase: 2.0 },
+  { cx: -60, baseY: 230, amp: 26, speed: 0.6, phase: 0.8 },
+  { cx: 120, baseY: 255, amp: 24, speed: 0.75, phase: 1.7 },
+  { cx: 290, baseY: 245, amp: 20, speed: 0.65, phase: 2.6 },
+  { cx: 480, baseY: 268, amp: 24, speed: 0.58, phase: 0.5 },
+  { cx: 660, baseY: 235, amp: 26, speed: 0.72, phase: 1.9 },
+];
+
+const FOREST_WISPS: ReadonlyArray<{ cx: number; y: number; w: number; speed: number }> = [
+  { cx: -520, y: 278, w: 96, speed: 11 },
+  { cx: -120, y: 292, w: 114, speed: 8 },
+  { cx: 280, y: 272, w: 102, speed: 12 },
+  { cx: 620, y: 288, w: 90, speed: 9 },
+];
+
+function drawForestBird(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  wingsUp: boolean,
+  color: string,
+): void {
+  const px = snap(x, DITHER);
+  const py = snap(y, DITHER);
+  ctx.fillStyle = color;
+  ctx.fillRect(px + DITHER * 2, py + DITHER, DITHER, DITHER);
+  if (wingsUp) {
+    ctx.fillRect(px + DITHER, py, DITHER, DITHER);
+    ctx.fillRect(px + DITHER * 3, py, DITHER, DITHER);
+    ctx.fillRect(px, py - DITHER, DITHER, DITHER);
+    ctx.fillRect(px + DITHER * 4, py - DITHER, DITHER, DITHER);
+  } else {
+    ctx.fillRect(px + DITHER, py + DITHER, DITHER, DITHER);
+    ctx.fillRect(px + DITHER * 3, py + DITHER, DITHER, DITHER);
+    ctx.fillRect(px, py + DITHER * 2, DITHER, DITHER);
+    ctx.fillRect(px + DITHER * 4, py + DITHER * 2, DITHER, DITHER);
+  }
+}
+
 export function ForestHorizonTransition() {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const farWrapRef = useRef<HTMLDivElement | null>(null);
   const midWrapRef = useRef<HTMLDivElement | null>(null);
   const farCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const farAnimCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const midCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const midAnimCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const foreCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const size = useContainerSize(rootRef);
@@ -212,11 +262,145 @@ export function ForestHorizonTransition() {
     );
   }, [size, inkRevision]);
 
+  // Lightweight ~10 FPS stepped micro-animations: canopy birds, sunlit motes & drifting mist wisps
+  useEffect(() => {
+    const root = rootRef.current;
+    const farAnimCanvas = farAnimCanvasRef.current;
+    const midAnimCanvas = midAnimCanvasRef.current;
+    if (!root || !farAnimCanvas || !midAnimCanvas || size.w === 0 || size.h === 0) return;
+
+    const farCtx = farAnimCanvas.getContext('2d');
+    const midCtx = midAnimCanvas.getContext('2d');
+    if (!farCtx || !midCtx) return;
+
+    const vw = size.w;
+    const vh = size.h;
+    const bleedH = vh + BLEED_Y * 2;
+    farAnimCanvas.width = vw;
+    farAnimCanvas.height = bleedH;
+    midAnimCanvas.width = vw;
+    midAnimCanvas.height = bleedH;
+    farCtx.imageSmoothingEnabled = false;
+    midCtx.imageSmoothingEnabled = false;
+
+    const pal = readSkyPalette();
+    const ox = snap((vw - WORLD_W) / 2, UNIT);
+    const oyFore = snap(vh - WORLD_H, UNIT);
+    const oyBleed = oyFore + BLEED_Y;
+    const center = ox + WORLD_W / 2;
+
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let reduced = mq.matches;
+    let inView = false;
+    let rafId = 0;
+    let lastTick = 0;
+
+    const drawFrame = (tSec: number) => {
+      farCtx.clearRect(0, 0, vw, bleedH);
+      midCtx.clearRect(0, 0, vw, bleedH);
+
+      // 1. Calm pixel birds gliding above the pine canopy
+      for (let i = 0; i < FOREST_BIRDS.length; i++) {
+        const b = FOREST_BIRDS[i];
+        const span = vw + 120;
+        const bx = reduced
+          ? vw * (0.24 + i * 0.26)
+          : ((b.offset * span + tSec * b.speed) % span) - 60;
+        const by = oyBleed + b.y + (reduced ? 0 : Math.sin(tSec * 0.8 + b.phase) * 4);
+        const wingsUp = reduced ? i % 2 === 0 : Math.floor((tSec * 2.3 + b.phase) % 2) === 0;
+        drawForestBird(farCtx, bx, by, wingsUp, b.tone === 'deep' ? pal.deep : pal.mid);
+      }
+
+      // 2. Drifting white mist wisps weaving softly between the pine bases
+      for (let i = 0; i < FOREST_WISPS.length; i++) {
+        const wisp = FOREST_WISPS[i];
+        const drift = reduced ? 0 : Math.sin(tSec * 0.3 + i * 1.4) * 26;
+        const wx = snap(center + wisp.cx + drift, UNIT);
+        const wy = snap(oyBleed + wisp.y, UNIT);
+        fillBayerRect(midCtx, wx - wisp.w / 2, wy, wisp.w, UNIT * 2, null, pal.bgPage, 0.5, DITHER);
+      }
+
+      // 3. Soft glowing pollen / sunlit forest motes floating gently upward
+      for (const m of FOREST_MOTES) {
+        const blink = reduced ? 0.6 : (Math.sin(tSec * 1.7 + m.phase) + 1) * 0.5;
+        if (blink < 0.35) continue;
+        const mx = snap(center + m.cx + (reduced ? 0 : Math.sin(tSec * m.speed + m.phase) * 10), DITHER);
+        const my = snap(oyBleed + m.baseY + (reduced ? 0 : Math.cos(tSec * m.speed * 0.8 + m.phase) * m.amp * 0.45), DITHER);
+        midCtx.fillStyle = blink > 0.72 ? pal.bgPage : pal.pale;
+        midCtx.fillRect(mx, my, DITHER, DITHER);
+      }
+
+      // 4. Sparse falling sky-leaf pixels drifting diagonally among foreground pines
+      if (!reduced) {
+        midCtx.fillStyle = pal.pale;
+        for (let i = 0; i < 4; i++) {
+          const cycle = (tSec * 14 + i * 47) % 140;
+          const lx = snap(center - 360 + i * 240 + Math.sin(tSec * 1.3 + i) * 14 + cycle * 0.2, DITHER);
+          const ly = snap(oyBleed + 185 + cycle, DITHER);
+          midCtx.fillRect(lx, ly, DITHER, DITHER);
+        }
+      }
+    };
+
+    const tick = (now: number) => {
+      rafId = 0;
+      if (!inView || reduced) return;
+      if (now - lastTick >= 100) {
+        lastTick = now;
+        drawFrame(now / 1000);
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const start = () => {
+      if (!rafId && inView && !reduced) {
+        lastTick = 0;
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const onReducedChange = (e: MediaQueryListEvent) => {
+      reduced = e.matches;
+      if (reduced) {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        drawFrame(0);
+      } else {
+        start();
+      }
+    };
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        inView = entries.some((e) => e.isIntersecting);
+        if (inView) {
+          drawFrame(performance.now() / 1000);
+          start();
+        } else if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      },
+      { rootMargin: '120px 0px' },
+    );
+    io.observe(root);
+    mq.addEventListener('change', onReducedChange);
+    drawFrame(0);
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      io.disconnect();
+      mq.removeEventListener('change', onReducedChange);
+    };
+  }, [size, inkRevision]);
+
   return (
     <div
       ref={rootRef}
       aria-hidden="true"
-      className="pointer-events-none relative z-0 w-full overflow-hidden select-none bg-[var(--bg-page)] h-[280px] sm:h-[340px] lg:h-[400px]"
+      className="pointer-events-none relative z-0 w-full overflow-hidden select-none bg-[var(--bg-page)] h-[260px] sm:h-[310px] lg:h-[350px]"
     >
       <div
         ref={farWrapRef}
@@ -225,6 +409,11 @@ export function ForestHorizonTransition() {
         <canvas
           ref={farCanvasRef}
           className="block h-full w-full"
+          style={{ imageRendering: 'pixelated' }}
+        />
+        <canvas
+          ref={farAnimCanvasRef}
+          className="pointer-events-none absolute inset-0 block h-full w-full"
           style={{ imageRendering: 'pixelated' }}
         />
       </div>
@@ -236,6 +425,11 @@ export function ForestHorizonTransition() {
         <canvas
           ref={midCanvasRef}
           className="block h-full w-full"
+          style={{ imageRendering: 'pixelated' }}
+        />
+        <canvas
+          ref={midAnimCanvasRef}
+          className="pointer-events-none absolute inset-0 block h-full w-full"
           style={{ imageRendering: 'pixelated' }}
         />
       </div>

@@ -38,9 +38,9 @@ export function HomePage() {
       <SkyKingdomTransition />
 
       {/* Selected Work Showcase: Clean pure-white margins so 16:10 project cards keep 100% focus */}
-      <section id="work" data-biome="castle" className="relative w-full bg-[var(--bg-page)] pt-14 sm:pt-20 lg:pt-24">
+      <section id="work" data-biome="castle" className="relative w-full bg-[var(--bg-page)] pt-2 sm:pt-4 lg:pt-6">
         <div className="mx-auto w-full max-w-[1380px] px-6 sm:px-10 lg:px-14">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
             <h2 className="font-display italic font-medium text-6xl leading-[1.02] tracking-tight text-[var(--ink)]">
               {pick({ en: 'Selected Work', id: 'Karya Pilihan' })}
             </h2>
@@ -135,7 +135,7 @@ export function HomePage() {
         id="github"
         data-biome="camp"
         aria-label={pick({ en: 'GitHub commits and contributions', id: 'Commit dan kontribusi GitHub' })}
-        className="relative overflow-x-clip w-full bg-[var(--bg-page)] pt-20 sm:pt-28 pb-16 sm:pb-24 lg:pb-28"
+        className="relative overflow-x-clip w-full bg-[var(--bg-page)] pt-14 sm:pt-18 lg:pt-20 pb-4 sm:pb-6"
       >
         <div className="mx-auto max-w-[1360px] px-4 sm:px-8">
           <GitHubActivityCard />
@@ -149,7 +149,7 @@ export function HomePage() {
       <BeyondWorkSection />
 
       {/* Craft Principles: Editorial Typographic Ledger (distinct rhythm from Work cards) */}
-      <section id="craft" data-biome="sea" className="relative w-full bg-[var(--bg-page)] pt-24 sm:pt-32">
+      <section id="craft" data-biome="sea" className="relative w-full bg-[var(--bg-page)] pt-12 sm:pt-16 lg:pt-20">
         <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
           <div className="lg:col-span-4">
@@ -186,9 +186,9 @@ export function HomePage() {
       </section>
 
       {/* Interactive FAQ / Ask Panel */}
-      <section id="faq" data-biome="sea" className="relative w-full bg-[var(--bg-page)] pt-24 sm:pt-32">
+      <section id="faq" data-biome="sea" className="relative w-full bg-[var(--bg-page)] pt-14 sm:pt-18 lg:pt-20">
         <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-8">
-          <div className="mb-8">
+          <div className="mb-6">
             <h2 className="font-display italic font-medium text-6xl leading-[1.02] tracking-tight text-[var(--ink)]">
               {pick({ en: 'Questions & Answers', id: 'Tanya & Jawab' })}
             </h2>
@@ -198,7 +198,7 @@ export function HomePage() {
       </section>
 
       {/* Contact & Visitor Pass Printer */}
-      <section id="contact" data-biome="sea" className="relative w-full bg-[var(--bg-page)] pt-24 sm:pt-32 pb-12 sm:pb-16">
+      <section id="contact" data-biome="sea" className="relative w-full bg-[var(--bg-page)] pt-14 sm:pt-18 lg:pt-20 pb-6 sm:pb-8">
         <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           <div className="lg:col-span-6">

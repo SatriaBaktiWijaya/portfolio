@@ -170,9 +170,9 @@ export function BeyondWorkSection() {
 
       // Orbit geometry: surrounds centered copy on desktop; compact horizontal 3D ring on mobile
       const cx = w / 2;
-      const cy = isDesktop ? h * 0.51 : h * 0.52;
+      const cy = isDesktop ? h * 0.5 : h * 0.52;
       const rx = isDesktop ? Math.min(w * 0.41, 495) : w * 0.39;
-      const ry = isDesktop ? h * 0.31 : h * 0.22;
+      const ry = isDesktop ? h * 0.3 : h * 0.22;
       const baseCardScale = isDesktop ? (w < 1024 ? 0.82 : 1) : 0.62;
 
       // Update orbit angle (drag -> target glide -> smooth momentum -> calm idle drift)
@@ -397,12 +397,12 @@ export function BeyondWorkSection() {
       id="beyond"
       data-biome="forest"
       aria-label={pick({ en: 'Beyond work', id: 'Di luar proyek' })}
-      className="relative overflow-x-clip w-full bg-[var(--bg-page)] pt-12 sm:pt-16 pb-10"
+      className="relative overflow-x-clip w-full bg-[var(--bg-page)] pt-2 sm:pt-3 pb-6"
     >
       <div className="relative z-10 mx-auto w-full max-w-[1320px] px-4 sm:px-8">
-        <div className="relative flex flex-col items-center md:justify-center md:min-h-[700px] lg:min-h-[770px]">
+        <div className="relative flex flex-col items-center md:justify-center md:min-h-[580px] lg:min-h-[630px]">
         {/* Centered Editorial Copy + Inline Brand-Badge Hyperlinks (z-15: above back arc, clear of front arc) */}
-        <div className="pointer-events-none relative z-[15] mx-auto max-w-[500px] text-center md:-mt-20 lg:-mt-24 px-4 py-4">
+        <div className="pointer-events-none relative z-[15] mx-auto max-w-[500px] text-center md:-mt-10 lg:-mt-14 px-4 py-3">
           <h2
             className="font-display italic font-medium leading-[0.98] tracking-[-0.025em] text-[var(--ink)] flex flex-col items-center"
             style={{ fontSize: 'clamp(3.25rem, 6.8vw, 5.5rem)' }}

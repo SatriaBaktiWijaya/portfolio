@@ -397,7 +397,7 @@ export function GitHubActivityCard() {
       {/* 3D Perspective Floating Sky Island Stage + Organic Asymmetrical Cliff Bottom */}
       <div
         ref={stageRef}
-        className="relative mt-6 sm:mt-8 w-full pt-2 pb-[184px] sm:pb-[220px] lg:pb-[244px]"
+        className="relative mt-5 sm:mt-6 w-full pt-2 pb-[156px] sm:pb-[188px] lg:pb-[208px]"
       >
         {/* 3-Layer Pixel Floating Island: 3D Plateau + Organic Cliff + Detached Fragments + Cloud Wisps */}
         <FloatingIslandCanvas stageRef={stageRef} plateauRef={plateauRef} />

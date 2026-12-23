@@ -415,78 +415,42 @@ export function FloatingIslandCanvas({ stageRef, plateauRef }: FloatingIslandCan
     midCtx.clearRect(0, 0, bw, bh);
 
     if (isDesktop) {
-      // Plane 1 (Farthest & slowest): ghostly distant sky islands + wispy clouds on outer flanks
+      // Plane 1 (Farthest & slowest): ghostly distant sky islands framing lower flanks cleanly
       drawCloudCluster(
         skyCtx,
         [
-          { cx: bw * 0.08, cy: bh * 0.14, rx: 54, ry: 18 },
-          { cx: bw * 0.13, cy: bh * 0.12, rx: 42, ry: 18 },
-          { cx: bw * 0.18, cy: bh * 0.16, rx: 30, ry: 12 },
-        ],
-        pal,
-        'ghost',
-      );
-      drawCloudCluster(
-        skyCtx,
-        [
-          { cx: bw * 0.84, cy: bh * 0.16, rx: 48, ry: 18 },
-          { cx: bw * 0.90, cy: bh * 0.14, rx: 60, ry: 18 },
-        ],
-        pal,
-        'ghost',
-      );
-      drawCloudCluster(
-        skyCtx,
-        [
-          { cx: bw * 0.12, cy: bh * 0.84, rx: 60, ry: 18 },
-          { cx: bw * 0.19, cy: bh * 0.82, rx: 42, ry: 12 },
+          { cx: bw * 0.11, cy: bh * 0.80, rx: 54, ry: 18 },
+          { cx: bw * 0.18, cy: bh * 0.78, rx: 36, ry: 12 },
         ],
         pal,
         'ghost',
       );
 
-      // Far-left high floating island silhouette (with tiny spire echo of Sky Kingdom)
-      drawDistantIslandSilhouette(skyCtx, bw * 0.075, bh * 0.25, 102, 54, pal, 'far', true);
-      // Far-right mid-high floating island silhouette
-      drawDistantIslandSilhouette(skyCtx, bw * 0.925, bh * 0.28, 84, 42, pal, 'far', false);
+      // Far-left floating island silhouette (with tiny spire echo of Sky Kingdom)
+      drawDistantIslandSilhouette(skyCtx, bw * 0.075, bh * 0.18, 96, 48, pal, 'far', true);
+      // Far-right floating island silhouette
+      drawDistantIslandSilhouette(skyCtx, bw * 0.925, bh * 0.22, 84, 42, pal, 'far', false);
       // Far-right lower trailing island shadow
-      drawDistantIslandSilhouette(skyCtx, bw * 0.90, bh * 0.78, 72, 36, pal, 'far', false);
+      drawDistantIslandSilhouette(skyCtx, bw * 0.90, bh * 0.76, 72, 36, pal, 'far', false);
 
       // Plane 2 (Mid-far): slightly clearer distant island silhouettes + pebbles & soft clouds
-      drawDistantIslandSilhouette(midCtx, bw * 0.085, bh * 0.56, 84, 42, pal, 'mid', false);
-      drawDistantIslandSilhouette(midCtx, bw * 0.045, bh * 0.65, 36, 18, pal, 'far', false);
+      drawDistantIslandSilhouette(midCtx, bw * 0.085, bh * 0.50, 84, 42, pal, 'mid', false);
+      drawDistantIslandSilhouette(midCtx, bw * 0.045, bh * 0.60, 36, 18, pal, 'far', false);
 
-      drawDistantIslandSilhouette(midCtx, bw * 0.915, bh * 0.52, 96, 48, pal, 'mid', true);
-      drawDistantIslandSilhouette(midCtx, bw * 0.955, bh * 0.64, 36, 18, pal, 'far', false);
+      drawDistantIslandSilhouette(midCtx, bw * 0.915, bh * 0.48, 96, 48, pal, 'mid', true);
+      drawDistantIslandSilhouette(midCtx, bw * 0.955, bh * 0.60, 36, 18, pal, 'far', false);
 
       drawCloudCluster(
         midCtx,
         [
-          { cx: bw * 0.79, cy: bh * 0.85, rx: 48, ry: 12 },
-          { cx: bw * 0.85, cy: bh * 0.83, rx: 42, ry: 18 },
+          { cx: bw * 0.79, cy: bh * 0.84, rx: 48, ry: 12 },
+          { cx: bw * 0.85, cy: bh * 0.82, rx: 42, ry: 18 },
         ],
         pal,
         'ghost',
       );
     } else {
-      // Tablet / Mobile compact outer atmospheric silhouettes (zero clutter over heatmap)
-      drawCloudCluster(
-        skyCtx,
-        [
-          { cx: bw * 0.14, cy: bh * 0.08, rx: 42, ry: 12 },
-          { cx: bw * 0.22, cy: bh * 0.09, rx: 30, ry: 12 },
-        ],
-        pal,
-        'ghost',
-      );
-      drawCloudCluster(
-        skyCtx,
-        [
-          { cx: bw * 0.84, cy: bh * 0.11, rx: 42, ry: 12 },
-        ],
-        pal,
-        'ghost',
-      );
+      // Tablet / Mobile compact lower silhouettes (pure clean white sky above)
       drawDistantIslandSilhouette(midCtx, bw * 0.14, bh * 0.86, 66, 30, pal, 'mid', false);
       drawDistantIslandSilhouette(midCtx, bw * 0.88, bh * 0.82, 54, 24, pal, 'far', true);
     }
@@ -731,10 +695,10 @@ export function FloatingIslandCanvas({ stageRef, plateauRef }: FloatingIslandCan
 
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 select-none">
-      {/* Full-bleed atmospheric distant floating islands & drifting clouds backdrop */}
+      {/* Full-bleed atmospheric distant floating islands & lower clouds (kept strictly below stats strip) */}
       <div
         ref={skyBackdropRef}
-        className="pointer-events-none absolute left-1/2 -top-44 sm:-top-56 -bottom-16 w-screen max-w-[1920px] -translate-x-1/2"
+        className="pointer-events-none absolute left-1/2 top-0 -bottom-12 w-screen max-w-[1920px] -translate-x-1/2"
       >
         {/* Plane 1: Farthest floating island silhouettes & wispy sky clouds */}
         <div ref={skyWrapRef} className="pointer-events-none absolute inset-0">
