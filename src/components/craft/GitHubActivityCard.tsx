@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { useLang } from '@/context/LangContext';
 import {
@@ -8,6 +8,7 @@ import {
 } from '@/data/githubSnapshot';
 import { emitKnightPatrol } from '@/data/pixelWorld';
 import { KnightTrainingCamp } from './KnightTrainingCamp';
+import { FloatingIslandCanvas } from './FloatingIslandUnderside';
 
 interface ContributionDay {
   date: string;
@@ -27,14 +28,32 @@ interface TooltipState {
   day: ContributionDay;
   x: number;
   y: number;
+  isPeak: boolean;
 }
 
+// Harmonious 5-step Sky-to-Twilight Blue ramp (zero harsh solid black)
 const LEVEL_COLORS: Record<0 | 1 | 2 | 3 | 4, string> = {
-  0: 'var(--bg-subtle)',
+  0: '#eef5fb',
   1: 'var(--sky-pale)',
   2: 'var(--sky-mid)',
   3: 'var(--sky-deep)',
-  4: 'var(--ink)',
+  4: 'var(--sky-twilight)',
+};
+
+const TILE_LIFT: Record<0 | 1 | 2 | 3 | 4, string> = {
+  0: '0px',
+  1: '-1px',
+  2: '-2px',
+  3: '-3px',
+  4: '-4px',
+};
+
+const TILE_SHADOWS: Record<0 | 1 | 2 | 3 | 4, string> = {
+  0: 'inset 0 0 0 1px rgba(11, 46, 89, 0.11)',
+  1: '0 2px 0 var(--sky-mid), inset 0 1px 0 rgba(255, 255, 255, 0.85)',
+  2: '0 3px 0 var(--sky-deep), inset 0 1px 0 rgba(255, 255, 255, 0.45)',
+  3: '0 4px 0 var(--sky-twilight), inset 0 1px 0 rgba(188, 230, 255, 0.55)',
+  4: '0 5px 0 color-mix(in srgb, var(--sky-twilight) 65%, #040c18), inset 0 1px 0 rgba(188, 230, 255, 0.35)',
 };
 
 const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -45,19 +64,12 @@ function parseUtcDate(iso: string): Date {
   return new Date(Date.UTC(y, (m || 1) - 1, d || 1));
 }
 
-function formatDayLabel(iso: string, lang: 'en' | 'id'): string {
-  const dt = parseUtcDate(iso);
-  const months = lang === 'id' ? MONTHS_ID : MONTHS_EN;
-  const day = dt.getUTCDate();
-  const mon = months[dt.getUTCMonth()];
-  const yr = dt.getUTCFullYear();
-  return lang === 'id' ? `${day} ${mon} ${yr}` : `${mon} ${day}, ${yr}`;
-}
-
 function formatShortDate(iso: string, lang: 'en' | 'id'): string {
   const dt = parseUtcDate(iso);
   const months = lang === 'id' ? MONTHS_ID : MONTHS_EN;
-  return `${months[dt.getUTCMonth()]} ${dt.getUTCDate()}`;
+  return lang === 'id'
+    ? `${dt.getUTCDate()} ${months[dt.getUTCMonth()]}`
+    : `${months[dt.getUTCMonth()]} ${dt.getUTCDate()}`;
 }
 
 function tuplesToDays(tuples: ContributionTuple[]): ContributionDay[] {
@@ -74,7 +86,10 @@ function clampLevel(lvl: number): 0 | 1 | 2 | 3 | 4 {
 
 export function GitHubActivityCard() {
   const { lang, pick } = useLang();
-  const heatmapWrapRef = useRef<HTMLDivElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const plateauRef = useRef<HTMLDivElement | null>(null);
+  const scrollWrapRef = useRef<HTMLDivElement | null>(null);
+
   const [days, setDays] = useState<ContributionDay[]>(() =>
     tuplesToDays(GITHUB_CONTRIBUTIONS_SNAPSHOT),
   );
@@ -106,37 +121,7 @@ export function GitHubActivityCard() {
     return () => controller.abort();
   }, []);
 
-  const handleInspect = (cell: ContributionDay, target: HTMLButtonElement) => {
-    const wrap = heatmapWrapRef.current;
-    if (!wrap) return;
-    const cellRect = target.getBoundingClientRect();
-    const wrapRect = wrap.getBoundingClientRect();
-    const rawX = cellRect.left - wrapRect.left + cellRect.width / 2;
-    const clampedX = Math.min(Math.max(rawX, 92), Math.max(92, wrapRect.width - 92));
-    const y = cellRect.top - wrapRect.top - 10;
-    setTooltip({ day: cell, x: clampedX, y });
-    setTooltipOpen(true);
-  };
-
-  const handleClearInspect = () => {
-    setTooltipOpen(false);
-  };
-
-  const handleSelectCell = (
-    cell: ContributionDay,
-    target: HTMLButtonElement,
-    weekIndex: number,
-  ) => {
-    setSelectedDate((prev) => (prev === cell.date ? null : cell.date));
-    const cellRect = target.getBoundingClientRect();
-    emitKnightPatrol({
-      clientX: cellRect.left + cellRect.width / 2,
-      clientY: cellRect.top,
-      weekIndex,
-    });
-  };
-
-  // Build Sunday-aligned weekly columns + month labels + telemetry stats
+  // Build Sunday-aligned weekly columns + accurate month labels (including Jan) + telemetry stats
   const { weeks, monthLabels, totalCount, currentStreak, bestDay } = useMemo(() => {
     const sorted = [...days].sort((a, b) => a.date.localeCompare(b.date));
     const total = sorted.reduce((acc, d) => acc + d.count, 0);
@@ -172,16 +157,30 @@ export function GitHubActivityCard() {
 
     const months = lang === 'id' ? MONTHS_ID : MONTHS_EN;
     const labels: Array<{ colIndex: number; label: string }> = [];
-    let lastMonth = -1;
+
     cols.forEach((col, colIndex) => {
-      const firstValid = col.find((c): c is ContributionDay => c !== null);
-      if (!firstValid) return;
-      const m = parseUtcDate(firstValid.date).getUTCMonth();
-      if (m !== lastMonth) {
-        if (labels.length === 0 || colIndex - labels[labels.length - 1].colIndex >= 3) {
-          labels.push({ colIndex, label: months[m] });
+      if (colIndex === 0) {
+        const firstValid = col.find((c): c is ContributionDay => c !== null);
+        if (firstValid) {
+          const m = parseUtcDate(firstValid.date).getUTCMonth();
+          labels.push({ colIndex: 0, label: months[m] });
         }
-        lastMonth = m;
+        return;
+      }
+
+      const firstOfMonth = col.find(
+        (c): c is ContributionDay => c !== null && parseUtcDate(c.date).getUTCDate() === 1,
+      );
+      if (!firstOfMonth) return;
+
+      const m = parseUtcDate(firstOfMonth.date).getUTCMonth();
+      const prev = labels[labels.length - 1];
+      if (!prev) {
+        labels.push({ colIndex, label: months[m] });
+      } else if (colIndex - prev.colIndex >= 2) {
+        labels.push({ colIndex, label: months[m] });
+      } else if (prev.colIndex === 0) {
+        labels[0] = { colIndex, label: months[m] };
       }
     });
 
@@ -194,13 +193,51 @@ export function GitHubActivityCard() {
     };
   }, [days, lang]);
 
+  // On narrow viewports where the grid scrolls horizontally, start on the most recent months (Oct–Dec)
+  useEffect(() => {
+    const el = scrollWrapRef.current;
+    if (!el) return;
+    if (el.scrollWidth > el.clientWidth) {
+      el.scrollLeft = el.scrollWidth - el.clientWidth;
+    }
+  }, [weeks.length]);
+
+  const handleInspect = (cell: ContributionDay, target: HTMLButtonElement) => {
+    const wrap = plateauRef.current;
+    if (!wrap) return;
+    const cellRect = target.getBoundingClientRect();
+    const wrapRect = wrap.getBoundingClientRect();
+    const rawX = cellRect.left - wrapRect.left + cellRect.width / 2;
+    const clampedX = Math.min(Math.max(rawX, 100), Math.max(100, wrapRect.width - 100));
+    const y = cellRect.top - wrapRect.top - 10;
+    const isPeak = Boolean(bestDay && bestDay.count > 0 && cell.date === bestDay.date);
+    setTooltip({ day: cell, x: clampedX, y, isPeak });
+    setTooltipOpen(true);
+  };
+
+  const handleClearInspect = () => {
+    setTooltipOpen(false);
+  };
+
+  const handleSelectCell = (
+    cell: ContributionDay,
+    target: HTMLButtonElement,
+    weekIndex: number,
+  ) => {
+    setSelectedDate((prev) => (prev === cell.date ? null : cell.date));
+    const cellRect = target.getBoundingClientRect();
+    emitKnightPatrol({
+      clientX: cellRect.left + cellRect.width / 2,
+      clientY: cellRect.top,
+      weekIndex,
+    });
+  };
+
   return (
     <div className="relative">
-      <KnightTrainingCamp currentStreak={currentStreak} />
-
-      <div className="relative overflow-hidden rounded-[28px] border border-[var(--line-faded)] bg-white p-6 sm:p-10 lg:p-12 shadow-[0_12px_40px_rgba(11,13,16,0.04)]">
-        {/* Header row */}
-        <div className="relative z-10 flex flex-wrap items-end justify-between gap-4">
+      {/* Clean Editorial Header & Telemetry Stats aligned above the Floating Island */}
+      <div className="mx-auto max-w-[1160px]">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <h2 className="font-display italic font-medium text-4xl sm:text-6xl leading-[1.02] tracking-tight text-[var(--ink)]">
             {pick({ en: 'Shipping in public.', id: 'Konsisten menulis kode.' })}
           </h2>
@@ -216,8 +253,7 @@ export function GitHubActivityCard() {
           </a>
         </div>
 
-        {/* Telemetry metrics row */}
-        <div className="relative z-10 mt-7 grid grid-cols-3 gap-4 sm:gap-8 border-y border-[var(--line-faded)] py-5">
+        <div className="mt-6 grid grid-cols-3 gap-4 sm:gap-10 border-y border-[var(--line-faded)] py-4 sm:py-5">
           <div>
             <span className="block font-mono-tech text-xs uppercase tracking-wider text-[var(--ink-faint)]">
               {pick({ en: 'Last 12 months', id: '12 bulan terakhir' })}
@@ -253,14 +289,30 @@ export function GitHubActivityCard() {
             </span>
           </div>
         </div>
+      </div>
 
-        {/* 52-Week Contribution Heatmap */}
-        <div ref={heatmapWrapRef} className="relative z-10 mt-7">
+      {/* 3D Perspective Floating Sky Island Stage + Organic Asymmetrical Cliff Bottom */}
+      <div
+        ref={stageRef}
+        className="relative mt-6 sm:mt-8 w-full pt-2 pb-[184px] sm:pb-[220px] lg:pb-[244px]"
+      >
+        {/* 3-Layer Pixel Floating Island: 3D Plateau + Organic Cliff + Detached Fragments + Cloud Wisps */}
+        <FloatingIslandCanvas stageRef={stageRef} plateauRef={plateauRef} />
+
+        {/* Grounded Sky-Blue Knight Training Camp patrolling on the island's back ridge */}
+        <KnightTrainingCamp currentStreak={currentStreak} />
+
+        {/* 3D Perspective Contribution Ground inlaid onto the island's clean white plateau */}
+        <div
+          ref={plateauRef}
+          className="relative z-20 mx-auto w-[92%] sm:w-[86%] lg:w-[80%] pt-3 pb-3 px-2 sm:px-5"
+        >
+          {/* Upright 2D Tooltip (kept outside rotated 3D plane so text stays razor sharp) */}
           {tooltip && (
             <div
               role="tooltip"
               aria-hidden={!tooltipOpen}
-              className="gh-tooltip absolute left-0 top-0 z-30 whitespace-nowrap rounded-lg bg-[#0b0d10] px-2.5 py-1.5 font-mono-tech text-xs text-white shadow-[0_8px_24px_rgba(11,13,16,0.18)] tabular-nums"
+              className="gh-tooltip absolute left-0 top-0 z-30 whitespace-nowrap rounded-md bg-[var(--sky-twilight)] px-3 py-1.5 font-mono-tech text-xs text-white shadow-[0_6px_18px_rgba(11,46,89,0.22)] tabular-nums"
               style={{
                 opacity: tooltipOpen ? 1 : 0,
                 transform: tooltipOpen
@@ -268,105 +320,135 @@ export function GitHubActivityCard() {
                   : `translate3d(${tooltip.x.toFixed(1)}px, ${(tooltip.y + 3).toFixed(1)}px, 0) translate(-50%, -100%)`,
               }}
             >
-              <span className="font-semibold text-[var(--sky-pale)]">{tooltip.day.count}</span>{' '}
+              <span className="font-medium text-[var(--sky-pale)]">
+                {formatShortDate(tooltip.day.date, lang)}
+              </span>{' '}
+              —{' '}
+              <span className="font-semibold text-white">{tooltip.day.count}</span>{' '}
               {pick({
                 en: tooltip.day.count === 1 ? 'contribution' : 'contributions',
                 id: 'kontribusi',
-              })}{' '}
-              · {formatDayLabel(tooltip.day.date, lang)}
+              })}
+              {tooltip.isPeak && (
+                <span className="ml-2 rounded bg-white/15 px-1.5 py-0.5 text-[10px] font-medium text-[var(--sky-pale)]">
+                  ★ {pick({ en: 'Peak day', id: 'Hari terpadat' })}
+                </span>
+              )}
             </div>
           )}
 
-          <div className="no-scrollbar overflow-x-auto px-1 py-1.5">
-            <div className="min-w-[600px] md:min-w-0">
-              {/* Month labels aligned to week columns */}
-              <div className="relative mb-2 ml-8 h-4">
-                {monthLabels.map((m) => (
-                  <span
-                    key={`${m.colIndex}-${m.label}`}
-                    className="absolute top-0 font-mono-tech text-xs text-[var(--ink-faint)]"
-                    style={{ left: `${(m.colIndex / Math.max(1, weeks.length)) * 100}%` }}
-                  >
-                    {m.label}
-                  </span>
-                ))}
-              </div>
-
-              <div className="flex items-stretch gap-2">
-                {/* Day-of-week markers */}
-                <div className="grid grid-rows-7 gap-[3px] w-6 shrink-0 font-mono-tech text-xs text-[var(--ink-faint)] leading-none">
-                  <span />
-                  <span className="self-center">{lang === 'id' ? 'Sen' : 'Mon'}</span>
-                  <span />
-                  <span className="self-center">{lang === 'id' ? 'Rab' : 'Wed'}</span>
-                  <span />
-                  <span className="self-center">{lang === 'id' ? 'Jum' : 'Fri'}</span>
-                  <span />
+          <div ref={scrollWrapRef} className="no-scrollbar overflow-x-auto px-1 pt-1 pb-2">
+            <div className="gh-island-perspective min-w-[640px] lg:min-w-0">
+              <div className="gh-island-plane">
+                {/* Month labels aligned accurately over the week columns */}
+                <div className="flex items-center gap-2 mb-2">
+                  <div className="w-8 sm:w-9 shrink-0" aria-hidden="true" />
+                  <div className="relative flex-1 h-4">
+                    {monthLabels.map((m) => (
+                      <span
+                        key={`${m.colIndex}-${m.label}`}
+                        className="absolute top-0 font-mono-tech text-[11px] font-medium text-[var(--ink-muted)]"
+                        style={{ left: `${(m.colIndex / Math.max(1, weeks.length)) * 100}%` }}
+                      >
+                        {m.label}
+                      </span>
+                    ))}
+                  </div>
                 </div>
 
-                {/* Clean 52-week grid */}
-                <div
-                  className="grid flex-1 gap-[3px]"
-                  style={{ gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))` }}
-                  onMouseLeave={handleClearInspect}
-                >
-                  {weeks.map((col, wIdx) => (
-                    <div key={wIdx} className="grid grid-rows-7 gap-[3px]">
-                      {col.map((cell, dIdx) => {
-                        if (!cell) {
-                          return (
-                            <span key={dIdx} className="aspect-square w-full" aria-hidden="true" />
-                          );
-                        }
-                        const isSelected = selectedDate === cell.date;
-                        const label = `${cell.count} ${pick({
-                          en: cell.count === 1 ? 'contribution' : 'contributions',
-                          id: 'kontribusi',
-                        })} · ${formatDayLabel(cell.date, lang)}`;
+                <div className="flex items-stretch gap-2 py-1 px-0.5">
+                  {/* Day-of-week markers with generous left room & crisp contrast */}
+                  <div className="grid grid-rows-7 gap-[4px] w-8 sm:w-9 pr-2 shrink-0 text-right font-mono-tech text-[11px] font-medium text-[var(--ink-muted)] leading-none">
+                    <span />
+                    <span className="self-center">{lang === 'id' ? 'Sen' : 'Mon'}</span>
+                    <span />
+                    <span className="self-center">{lang === 'id' ? 'Rab' : 'Wed'}</span>
+                    <span />
+                    <span className="self-center">{lang === 'id' ? 'Jum' : 'Fri'}</span>
+                    <span />
+                  </div>
 
-                        return (
-                          <button
-                            key={cell.date}
-                            type="button"
-                            aria-label={label}
-                            aria-pressed={isSelected}
-                            onMouseEnter={(e) => handleInspect(cell, e.currentTarget)}
-                            onFocus={(e) => handleInspect(cell, e.currentTarget)}
-                            onBlur={handleClearInspect}
-                            onClick={(e) => handleSelectCell(cell, e.currentTarget, wIdx)}
-                            className={`gh-cell aspect-square w-full rounded-[3px] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--sky-deep)] ${
-                              isSelected ? 'is-selected' : ''
-                            }`}
-                            style={{
-                              backgroundColor: LEVEL_COLORS[cell.level],
-                              boxShadow: isSelected
-                                ? '0 0 0 1.5px var(--ink)'
-                                : cell.level === 0
-                                  ? 'inset 0 0 0 1px rgba(11, 13, 16, 0.06)'
-                                  : 'none',
-                            }}
-                          />
-                        );
-                      })}
-                    </div>
-                  ))}
+                  {/* 52-week 3D extruded pixel terrain tiles */}
+                  <div
+                    className="grid flex-1 gap-[4px]"
+                    style={{ gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))` }}
+                    onMouseLeave={handleClearInspect}
+                  >
+                    {weeks.map((col, wIdx) => (
+                      <div key={wIdx} className="grid grid-rows-7 gap-[4px]">
+                        {col.map((cell, dIdx) => {
+                          if (!cell) {
+                            return (
+                              <span key={dIdx} className="aspect-square w-full" aria-hidden="true" />
+                            );
+                          }
+
+                          const isSelected = selectedDate === cell.date;
+                          const isPeakDay = Boolean(
+                            bestDay && bestDay.count > 0 && cell.date === bestDay.date,
+                          );
+                          const label = `${formatShortDate(cell.date, lang)} — ${cell.count} ${pick({
+                            en: cell.count === 1 ? 'contribution' : 'contributions',
+                            id: 'kontribusi',
+                          })}${isPeakDay ? ` (${pick({ en: 'Peak day', id: 'Hari terpadat' })})` : ''}`;
+
+                          const baseShadow = TILE_SHADOWS[cell.level];
+                          const boxShadow = isSelected
+                            ? `0 0 0 1.5px var(--sky-twilight), ${baseShadow}`
+                            : isPeakDay
+                              ? `0 0 0 1.5px #ffffff, 0 0 0 3px var(--sky-deep), ${baseShadow}`
+                              : baseShadow;
+
+                          const tileStyle = {
+                            '--tile-lift': TILE_LIFT[cell.level],
+                            backgroundColor: LEVEL_COLORS[cell.level],
+                            boxShadow,
+                          } as CSSProperties;
+
+                          return (
+                            <button
+                              key={cell.date}
+                              type="button"
+                              aria-label={label}
+                              aria-pressed={isSelected}
+                              onMouseEnter={(e) => handleInspect(cell, e.currentTarget)}
+                              onFocus={(e) => handleInspect(cell, e.currentTarget)}
+                              onBlur={handleClearInspect}
+                              onClick={(e) => handleSelectCell(cell, e.currentTarget, wIdx)}
+                              className={`gh-cell aspect-square w-full rounded-[2px] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--sky-deep)] ${
+                                isSelected ? 'is-selected' : ''
+                              }`}
+                              style={tileStyle}
+                            >
+                              {isPeakDay && (
+                                <span
+                                  aria-hidden="true"
+                                  className="pointer-events-none absolute -top-[6px] left-1/2 h-[3px] w-[3px] -translate-x-1/2 bg-[var(--sky-deep)]"
+                                />
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Clean right-aligned legend */}
-          <div className="mt-3 flex justify-end font-mono-tech text-xs">
-            <div className="inline-flex items-center gap-1.5 text-[var(--ink-faint)]">
+          {/* 3D Legend strictly synced with grid colors & flush with the right edge */}
+          <div className="mt-2 flex justify-end font-mono-tech text-xs">
+            <div className="inline-flex items-center gap-1.5 text-[var(--ink-muted)]">
               <span>{pick({ en: 'Less', id: 'Sedikit' })}</span>
               {([0, 1, 2, 3, 4] as const).map((lvl) => (
                 <span
                   key={lvl}
                   aria-hidden="true"
-                  className="inline-block h-3 w-3 rounded-[3px]"
+                  className="inline-block h-3 w-3 rounded-[2px]"
                   style={{
                     backgroundColor: LEVEL_COLORS[lvl],
-                    boxShadow: lvl === 0 ? 'inset 0 0 0 1px rgba(11, 13, 16, 0.08)' : 'none',
+                    boxShadow: TILE_SHADOWS[lvl],
                   }}
                 />
               ))}

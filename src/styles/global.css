@@ -35,6 +35,7 @@
   --sky-deep: #0099ff;
   --sky-mid: #57c1ff;
   --sky-pale: #bce6ff;
+  --sky-twilight: #0b2e59;
 
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-card: cubic-bezier(0.77, 0, 0.175, 1);
@@ -44,12 +45,14 @@ html[data-ink="cobalt"] {
   --sky-deep: #2563eb;
   --sky-mid: #60a5fa;
   --sky-pale: #dbeafe;
+  --sky-twilight: #172554;
 }
 
 html[data-ink="teal"] {
   --sky-deep: #0284c7;
   --sky-mid: #38bdf8;
   --sky-pale: #bae6fd;
+  --sky-twilight: #082f49;
 }
 
 @layer base {
@@ -288,23 +291,74 @@ html[data-ink="teal"] {
   animation-delay: var(--float-delay, 0s);
 }
 
-/* GitHub Activity Heatmap: calm, crisp cell hover & tooltip */
+/* GitHub Activity Heatmap: 3D perspective ground, extruded pixel tiles & ambient island motion */
+.gh-island-perspective {
+  perspective: 820px;
+  perspective-origin: 50% 24%;
+}
+
+.gh-island-plane {
+  transform: rotateX(22deg);
+  transform-origin: 50% 42%;
+}
+
+@media (min-width: 768px) {
+  .gh-island-perspective {
+    perspective: 940px;
+    perspective-origin: 50% 22%;
+  }
+
+  .gh-island-plane {
+    transform: rotateX(34deg);
+    transform-origin: 50% 44%;
+  }
+}
+
 .gh-cell {
   position: relative;
+  transform: translateY(var(--tile-lift, 0px));
   transition: transform 140ms ease-out;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .gh-cell:hover {
     z-index: 10;
-    transform: scale(1.14);
+    transform: translateY(calc(var(--tile-lift, 0px) - 4px)) scale(1.12);
   }
 }
 
 .gh-cell:focus-visible,
 .gh-cell.is-selected {
   z-index: 10;
-  transform: scale(1.14);
+  transform: translateY(calc(var(--tile-lift, 0px) - 4px)) scale(1.12);
+}
+
+@keyframes island-fragment-bob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0);
+  }
+}
+
+@keyframes island-cloud-drift {
+  0%,
+  100% {
+    transform: translate3d(-10px, 0, 0);
+  }
+  50% {
+    transform: translate3d(10px, 0, 0);
+  }
+}
+
+.island-fragment-bob {
+  animation: island-fragment-bob 5.6s ease-in-out infinite;
+}
+
+.island-cloud-drift {
+  animation: island-cloud-drift 15s ease-in-out infinite;
 }
 
 .no-scrollbar {
@@ -349,11 +403,19 @@ html[data-ink="teal"] {
   .work-card-reveal,
   .work-card-arrow,
   .mind-bloom-wash,
-  .mind-bloom-item,
+  .mind-bloom-item {
+    transform: none;
+  }
+
   .gh-cell:hover,
   .gh-cell:focus-visible,
   .gh-cell.is-selected {
-    transform: none;
+    transform: translateY(var(--tile-lift, 0px));
+  }
+
+  .island-fragment-bob,
+  .island-cloud-drift {
+    animation: none;
   }
 
   .mind-bloom-root.is-active .mind-bloom-float {

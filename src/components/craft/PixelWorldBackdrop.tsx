@@ -20,11 +20,6 @@ const PALETTE: Record<string, string> = {
 const BACKDROP_STYLE_ID = 'pixel-world-backdrop-styles';
 
 const BACKDROP_KEYFRAMES_CSS = `
-@keyframes pw-pennant {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  50% { transform: translate3d(1.5px, -0.5px, 0); }
-}
-
 @keyframes pw-firefly-a {
   0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.35; }
   35% { transform: translate3d(6px, -10px, 0); opacity: 0.85; }
@@ -65,10 +60,6 @@ const BACKDROP_KEYFRAMES_CSS = `
   75% { transform: translate3d(42px, 2px, 0); }
 }
 
-.pw-pennant {
-  animation: pw-pennant 2.4s steps(2, end) infinite;
-}
-
 .pw-firefly-a {
   animation: pw-firefly-a 7.2s ease-in-out infinite;
 }
@@ -98,7 +89,6 @@ const BACKDROP_KEYFRAMES_CSS = `
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pw-pennant,
   .pw-firefly-a,
   .pw-firefly-b,
   .pw-beacon,
@@ -270,186 +260,8 @@ function useBackdropParallax(
 }
 
 /* -------------------------------------------------------------------------- */
-/*  1. CASTLE FLANKS BACKDROP (#work)                                         */
+/*  SHARED GROUNDED CREATURE SPRITES (Forest Monkey + Harbor Sailboat)        */
 /* -------------------------------------------------------------------------- */
-
-// 32 x 72 pixel grid: asymmetric left watchtower + stepped curtain wall
-// Main battlement ledge at y = 12 (cols 3..19), lower bastion ledge at y = 44 (cols 16..29)
-const CASTLE_LEFT_ROWS: readonly string[] = [
-  '...........F....................',
-  '...........F....................',
-  '...........F....................',
-  '...........F....................',
-  '...........F....................',
-  '...........F....................',
-  '...........F....................',
-  '...........F....................',
-  '...........F....................',
-  '...........F....................',
-  '...........F....................',
-  '...........F....................',
-  '...FF..FFF..FFF..FF.............',
-  '...FF..FFF..FFF..FF.............',
-  '...PPFFFFFFFFFFFFFL.............',
-  '...PFFFFFFFFFFFFFFL.............',
-  '....PFFFFFFFFFFFFL..............',
-  '....PFFFFFFFFFFFFL..............',
-  '....PFFFFFWWFFFFFL..............',
-  '....PFFFFFWWFFFFFL..............',
-  '....PFFFFFWWFFFFFL..............',
-  '....PFFFFFWWFFFFFL..............',
-  '....PFFFFFFFFFFFFL..............',
-  '....PFFLFFFFFFLFFL..............',
-  '....PFFFFFFFFFFFFL..............',
-  '....PFFFFFFFFFFFFL..............',
-  '....PFFFFMFFFFFFFL..............',
-  '....PFFFFFFFFFFFFL..............',
-  '....PFFWWFFFFWWFFL..............',
-  '....PFFWWFFFFWWFFL..............',
-  '....PFFWWFFFFWWFFL..............',
-  '....PFFFFFFFFFFFFL..............',
-  '....PFFFFFFFFFFFFL..............',
-  '....PFFFFLFFFFFFFL..............',
-  '....PFFFFFFFFFFFFL..............',
-  '....PFFFFFFFFFFFFL..............',
-  '....PFFFFFFFFFFFFL..............',
-  '....PFFLFFFFFFLFFL..............',
-  '....PFFFFFFFFFFFFL..............',
-  '....PFFFFFFFFFFFFL..............',
-  '....PFFFFFWWFFFFFL..............',
-  '....PFFFFFWWFFFFFL..............',
-  '....PFFFFFWWFFFFFL..............',
-  '....PFFFFFFFFFFFFL..............',
-  '....PFFFFFFFFFFFFL.FF..FF..FF...',
-  '....PFFFFFFFFFFFFL.FF..FF..FF...',
-  '....PFFFFFFFFFFFFPPFFFFFFFFFFL..',
-  '....PFFFFFFFFFFFFPFFFFFFFFFFFL..',
-  '....PFFFFFFFFFFFFPFFFFFFFFFFFL..',
-  '....PFFFFFFFFFFFFPFFFFWWFFFFFL..',
-  '....PFFFFFFFFFFFFPFFFFWWFFFFFL..',
-  '....PFFFFFFFFFFFFPFFFFWWFFFFFL..',
-  '....PFFFFFFFFFFFFPFFFFFFFFFFFL..',
-  '....PFFFFFFFFFFFFPFFLFFFFFFLFL..',
-  '....PFFFFFFFFFFFFPFFFFFFFFFFFL..',
-  '....PFFFFFFFFFFFFPFFFFFFFFFFFL..',
-  '....PFFFFFFFFFFFFPFFFFMFFFFFFL..',
-  '....PFFFFFFFFFFFFPFFFFFFFFFFFL..',
-  '....PFFFFFFFFFFFFPFFFFFFFFFFFL..',
-  '....PFFFFFFFFFFFFPFFLFFFFFFLFL..',
-  '....PFFFFFFFFFFFFPFFFFFFFFFFFL..',
-  '....PFFFFFFFFFFFFPFFFFFFFFFFFL..',
-  '....PFFFFFFFFFFFFPFFFFFFFFFFFL..',
-  '....PFFFFFFFFFFFFPFFFFFFFFFFFL..',
-  '....PFFFFFFFFFFFFPFFFFFFFFFFFL..',
-  '....PFFFFFFFFFFFFPFFFFFFFFFFFL..',
-  '....PFFFFFFFFFFFFPFFFFFFFFFFFL..',
-  '....PFFFFFFFFFFFFPFFFFFFFFFFFL..',
-  '....PFFFFFFFFFFFFPFFFFFFFFFFFL..',
-  '....PFFFFFFFFFFFFPFFFFFFFFFFFL..',
-  '....PFFFFFFFFFFFFPFFFFFFFFFFFL..',
-  '....PFFFFFFFFFFFFPFFFFFFFFFFFL..',
-];
-
-// 32 x 72 pixel grid: asymmetric right citadel spire + lower rampart
-// Upper spire battlement ledge at y = 16 (cols 13..28), lower rampart ledge at y = 48 (cols 2..15)
-const CASTLE_RIGHT_ROWS: readonly string[] = [
-  '....................F...........',
-  '....................F...........',
-  '....................F...........',
-  '....................F...........',
-  '....................F...........',
-  '....................F...........',
-  '....................F...........',
-  '....................F...........',
-  '....................F...........',
-  '....................F...........',
-  '....................F...........',
-  '....................F...........',
-  '....................F...........',
-  '....................F...........',
-  '....................F...........',
-  '....................F...........',
-  '.............FF..FFF..FFF..FF...',
-  '.............FF..FFF..FFF..FF...',
-  '.............LFFFFFFFFFFFFFPP...',
-  '.............LFFFFFFFFFFFFFFP...',
-  '..............LFFFFFFFFFFFFP....',
-  '..............LFFFFFFFFFFFFP....',
-  '..............LFFFFWWFFFFFFP....',
-  '..............LFFFFWWFFFFFFP....',
-  '..............LFFFFWWFFFFFFP....',
-  '..............LFFFFWWFFFFFFP....',
-  '..............LFFFFFFFFFFFFP....',
-  '..............LFFLFFFFFFLFFP....',
-  '..............LFFFFFFFFFFFFP....',
-  '..............LFFFFFFFFFFFFP....',
-  '..............LFFFFFFMFFFFFP....',
-  '..............LFFFFFFFFFFFFP....',
-  '..............LFFWWFFFFWWFFP....',
-  '..............LFFWWFFFFWWFFP....',
-  '..............LFFWWFFFFWWFFP....',
-  '..............LFFFFFFFFFFFFP....',
-  '..............LFFFFFFFFFFFFP....',
-  '..............LFFFFFFLFFFFFP....',
-  '..............LFFFFFFFFFFFFP....',
-  '..............LFFFFFFFFFFFFP....',
-  '..............LFFFFFFFFFFFFP....',
-  '..............LFFLFFFFFFLFFP....',
-  '..............LFFFFFFFFFFFFP....',
-  '..............LFFFFFFFFFFFFP....',
-  '..............LFFFFWWFFFFFFP....',
-  '..............LFFFFWWFFFFFFP....',
-  '..............LFFFFWWFFFFFFP....',
-  '..............LFFFFFFFFFFFFP....',
-  '..FF..FF..FF..LFFFFFFFFFFFFP....',
-  '..FF..FF..FF..LFFFFFFFFFFFFP....',
-  '.LFFFFFFFFFFPPFFFFFFFFFFFFFP....',
-  '.LFFFFFFFFFFFPFFFFFFFFFFFFFP....',
-  '.LFFFFFFFFFFFPFFFFFFFFFFFFFP....',
-  '.LFFFFWWFFFFFPFFFFFFFFFFFFFP....',
-  '.LFFFFWWFFFFFPFFFFFFFFFFFFFP....',
-  '.LFFFFWWFFFFFPFFFFFFFFFFFFFP....',
-  '.LFFFFFFFFFFFPFFFFFFFFFFFFFP....',
-  '.LFLFFFFFFLFFPFFFFFFFFFFFFFP....',
-  '.LFFFFFFFFFFFPFFFFFFFFFFFFFP....',
-  '.LFFFFFFFFFFFPFFFFFFFFFFFFFP....',
-  '.LFFFFFFMFFFFPFFFFFFFFFFFFFP....',
-  '.LFFFFFFFFFFFPFFFFFFFFFFFFFP....',
-  '.LFFFFFFFFFFFPFFFFFFFFFFFFFP....',
-  '.LFLFFFFFFLFFPFFFFFFFFFFFFFP....',
-  '.LFFFFFFFFFFFPFFFFFFFFFFFFFP....',
-  '.LFFFFFFFFFFFPFFFFFFFFFFFFFP....',
-  '.LFFFFFFFFFFFPFFFFFFFFFFFFFP....',
-  '.LFFFFFFFFFFFPFFFFFFFFFFFFFP....',
-  '.LFFFFFFFFFFFPFFFFFFFFFFFFFP....',
-  '.LFFFFFFFFFFFPFFFFFFFFFFFFFP....',
-  '.LFFFFFFFFFFFPFFFFFFFFFFFFFP....',
-  '.LFFFFFFFFFFFPFFFFFFFFFFFFFP....',
-];
-
-// Distant faint tower silhouette for subtle depth parallax
-const CASTLE_DISTANT_ROWS: readonly string[] = [
-  '..LL..LL..LL..',
-  '..LL..LL..LL..',
-  '..LLLLLLLLLL..',
-  '...LLLLLLLL...',
-  '...LLLWWLLL...',
-  '...LLLWWLLL...',
-  '...LLLLLLLL...',
-  '...LLLLLLLL...',
-  '...LLLLLLLL...',
-  '...LLLLLLLL...',
-  '...LLLLLLLL...',
-  '...LLLLLLLL...',
-  '...LLLLLLLL...',
-  '...LLLLLLLL...',
-  '...LLLLLLLL...',
-  '...LLLLLLLL...',
-  '...LLLLLLLL...',
-  '...LLLLLLLL...',
-  '...LLLLLLLL...',
-  '...LLLLLLLL...',
-];
 
 // Grounded perched pixel monkey (16x14, 2-frame gentle tail sway)
 const MONKEY_PERCH_A_ROWS: readonly string[] = [
@@ -528,99 +340,6 @@ function PerchedPixelMonkey({ className = '', flip = false }: { className?: stri
         ))}
       </g>
     </svg>
-  );
-}
-
-export function CastleFlanksBackdrop() {
-  const rootRef = useRef<HTMLDivElement | null>(null);
-  const farLayerRef = useRef<HTMLDivElement | null>(null);
-  const nearLayerRef = useRef<HTMLDivElement | null>(null);
-
-  useBackdropParallax(rootRef, [
-    { ref: farLayerRef, speed: 10 },
-    { ref: nearLayerRef, speed: 22 },
-  ]);
-
-  return (
-    <div
-      ref={rootRef}
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 overflow-hidden select-none"
-    >
-      {/* Distant faint castle silhouettes */}
-      <div
-        ref={farLayerRef}
-        className="pointer-events-none absolute inset-0 opacity-[0.28] will-change-transform"
-      >
-        <div className="absolute top-[14%] left-[4%] w-[44px] sm:w-[68px] lg:w-[88px] aspect-[14/20]">
-          <PixelGridSvg rows={CASTLE_DISTANT_ROWS} width={14} height={20} className="h-full w-full" />
-        </div>
-        <div className="absolute top-[24%] right-[4%] w-[44px] sm:w-[68px] lg:w-[88px] aspect-[14/20]">
-          <PixelGridSvg rows={CASTLE_DISTANT_ROWS} width={14} height={20} className="h-full w-full" />
-        </div>
-      </div>
-
-      {/* Primary outer-flank watchtowers + battlements + fluttering --sky-deep pennants */}
-      <div
-        ref={nearLayerRef}
-        className="pointer-events-none absolute inset-0 opacity-[0.34] sm:opacity-[0.42] lg:opacity-[0.46] will-change-transform"
-      >
-        {/* Left Keep Watchtower */}
-        <div className="absolute top-[10%] -left-2 sm:left-0 w-[64px] sm:w-[98px] lg:w-[132px] xl:w-[158px] aspect-[32/72]">
-          <PixelGridSvg rows={CASTLE_LEFT_ROWS} width={32} height={72} className="h-full w-full" />
-          {/* Fluttering Sky-Deep Pennant Flag */}
-          <svg
-            viewBox="0 0 12 6"
-            shapeRendering="crispEdges"
-            className="pw-pennant pointer-events-none absolute top-[1.5%] left-[37.5%] w-[36%] h-auto"
-          >
-            <rect x="0" y="0" width="9" height="1" fill="var(--sky-deep)" />
-            <rect x="0" y="1" width="11" height="1" fill="var(--sky-deep)" />
-            <rect x="0" y="2" width="10" height="1" fill="var(--sky-mid)" />
-            <rect x="0" y="3" width="7" height="1" fill="var(--sky-deep)" />
-            <rect x="0" y="4" width="4" height="1" fill="var(--sky-deep)" />
-          </svg>
-          {/* Grounded Pixel Monkey perched directly on left tower battlement */}
-          <PerchedPixelMonkey className="pointer-events-none absolute top-[9.5%] left-[12%] w-[24%] h-auto opacity-95" />
-          {/* Perch anchors aligned to left tower battlements */}
-          <div
-            data-perch="castle"
-            className="pointer-events-none absolute top-[16.5%] left-[9%] h-2 w-[52%]"
-          />
-          <div
-            data-perch="castle"
-            className="pointer-events-none absolute top-[61%] left-[52%] h-2 w-[42%]"
-          />
-        </div>
-
-        {/* Right Citadel Gatehouse & Spire */}
-        <div className="absolute top-[18%] -right-2 sm:right-0 w-[64px] sm:w-[98px] lg:w-[132px] xl:w-[158px] aspect-[32/72]">
-          <PixelGridSvg rows={CASTLE_RIGHT_ROWS} width={32} height={72} className="h-full w-full" />
-          {/* Fluttering Sky-Deep Swallowtail Banner */}
-          <svg
-            viewBox="0 0 12 6"
-            shapeRendering="crispEdges"
-            className="pw-pennant pointer-events-none absolute top-[2.5%] right-[37.5%] w-[36%] h-auto"
-            style={{ animationDelay: '0.9s' }}
-          >
-            <rect x="3" y="0" width="9" height="1" fill="var(--sky-deep)" />
-            <rect x="1" y="1" width="11" height="1" fill="var(--sky-deep)" />
-            <rect x="2" y="2" width="10" height="1" fill="var(--sky-mid)" />
-            <rect x="5" y="3" width="7" height="1" fill="var(--sky-deep)" />
-            <rect x="8" y="4" width="4" height="1" fill="var(--sky-deep)" />
-          </svg>
-          {/* Perch anchors aligned to right spire & rampart battlements */}
-          <div
-            data-perch="castle"
-            className="pointer-events-none absolute top-[22%] right-[10%] h-2 w-[50%]"
-          />
-          <div
-            data-perch="castle"
-            className="pointer-events-none absolute top-[66.5%] left-[6%] h-2 w-[42%]"
-          />
-        </div>
-      </div>
-    </div>
   );
 }
 
@@ -813,15 +532,15 @@ const FIREFLIES: ReadonlyArray<{
   variant: 'a' | 'b';
   delay: string;
 }> = [
-  { id: 'ff-1', top: '18%', side: 'left', offset: '7%', size: 4, color: 'var(--sky-mid)', variant: 'a', delay: '0s' },
-  { id: 'ff-2', top: '34%', side: 'left', offset: '13%', size: 3, color: 'var(--sky-pale)', variant: 'b', delay: '1.4s' },
-  { id: 'ff-3', top: '56%', side: 'left', offset: '9%', size: 4, color: 'var(--sky-deep)', variant: 'a', delay: '2.6s' },
-  { id: 'ff-4', top: '74%', side: 'left', offset: '5%', size: 3, color: 'var(--sky-mid)', variant: 'b', delay: '0.8s' },
-  { id: 'ff-5', top: '22%', side: 'right', offset: '8%', size: 4, color: 'var(--sky-mid)', variant: 'b', delay: '0.5s' },
-  { id: 'ff-6', top: '42%', side: 'right', offset: '14%', size: 3, color: 'var(--sky-pale)', variant: 'a', delay: '2.1s' },
-  { id: 'ff-7', top: '61%', side: 'right', offset: '10%', size: 4, color: 'var(--sky-deep)', variant: 'b', delay: '3.2s' },
-  { id: 'ff-8', top: '79%', side: 'right', offset: '6%', size: 3, color: 'var(--sky-mid)', variant: 'a', delay: '1.7s' },
-];
+    { id: 'ff-1', top: '18%', side: 'left', offset: '7%', size: 4, color: 'var(--sky-mid)', variant: 'a', delay: '0s' },
+    { id: 'ff-2', top: '34%', side: 'left', offset: '13%', size: 3, color: 'var(--sky-pale)', variant: 'b', delay: '1.4s' },
+    { id: 'ff-3', top: '56%', side: 'left', offset: '9%', size: 4, color: 'var(--sky-deep)', variant: 'a', delay: '2.6s' },
+    { id: 'ff-4', top: '74%', side: 'left', offset: '5%', size: 3, color: 'var(--sky-mid)', variant: 'b', delay: '0.8s' },
+    { id: 'ff-5', top: '22%', side: 'right', offset: '8%', size: 4, color: 'var(--sky-mid)', variant: 'b', delay: '0.5s' },
+    { id: 'ff-6', top: '42%', side: 'right', offset: '14%', size: 3, color: 'var(--sky-pale)', variant: 'a', delay: '2.1s' },
+    { id: 'ff-7', top: '61%', side: 'right', offset: '10%', size: 4, color: 'var(--sky-deep)', variant: 'b', delay: '3.2s' },
+    { id: 'ff-8', top: '79%', side: 'right', offset: '6%', size: 3, color: 'var(--sky-mid)', variant: 'a', delay: '1.7s' },
+  ];
 
 export function ForestFlanksBackdrop() {
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -900,9 +619,8 @@ export function ForestFlanksBackdrop() {
         {FIREFLIES.map((fly) => (
           <span
             key={fly.id}
-            className={`pointer-events-none absolute block ${
-              fly.variant === 'a' ? 'pw-firefly-a' : 'pw-firefly-b'
-            }`}
+            className={`pointer-events-none absolute block ${fly.variant === 'a' ? 'pw-firefly-a' : 'pw-firefly-b'
+              }`}
             style={{
               top: fly.top,
               [fly.side]: fly.offset,

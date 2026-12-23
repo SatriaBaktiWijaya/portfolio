@@ -10,7 +10,9 @@ import { BeyondWorkSection } from '@/components/craft/BeyondWorkSection';
 import { Recording } from '@/components/craft/Recording';
 import { AskPanel } from '@/components/craft/AskPanel';
 import { VisitorPass } from '@/components/craft/VisitorPass';
-import { CastleFlanksBackdrop, CoastToSeaBackdrop } from '@/components/craft/PixelWorldBackdrop';
+import { SkyKingdomTransition } from '@/components/craft/SkyKingdomTransition';
+import { ForestHorizonTransition } from '@/components/craft/ForestHorizonTransition';
+import { SeaHorizonTransition } from '@/components/craft/SeaHorizonTransition';
 import { PageTransition } from '@/components/layout/PageTransition';
 
 export function HomePage() {
@@ -32,10 +34,12 @@ export function HomePage() {
     <PageTransition>
       <ScrollHero />
 
-      {/* Selected Work Showcase: Balanced editorial 2-column 16:10 video gallery with tight gaps */}
-      <section id="work" data-biome="castle" className="relative overflow-x-clip w-full pt-8 sm:pt-12">
-        <CastleFlanksBackdrop />
-        <div className="relative z-10 mx-auto w-full max-w-[1380px] px-6 sm:px-10 lg:px-14">
+      {/* Seamless 3-layer pixel-art floating sky kingdom horizon transition */}
+      <SkyKingdomTransition />
+
+      {/* Selected Work Showcase: Clean pure-white margins so 16:10 project cards keep 100% focus */}
+      <section id="work" data-biome="castle" className="relative w-full bg-[var(--bg-page)] pt-14 sm:pt-20 lg:pt-24">
+        <div className="mx-auto w-full max-w-[1380px] px-6 sm:px-10 lg:px-14">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
             <h2 className="font-display italic font-medium text-6xl leading-[1.02] tracking-tight text-[var(--ink)]">
               {pick({ en: 'Selected Work', id: 'Karya Pilihan' })}
@@ -126,22 +130,26 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Live GitHub Contributions & Recent Commits Showcase */}
+      {/* Floating Sky Island: Live GitHub Contributions & Sky-Kingdom Outpost */}
       <section
         id="github"
         data-biome="camp"
         aria-label={pick({ en: 'GitHub commits and contributions', id: 'Commit dan kontribusi GitHub' })}
-        className="mx-auto max-w-[1280px] px-4 sm:px-8 pt-24 sm:pt-32"
+        className="relative overflow-x-clip w-full bg-[var(--bg-page)] pt-20 sm:pt-28 pb-16 sm:pb-24 lg:pb-28"
       >
-        <GitHubActivityCard />
+        <div className="mx-auto max-w-[1360px] px-4 sm:px-8">
+          <GitHubActivityCard />
+        </div>
       </section>
+
+      {/* Seamless 3-layer pixel-art misty sky forest horizon transition */}
+      <ForestHorizonTransition />
 
       {/* Beyond Work: Depth-layered collage & inline branded community/campus/video links */}
       <BeyondWorkSection />
 
       {/* Craft Principles: Editorial Typographic Ledger (distinct rhythm from Work cards) */}
-      <section id="craft" data-biome="sea" className="relative overflow-x-clip pt-24 sm:pt-32">
-        <CoastToSeaBackdrop variant="cliff" />
+      <section id="craft" data-biome="sea" className="relative w-full bg-[var(--bg-page)] pt-24 sm:pt-32">
         <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
           <div className="lg:col-span-4">
@@ -178,8 +186,7 @@ export function HomePage() {
       </section>
 
       {/* Interactive FAQ / Ask Panel */}
-      <section id="faq" data-biome="sea" className="relative overflow-x-clip pt-24 sm:pt-32">
-        <CoastToSeaBackdrop variant="waves" />
+      <section id="faq" data-biome="sea" className="relative w-full bg-[var(--bg-page)] pt-24 sm:pt-32">
         <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-8">
           <div className="mb-8">
             <h2 className="font-display italic font-medium text-6xl leading-[1.02] tracking-tight text-[var(--ink)]">
@@ -191,8 +198,7 @@ export function HomePage() {
       </section>
 
       {/* Contact & Visitor Pass Printer */}
-      <section id="contact" data-biome="sea" className="relative overflow-x-clip pt-24 sm:pt-32 pb-8">
-        <CoastToSeaBackdrop variant="harbor" />
+      <section id="contact" data-biome="sea" className="relative w-full bg-[var(--bg-page)] pt-24 sm:pt-32 pb-12 sm:pb-16">
         <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           <div className="lg:col-span-6">
@@ -267,6 +273,9 @@ export function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* Seamless 3-layer pixel-art sea, lighthouse & sailboat finale above Footer */}
+      <SeaHorizonTransition />
     </PageTransition>
   );
 }

@@ -7,7 +7,6 @@ import {
   BEYOND_PHOTOS,
   type BeyondLinkItem,
 } from '@/data/beyondWork';
-import { ForestFlanksBackdrop } from '@/components/craft/PixelWorldBackdrop';
 
 const CARD_COUNT = BEYOND_PHOTOS.length;
 const IDLE_SPEED = 0.11; // rad/s (~57s per full orbit)
@@ -393,14 +392,13 @@ export function BeyondWorkSection() {
   const selectedSlot = selectedIdx !== null ? BEYOND_PHOTOS[selectedIdx] : null;
 
   return (
-    <section
+      <section
       ref={sectionRef}
       id="beyond"
       data-biome="forest"
       aria-label={pick({ en: 'Beyond work', id: 'Di luar proyek' })}
-      className="relative overflow-x-clip w-full pt-28 sm:pt-36 pb-10"
+      className="relative overflow-x-clip w-full bg-[var(--bg-page)] pt-12 sm:pt-16 pb-10"
     >
-      <ForestFlanksBackdrop />
       <div className="relative z-10 mx-auto w-full max-w-[1320px] px-4 sm:px-8">
         <div className="relative flex flex-col items-center md:justify-center md:min-h-[700px] lg:min-h-[770px]">
         {/* Centered Editorial Copy + Inline Brand-Badge Hyperlinks (z-15: above back arc, clear of front arc) */}

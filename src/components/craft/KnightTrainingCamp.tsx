@@ -56,46 +56,45 @@ function PixelLayer({ rects }: { rects: PixelRect[] }) {
   );
 }
 
+// Pure Hero Sky-Blue Aerial Perspective Palette (zero black outlines, zero muddy greys)
 const PALETTE: Record<string, string> = {
-  K: 'var(--ink)',
-  F: 'var(--ink-faint)',
   D: 'var(--sky-deep)',
-  S: 'var(--sky-mid)',
+  M: 'var(--sky-mid)',
   P: 'var(--sky-pale)',
   W: '#ffffff',
 };
 
-// Minimal Command Tent (28x20) with static pennant
+// Minimal Sky-Blue Command Tent Silhouette (28x20, 3px native dither unit)
 const TENT_ROWS = [
-  '.............KDDDDD.........',
-  '.............KDDSSDD........',
-  '.............KDDDD..........',
-  '.............K..............',
-  '............KKK.............',
-  '..........KKDDPKK...........',
-  '........KKDDPPDDPKK.........',
-  '.......KDDPPDDPPDDPK........',
-  '.....KKDDPPDDPPDDPPDKK......',
-  '....KDDPPDDPPDDPPDDPPDK.....',
-  '...KKKKKKKKKKKKKKKKKKKKK....',
-  '....KPPDDPPDDPPDDPPDDPK.....',
-  '....KPPDDPKKKKKKKPPDDPK.....',
-  '....KPPDDPKWWWWWKPPDDPK.....',
-  '...FKPPDDPKWPPPWKPPDDPKF....',
-  '..F.KPPDDPKWPPPWKPPDDPK.F...',
-  '.F..KPPDDPKWPPPWKPPDDPK..F..',
-  '.F..KPPDDPKWPPPWKPPDDPK..F..',
-  'F...KPPDDPKWPPPWKPPDDPK...F.',
-  'KKKKKKKKKKKKKKKKKKKKKKKKKKKK',
+  '.............DDDDDD.........',
+  '.............DDMMDD.........',
+  '.............DDDD...........',
+  '.............D..............',
+  '............PMD.............',
+  '..........PMMMMDD...........',
+  '........PMMMPMMDDMD.........',
+  '.......PMMPMMMPMMDD.........',
+  '.....PMMMPMMMPMMMDDDD.......',
+  '....PMMPMMMPMMMPMMMDDD......',
+  '...PMMMMMMMMMMMMMMMDDDD.....',
+  '....PMMPMMMPMMMPMMMDDD......',
+  '....PMMPMMDDDDDDMMMDDD......',
+  '....PMMPMMDWWWWDDMMDDD......',
+  '...PPMMPMMDWPPWDDMMDDDM.....',
+  '..P.PMMPMMDWPPWDDMMDDD.M....',
+  '.P..PMMPMMDWPPWDDMMDDD..M...',
+  '.P..PMMPMMDWPPWDDMMDDD..M...',
+  'P...PMMPMMDWPPWDDMMDDD...M..',
+  'MMMMMMMMMMMMMMMMMMMMMMMMDDDD',
 ];
 
 const CAMPFIRE_BASE_ROWS = [
-  '....KK....KK....',
-  '...KFFK..KFFK...',
-  '..KKFFKKKKFFKK..',
-  '.KFFKKKKKKKKFFK.',
-  'KKFFKFFKKFFKFFKK',
-  '.KKKKKKKKKKKKKK.',
+  '....MM....DD....',
+  '...PMMM..MDDD...',
+  '..PMMMMDDMDDDD..',
+  '.PMMMMMMMMMDDDD.',
+  'MMMMMMMMDDDDDDDD',
+  '.DDDDDDDDDDDDDD.',
 ];
 
 const FLAME_LOW_A = [
@@ -108,10 +107,10 @@ const FLAME_LOW_A = [
   '................',
   '................',
   '................',
-  '.......D........',
-  '......DSD.......',
-  '.....DSPSD......',
-  '.....DWPWD......',
+  '.......M........',
+  '......PMD.......',
+  '.....PMPMD......',
+  '.....MWWMD......',
   '......DDD.......',
 ];
 
@@ -125,10 +124,10 @@ const FLAME_LOW_B = [
   '................',
   '................',
   '................',
-  '........D.......',
-  '......DSD.......',
-  '.....DSPSD......',
-  '.....DWPWD......',
+  '........M.......',
+  '......PMD.......',
+  '.....PMPMD......',
+  '.....MWWMD......',
   '......DDD.......',
 ];
 
@@ -138,13 +137,13 @@ const FLAME_ACTIVE_A = [
   '................',
   '................',
   '................',
-  '.......D........',
-  '......DSD.......',
-  '.....DSSSD......',
-  '.....DSPSD......',
-  '....DSPPSD......',
-  '....DSWWSD......',
-  '....DSWWSD......',
+  '.......M........',
+  '......PMD.......',
+  '.....PMMMD......',
+  '.....PMPMD......',
+  '....PMPPMD......',
+  '....PMWWMD......',
+  '....PMWWMD......',
   '.....DWWWD......',
   '......DDD.......',
 ];
@@ -155,95 +154,95 @@ const FLAME_ACTIVE_B = [
   '................',
   '................',
   '................',
-  '........D.......',
-  '.......DSD......',
-  '.....DSSSD......',
-  '.....DSPSD......',
-  '....DSPPSD......',
-  '....DSWWSD......',
-  '....DSWWSD......',
+  '........M.......',
+  '.......PMD......',
+  '.....PMMMD......',
+  '.....PMPMD......',
+  '....PMPPMD......',
+  '....PMWWMD......',
+  '....PMWWMD......',
   '.....DWWWD......',
   '......DDD.......',
 ];
 
 const DUMMY_ROWS = [
-  '.......KK.......',
-  '......KPPK......',
-  '.....KPPPPK.....',
-  '.....KPKKPK.....',
-  '......KPPK......',
-  '.......KK.......',
-  '..KKKKKKKKKKKK..',
-  '.KFFKPPPPPPKFFK.',
-  '..KKKPPDDPPKKK..',
-  '....KPPDDPPK....',
-  '....KPPWWPPK....',
-  '....KPPDDPPK....',
-  '....KPPPPPPK....',
-  '.....KKKKKK.....',
-  '.......KK.......',
-  '.......KK.......',
-  '.......KK.......',
-  '......KKKK......',
-  '....KKKKKKKK....',
+  '.......PM.......',
+  '......PMPD......',
+  '.....PMMMMD.....',
+  '.....PMDDMD.....',
+  '......PMMD......',
+  '.......MD.......',
+  '..PMMMMMMMMMDD..',
+  '.PMPPMMMMMMDMDD.',
+  '..MMMMPDDPMDDD..',
+  '....PMPDDPMD....',
+  '....PMPWWPMD....',
+  '....PMPDDPMD....',
+  '....PMMMMMMD....',
+  '.....DDDDDD.....',
+  '.......MD.......',
+  '.......MD.......',
+  '.......MD.......',
+  '......MMDD......',
+  '....MMMMDDDD....',
   '................',
 ];
 
-// Grounded Mounted Knight on Horseback (22x16, facing right)
+// Grounded Sky-Blue Silhouette Mounted Knight on Horseback (22x16, facing right)
 const KNIGHT_TROT_A = [
-  '......DDS.............',
-  '.....DDDDKK...........',
-  '......KKKPPK..........',
-  '.....KKKPKWK..........',
-  '....KDDKKKKK..........',
-  '..KKDDDKKPKK....W.....',
-  '.KDDDDDKKKKKKKWWP.....',
-  '.KDDDDKKFFKKKPPK......',
-  '..KKKKKFFFFKKKKK......',
-  '....KKFFFFFFFKKFK.....',
-  '....KFFFFFFFFFKKFK....',
-  '....KFFKKKKKFFK.KK....',
-  '....KFK.....KFK.......',
-  '...KFK.......KFK......',
-  '...KK.........KK......',
+  '......PPM.............',
+  '.....PMMDDD...........',
+  '......PDDPPD..........',
+  '.....PMDPDWD..........',
+  '....PMDDDDDD..........',
+  '..PPMDDDMMPD....W.....',
+  '.PMDDDDDDDDDDDWWP.....',
+  '.PMDDDMMPPMDDPPD......',
+  '..DDDDMMMMMDDDDD......',
+  '....PMMMMMMMMDDMD.....',
+  '....PMMMMMMMMMDDMD....',
+  '....PMMDDDDDMMD.DD....',
+  '....PMD.....PMD.......',
+  '...PMD.......PMD......',
+  '...DD.........DD......',
   '......................',
 ];
 
 const KNIGHT_TROT_B = [
-  '.....DDS..............',
-  '....DDDDKK............',
-  '.....KKKPPK...........',
-  '....KKKPKWK...........',
-  '...KDDKKKKK...........',
-  '.KKDDDKKPKK.....W.....',
-  'KDDDDDKKKKKKKWWP......',
-  '.KDDDDKKFFKKKPPK......',
-  '..KKKKKFFFFKKKKK......',
-  '....KKFFFFFFFKKFK.....',
-  '....KFFFFFFFFFKKFK....',
-  '....KFFKKKKKFFK.KK....',
-  '.....KFK...KFK........',
-  '.....KFK...KFK........',
-  '.....KK.....KK........',
+  '.....PPM..............',
+  '....PMMDDD............',
+  '.....PDDPPD...........',
+  '....PMDPDWD...........',
+  '...PMDDDDDD...........',
+  '.PPMDDDMMPD.....W.....',
+  'PMDDDDDDDDDDDWWP......',
+  '.PMDDDMMPPMDDPPD......',
+  '..DDDDMMMMMDDDDD......',
+  '....PMMMMMMMMDDMD.....',
+  '....PMMMMMMMMMDDMD....',
+  '....PMMDDDDDMMD.DD....',
+  '.....PMD...PMD........',
+  '.....PMD...PMD........',
+  '.....DD.....DD........',
   '......................',
 ];
 
 const KNIGHT_STRIKE = [
-  '.....DDS..............',
-  '....DDDDKK............',
-  '.....KKKPPK...........',
-  '....KKKPKWK...........',
-  '...KDDKKKKK...........',
-  '.KKDDDKKPKKKKKWWWWW...',
-  'KDDDDDKKKKKKKKPPPPWW..',
-  '.KDDDDKKFFKKKKKK......',
-  '..KKKKKFFFFKKKKK......',
-  '....KKFFFFFFFKKFK.....',
-  '....KFFFFFFFFFKKFK....',
-  '....KFFKKKKKFFK.KK....',
-  '...KFK.......KFK......',
-  '..KFK.........KFK.....',
-  '..KK...........KK.....',
+  '.....PPM..............',
+  '....PMMDDD............',
+  '.....PDDPPD...........',
+  '....PMDPDWD...........',
+  '...PMDDDDDD...........',
+  '.PPMDDDMMPDDDDWWWWW...',
+  'PMDDDDDDDDDDDDPPPPWW..',
+  '.PMDDDMMPPMDDDDD......',
+  '..DDDDMMMMMDDDDD......',
+  '....PMMMMMMMMDDMD.....',
+  '....PMMMMMMMMMDDMD....',
+  '....PMMDDDDDMMD.DD....',
+  '...PMD.......PMD......',
+  '..PMD.........PMD.....',
+  '..DD...........DD.....',
   '......................',
 ];
 
@@ -276,7 +275,7 @@ export function KnightTrainingCamp({ currentStreak }: KnightTrainingCampProps) {
     };
   }, [currentStreak]);
 
-  // Grounded rooftop patrol directly on the stone ledge between Tent & Campfire/Dummy
+  // Grounded rooftop patrol directly on the floating island's upper plateau
   useEffect(() => {
     const root = rootRef.current;
     const track = trackRef.current;
@@ -288,9 +287,9 @@ export function KnightTrainingCamp({ currentStreak }: KnightTrainingCampProps) {
     let inView = false;
     let rafId = 0;
 
-    let minX = 76;
+    let minX = 96;
     let maxX = 240;
-    let x = 110;
+    let x = 132;
     let facing: 1 | -1 = 1;
     let mode: 'patrol' | 'inspect' | 'strike' = 'patrol';
     let targetX: number | null = null;
@@ -302,10 +301,9 @@ export function KnightTrainingCamp({ currentStreak }: KnightTrainingCampProps) {
 
     const measureTrack = () => {
       const w = track.clientWidth || 320;
-      const knightW = 48;
-      // Keep knight cleanly between the left tent and right campfire/dummy
-      const leftPad = w < 420 ? 16 : 78;
-      const rightPad = w < 420 ? 96 : 138;
+      const knightW = 66;
+      const leftPad = w < 460 ? 12 : 106;
+      const rightPad = w < 460 ? 112 : 156;
       minX = leftPad;
       maxX = Math.max(minX + 16, w - rightPad - knightW);
       x = Math.min(Math.max(x, minX), maxX);
@@ -359,7 +357,6 @@ export function KnightTrainingCamp({ currentStreak }: KnightTrainingCampProps) {
           mode = 'patrol';
           targetX = null;
         } else {
-          // Strict monotonic direction (12px deadband prevents any left-right jitter)
           if (Math.abs(diff) > 12) {
             facing = diff > 0 ? 1 : -1;
           }
@@ -373,7 +370,6 @@ export function KnightTrainingCamp({ currentStreak }: KnightTrainingCampProps) {
           }
         }
       } else {
-        // Calm steady rooftop patrol from minX to maxX and back
         const speed = 42;
         x += facing * speed * dt;
         if (x >= maxX) {
@@ -411,7 +407,7 @@ export function KnightTrainingCamp({ currentStreak }: KnightTrainingCampProps) {
       const detail = (ev as CustomEvent<KnightPatrolDetail>).detail;
       if (!detail) return;
       const rect = track.getBoundingClientRect();
-      const localX = detail.clientX - rect.left - 24;
+      const localX = detail.clientX - rect.left - 33;
       targetX = Math.min(Math.max(localX, minX), maxX);
       mode = 'inspect';
       pauseUntil = 0;
@@ -495,10 +491,10 @@ export function KnightTrainingCamp({ currentStreak }: KnightTrainingCampProps) {
   return (
     <div
       ref={rootRef}
-      className="relative mx-4 sm:mx-8 -mb-[1px] select-none"
+      className="pointer-events-none relative z-20 mx-auto w-[86%] sm:w-[76%] lg:w-[68%] -mb-3 sm:-mb-5 select-none"
       aria-label={pick({
-        en: 'Knight training camp rooftop silhouette',
-        id: 'Siluet kamp latihan ksatria',
+        en: 'Floating island knight training camp',
+        id: 'Kamp latihan ksatria di atas pulau terbang',
       })}
     >
       <style>{`
@@ -516,24 +512,25 @@ export function KnightTrainingCamp({ currentStreak }: KnightTrainingCampProps) {
         }
       `}</style>
 
-      {/* Rooftop scaffolding track */}
+      {/* Island Back Ridge Track (3px exact native pixel scale, planted on 3D plateau) */}
       <div
         ref={trackRef}
-        className="relative z-10 flex items-end justify-between px-3 sm:px-6 pt-2"
+        className="relative z-10 flex items-end justify-between px-3 sm:px-6 pt-1"
       >
-        {/* Left: Quiet Command Tent (hidden on ultra-narrow <420px so horse has clean room) */}
+        {/* Left: Sky-Blue Command Tent */}
         <svg
-          viewBox="0 0 28 20"
-          width={56}
-          height={40}
+          viewBox="0 0 28 21"
+          width={84}
+          height={63}
           shapeRendering="crispEdges"
           aria-hidden="true"
-          className="hidden min-[420px]:block shrink-0 opacity-85"
+          className="hidden min-[460px]:block shrink-0"
         >
+          <rect x={1} y={20} width={26} height={1} fill="var(--sky-mid)" fillOpacity={0.34} />
           <PixelLayer rects={sprites.tent} />
         </svg>
 
-        {/* Grounded Mounted Knight patrolling along the rooftop scaffolding above commits */}
+        {/* Grounded Mounted Knight patrolling along the island ridge above commits */}
         <div
           ref={knightRef}
           aria-hidden="true"
@@ -542,12 +539,13 @@ export function KnightTrainingCamp({ currentStreak }: KnightTrainingCampProps) {
           style={{ transformOrigin: 'center bottom' }}
         >
           <svg
-            viewBox="0 0 22 16"
-            width={48}
-            height={35}
+            viewBox="0 0 22 17"
+            width={66}
+            height={51}
             shapeRendering="crispEdges"
             className="block"
           >
+            <rect x={3} y={15} width={14} height={1} fill="var(--sky-mid)" fillOpacity={0.36} />
             <g data-pose="a">
               <PixelLayer rects={sprites.knightA} />
             </g>
@@ -560,16 +558,17 @@ export function KnightTrainingCamp({ currentStreak }: KnightTrainingCampProps) {
           </svg>
         </div>
 
-        {/* Right: Quiet Campfire + 1 Clickable Training Dummy */}
-        <div className="ml-auto flex items-end gap-4 opacity-90">
+        {/* Right: Quiet Sky-Blue Campfire + 1 Clickable Training Dummy */}
+        <div className="ml-auto flex items-end gap-3 sm:gap-4">
           <svg
-            viewBox="0 0 16 20"
-            width={32}
-            height={40}
+            viewBox="0 0 16 21"
+            width={48}
+            height={63}
             shapeRendering="crispEdges"
             aria-hidden="true"
             className="shrink-0"
           >
+            <rect x={1} y={20} width={14} height={1} fill="var(--sky-mid)" fillOpacity={0.34} />
             <g className="ktc-flame-a">
               <PixelLayer rects={sprites.flameA} />
             </g>
@@ -587,12 +586,12 @@ export function KnightTrainingCamp({ currentStreak }: KnightTrainingCampProps) {
               en: 'Tap knight training dummy',
               id: 'Ketuk boneka latihan ksatria',
             })}
-            className="rounded px-0.5 pt-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sky-deep)]"
+            className="pointer-events-auto rounded px-0.5 pt-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sky-deep)]"
           >
             <svg
-              viewBox="0 0 16 20"
-              width={32}
-              height={40}
+              viewBox="0 0 16 21"
+              width={48}
+              height={63}
               shapeRendering="crispEdges"
               aria-hidden="true"
               className="origin-bottom transition-transform duration-150 ease-out"
@@ -600,17 +599,12 @@ export function KnightTrainingCamp({ currentStreak }: KnightTrainingCampProps) {
                 transform: tilted ? 'translate3d(2px, 0, 0) rotate(7deg)' : 'translate3d(0, 0, 0)',
               }}
             >
+              <rect x={3} y={19} width={10} height={1} fill="var(--sky-mid)" fillOpacity={0.34} />
               <PixelLayer rects={sprites.dummy} />
             </svg>
           </button>
         </div>
       </div>
-
-      {/* Stepped pixel stone scaffolding ledge bridging onto GitHubActivityCard */}
-      <div
-        aria-hidden="true"
-        className="relative z-10 h-[5px] w-full overflow-hidden rounded-t-[2px] border-x border-t border-[var(--line-faded)] bg-[var(--bg-subtle)]"
-      />
     </div>
   );
 }
