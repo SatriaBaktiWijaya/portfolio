@@ -7,6 +7,8 @@ import {
   BEYOND_PHOTOS,
   type BeyondLinkItem,
 } from '@/data/beyondWork';
+import { emitSnowBurst } from '@/data/pixelWorld';
+import { DITHER, fillBayerRect, readSkyPalette } from './pixelSkyEngine';
 
 const CARD_COUNT = BEYOND_PHOTOS.length;
 const IDLE_SPEED = 0.11; // rad/s (~57s per full orbit)
@@ -75,10 +77,73 @@ function normalizeDeltaAngle(diff: number): number {
   return d;
 }
 
+/**
+ * Full-height continuous Bayer pixel sky behind Beyond Work:
+ * Starts pure white at the top (seamless with #github), then steps organically via
+ * transparent ordered 4x4 Bayer dithering down into solid --sky-pale right where
+ * ForestHorizonTransition's swaying pines begin — zero horizontal cut or seam!
+ */
+function BeyondMistTransition() {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const draw = () => {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (w === 0 || h === 0) return;
+      canvas.width = w;
+      canvas.height = h;
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, w, h);
+
+      const pal = readSkyPalette();
+      // Keep top ~18% pure white for crisp headline & seamless join with #github,
+      // then build aerial sky density organically downward into ForestHorizonTransition.
+      const bands: ReadonlyArray<{ start: number; end: number; ratio: number; alpha: number }> = [
+        { start: 0.14, end: 0.30, ratio: 0.125, alpha: 0.28 },
+        { start: 0.30, end: 0.46, ratio: 0.25, alpha: 0.42 },
+        { start: 0.46, end: 0.62, ratio: 0.375, alpha: 0.62 },
+        { start: 0.62, end: 0.75, ratio: 0.5, alpha: 0.82 },
+        { start: 0.75, end: 0.86, ratio: 0.75, alpha: 0.95 },
+        { start: 0.86, end: 1.0, ratio: 1.0, alpha: 1.0 },
+      ];
+
+      for (const b of bands) {
+        const y0 = Math.floor((h * b.start) / DITHER) * DITHER;
+        const y1 = Math.ceil((h * b.end) / DITHER) * DITHER;
+        if (y1 <= y0) continue;
+        ctx.globalAlpha = b.alpha;
+        fillBayerRect(ctx, 0, y0, w, y1 - y0, null, pal.pale, b.ratio, DITHER);
+      }
+      ctx.globalAlpha = 1;
+    };
+
+    draw();
+    const ro = new ResizeObserver(draw);
+    ro.observe(canvas);
+    return () => ro.disconnect();
+  }, []);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 z-0 h-full w-full select-none"
+      style={{ imageRendering: 'pixelated' }}
+    />
+  );
+}
+
 export function BeyondWorkSection() {
   const { lang, pick } = useLang();
   const sectionRef = useRef<HTMLElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const ctaWrapRef = useRef<HTMLDivElement | null>(null);
   const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   // Imperative animation state (zero React re-renders per frame)
@@ -86,6 +151,8 @@ export function BeyondWorkSection() {
   const velRef = useRef<number>(IDLE_SPEED);
   const targetAngleRef = useRef<number | null>(null);
   const hoveredIdxRef = useRef<number>(-1);
+  const ctaHoveredRef = useRef<boolean>(false);
+  const partProgressRef = useRef<number>(0);
   const hoverBoostRef = useRef<number[]>(Array(CARD_COUNT).fill(0));
   const depthListRef = useRef<number[]>(Array(CARD_COUNT).fill(0.5));
   const tiltRef = useRef<{ x: number; y: number; tx: number; ty: number }>({
@@ -188,7 +255,10 @@ export function BeyondWorkSection() {
           }
         } else {
           const targetVel =
-            prefersReduced || hoveredIdxRef.current !== -1 || lightboxOpenRef.current
+            prefersReduced ||
+            hoveredIdxRef.current !== -1 ||
+            ctaHoveredRef.current ||
+            lightboxOpenRef.current
               ? 0
               : IDLE_SPEED;
           const damp = Math.pow(0.06, dt);
@@ -197,6 +267,16 @@ export function BeyondWorkSection() {
         }
       }
 
+      // Smooth curtain-part progress when hovering / focusing "More about me"
+      const targetPart = ctaHoveredRef.current && !dragRef.current.active ? 1 : 0;
+      const partRate = targetPart ? 8.5 : 6.0;
+      partProgressRef.current +=
+        (targetPart - partProgressRef.current) * Math.min(1, dt * partRate);
+      if (Math.abs(targetPart - partProgressRef.current) < 0.002) {
+        partProgressRef.current = targetPart;
+      }
+      const part = partProgressRef.current;
+
       // Smooth pointer parallax tilt
       const tilt = tiltRef.current;
       const tiltLerp = Math.min(1, dt * 5.5);
@@ -204,6 +284,7 @@ export function BeyondWorkSection() {
       tilt.y += (tilt.ty - tilt.y) * tiltLerp;
 
       const baseAngle = angleRef.current;
+      const clearHalfW = isDesktop ? Math.min(230, w * 0.22) : Math.min(148, w * 0.34);
 
       for (let i = 0; i < CARD_COUNT; i++) {
         const el = cardRefs.current[i];
@@ -219,7 +300,10 @@ export function BeyondWorkSection() {
         depthListRef.current[i] = depth;
 
         // Smooth per-card hover lift & boost
-        const targetBoost = hoveredIdxRef.current === i && !dragRef.current.active ? 1 : 0;
+        const targetBoost =
+          hoveredIdxRef.current === i && !dragRef.current.active && !ctaHoveredRef.current
+            ? 1
+            : 0;
         const curBoost = hoverBoostRef.current[i];
         const boost = curBoost + (targetBoost - curBoost) * Math.min(1, dt * 11);
         hoverBoostRef.current[i] = boost;
@@ -227,13 +311,31 @@ export function BeyondWorkSection() {
         const cardW = slot.width * baseCardScale;
         const cardH = slot.height * baseCardScale;
 
-        const depthScale = 0.6 + depth * 0.42;
-        const finalScale = depthScale * (1 + boost * 0.09);
-
         const parallaxX = tilt.x * (0.25 + depth * 0.9);
         const parallaxY = tilt.y * (0.2 + depth * 0.75);
 
-        const px = cx + cos * rx - cardW / 2 + parallaxX;
+        // Raw horizontal position relative to center
+        const rawRelX = cos * rx + parallaxX;
+        const frontWeight =
+          depth <= 0.32 ? 0 : depth >= 0.52 ? 1 : (depth - 0.32) / 0.2;
+
+        // Monotonic curtain-part mapping: center cards open symmetrically outward past clearHalfW
+        // while keeping neighbors neatly compacted side-by-side without overlapping the CTA button.
+        let partShiftX = 0;
+        if (part > 0.001 && frontWeight > 0) {
+          const absX = Math.abs(rawRelX);
+          const dir = rawRelX >= 0 ? 1 : -1;
+          const packedAbsX = clearHalfW + absX * 0.42;
+          if (packedAbsX > absX) {
+            partShiftX = dir * (packedAbsX - absX) * part * frontWeight;
+          }
+        }
+
+        const depthScale = 0.6 + depth * 0.42;
+        const compactScale = 1 - part * frontWeight * 0.08;
+        const finalScale = depthScale * compactScale * (1 + boost * 0.09);
+
+        const px = cx + rawRelX + partShiftX - cardW / 2;
         const py =
           cy +
           sin * ry +
@@ -334,6 +436,20 @@ export function BeyondWorkSection() {
       tiltRef.current.ty = -ny * 10;
     }
 
+    // Detect pointer hovering over the "More about me" CTA zone even when a front card sweeps across it
+    const ctaEl = ctaWrapRef.current;
+    if (ctaEl && !dragRef.current.active) {
+      const cr = ctaEl.getBoundingClientRect();
+      const pad = 16;
+      const overCta =
+        e.clientX >= cr.left - pad &&
+        e.clientX <= cr.right + pad &&
+        e.clientY >= cr.top - pad &&
+        e.clientY <= cr.bottom + pad;
+      ctaHoveredRef.current = overCta;
+      if (overCta) hoveredIdxRef.current = -1;
+    }
+
     if (!dragRef.current.active || dragRef.current.pointerId !== e.pointerId) return;
     const now = performance.now();
     const dx = e.clientX - dragRef.current.lastX;
@@ -374,11 +490,24 @@ export function BeyondWorkSection() {
     tiltRef.current.tx = 0;
     tiltRef.current.ty = 0;
     hoveredIdxRef.current = -1;
+    ctaHoveredRef.current = false;
   };
 
   const handleCardClick = (index: number) => {
     // Ignore click if user was dragging the orbit
     if (dragRef.current.moved > 6) return;
+
+    // Emit fluttering physics snow burst dropping from this photo card's frosted bottom edge
+    const el = cardRefs.current[index];
+    if (el) {
+      const r = el.getBoundingClientRect();
+      emitSnowBurst({
+        clientX: r.left + r.width / 2,
+        clientY: r.bottom - 2,
+        width: r.width,
+        count: 18,
+      });
+    }
 
     const depth = depthListRef.current[index] ?? 0.5;
     if (depth < 0.45) {
@@ -397,10 +526,13 @@ export function BeyondWorkSection() {
       id="beyond"
       data-biome="forest"
       aria-label={pick({ en: 'Beyond work', id: 'Di luar proyek' })}
-      className="relative overflow-x-clip w-full bg-[var(--bg-page)] pt-2 sm:pt-3 pb-6"
+      className="relative w-full bg-transparent pt-2 sm:pt-3 pb-0"
     >
+      {/* Continuous full-height Bayer pixel sky fading seamlessly down into ForestHorizonTransition */}
+      <BeyondMistTransition />
+
       <div className="relative z-10 mx-auto w-full max-w-[1320px] px-4 sm:px-8">
-        <div className="relative flex flex-col items-center md:justify-center md:min-h-[580px] lg:min-h-[630px]">
+        <div className="relative flex flex-col items-center md:justify-center md:min-h-[550px] lg:min-h-[590px]">
         {/* Centered Editorial Copy + Inline Brand-Badge Hyperlinks (z-15: above back arc, clear of front arc) */}
         <div className="pointer-events-none relative z-[15] mx-auto max-w-[500px] text-center md:-mt-10 lg:-mt-14 px-4 py-3">
           <h2
@@ -435,8 +567,27 @@ export function BeyondWorkSection() {
             )}
           </p>
 
-          {/* Paired CTA Pill (matches reference "More about me" + circular arrow) */}
-          <div className="pointer-events-auto mt-7 inline-flex items-center gap-1.5">
+          {/* Paired CTA Pill (hovering/focusing parts front orbiting cards outward like a curtain) */}
+          <div
+            ref={ctaWrapRef}
+            onPointerEnter={() => {
+              ctaHoveredRef.current = true;
+              hoveredIdxRef.current = -1;
+            }}
+            onPointerLeave={() => {
+              ctaHoveredRef.current = false;
+            }}
+            onFocus={() => {
+              ctaHoveredRef.current = true;
+              hoveredIdxRef.current = -1;
+            }}
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                ctaHoveredRef.current = false;
+              }
+            }}
+            className="pointer-events-auto mt-7 inline-flex items-center gap-1.5"
+          >
             <Link
               to="/about"
               className="group inline-flex min-h-[44px] items-center rounded-full bg-[#0b0d10] px-5 py-2.5 text-base font-medium text-white transition-colors hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
@@ -476,6 +627,7 @@ export function BeyondWorkSection() {
               }}
               type="button"
               data-perch="card"
+              data-snow-card="true"
               onMouseEnter={() => {
                 hoveredIdxRef.current = index;
               }}
@@ -490,7 +642,7 @@ export function BeyondWorkSection() {
               }}
               onClick={() => handleCardClick(index)}
               aria-label={`${slot.tag}: ${pick(slot.caption)}`}
-              className="group absolute left-0 top-0 overflow-hidden rounded-[22px] sm:rounded-[24px] border border-black/10 text-left shadow-[0_18px_42px_rgba(11,13,16,0.11)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sky-deep)] will-change-transform"
+              className="group absolute left-0 top-0 overflow-hidden rounded-[22px] sm:rounded-[24px] border border-black/10 text-left shadow-[0_8px_18px_rgba(11,13,16,0.1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sky-deep)] will-change-transform"
               style={{ background: slot.tint }}
             >
               {slot.src ? (
@@ -505,11 +657,33 @@ export function BeyondWorkSection() {
                   {slot.video && (
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute bottom-2.5 right-2.5 inline-flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm border border-white/20"
+                      className="pointer-events-none absolute bottom-3.5 right-2.5 z-10 inline-flex h-7 w-7 items-center justify-center rounded-full bg-black/72 text-white border border-white/20"
                     >
                       <Play className="h-3 w-3 fill-current translate-x-[0.5px]" />
                     </span>
                   )}
+                  {/* Crisp pixel frost/snow bank & tiny icicles clinging to bottom edge */}
+                  <svg
+                    viewBox="0 0 36 6"
+                    preserveAspectRatio="none"
+                    shapeRendering="crispEdges"
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-[14px] w-full"
+                  >
+                    <path
+                      d="M0 3h3v1h4v-1h5v1h6v-2h4v1h5v-1h4v1h5v3H0z"
+                      fill="var(--sky-pale)"
+                      fillOpacity={0.78}
+                    />
+                    <path
+                      d="M0 4h4v1h3v-1h6v1h5v-1h6v1h5v-1h7v2H0z"
+                      fill="#ffffff"
+                      fillOpacity={0.94}
+                    />
+                    <rect x="6" y="4" width="2" height="1" fill="var(--sky-mid)" fillOpacity={0.45} />
+                    <rect x="15" y="3" width="2" height="1" fill="var(--sky-mid)" fillOpacity={0.4} />
+                    <rect x="27" y="4" width="2" height="1" fill="var(--sky-mid)" fillOpacity={0.45} />
+                  </svg>
                 </>
               ) : (
                 <div className="relative flex h-full w-full flex-col justify-between p-3 sm:p-4 pointer-events-none">

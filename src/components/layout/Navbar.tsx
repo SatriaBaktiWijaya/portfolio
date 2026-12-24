@@ -71,7 +71,6 @@ export function Navbar() {
   const navItems = [
     { to: '/#work', label: pick(PROFILE.nav.work), active: pathname === '/' && hash === '#work' },
     { to: '/about', label: pick(PROFILE.nav.about), active: pathname === '/about' },
-    { to: '/#faq', label: pick(PROFILE.nav.faq), active: pathname === '/' && hash === '#faq' },
   ];
 
   const hideWhileScrolling = isScrolling && !menuOpen && !navHovered && !reducedMotion;
@@ -165,19 +164,19 @@ export function Navbar() {
 
         {/* Right solid black CTA pill + circular arrow button */}
         <div className={`${hideWhileScrolling ? 'pointer-events-none' : 'pointer-events-auto'} flex items-center gap-1.5`}>
-          <Link
-            to="/#contact"
+          <a
+            href={`mailto:${PROFILE.email}`}
             className="inline-flex min-h-[44px] items-center rounded-full bg-[#0b0d10] px-5 py-2.5 text-base font-medium text-white shadow-[0_6px_18px_rgba(11,13,16,0.16)] hover:bg-neutral-800 transition-colors"
           >
             {pick(PROFILE.nav.cta)}
-          </Link>
-          <Link
-            to="/#contact"
-            aria-label={pick({ en: 'Jump to contact section', id: 'Menuju bagian kontak' })}
+          </a>
+          <a
+            href={`mailto:${PROFILE.email}`}
+            aria-label={pick({ en: 'Send an email to Satria', id: 'Kirim email ke Satria' })}
             className="hidden sm:inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#0b0d10] text-white shadow-[0_6px_18px_rgba(11,13,16,0.16)] hover:bg-neutral-800 transition-transform hover:scale-105"
           >
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
+          </a>
         </div>
       </div>
 

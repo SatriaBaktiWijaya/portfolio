@@ -51,8 +51,55 @@ export function snap(v: number, step = UNIT): number {
   return Math.round(v / step) * step;
 }
 
+const bayerPatternCache = new WeakMap<CanvasRenderingContext2D, Map<string, CanvasPattern | null>>();
+
+function getBayerPattern(
+  ctx: CanvasRenderingContext2D,
+  colorA: string | null,
+  colorB: string | null,
+  ratio: number,
+  px: number,
+): CanvasPattern | null {
+  let map = bayerPatternCache.get(ctx);
+  if (!map) {
+    map = new Map();
+    bayerPatternCache.set(ctx, map);
+  }
+  const threshold = Math.round(ratio * 16);
+  const key = `${colorA ?? ''}|${colorB ?? ''}|${threshold}|${px}`;
+  if (map.has(key)) return map.get(key) ?? null;
+
+  const tile = document.createElement('canvas');
+  const size = px * 4;
+  tile.width = size;
+  tile.height = size;
+  const tctx = tile.getContext('2d');
+  if (!tctx) return null;
+
+  for (let by = 0; by < 4; by++) {
+    for (let bx = 0; bx < 4; bx++) {
+      const bVal = BAYER_4X4[by * 4 + bx];
+      if (bVal < threshold) {
+        if (colorB) {
+          tctx.fillStyle = colorB;
+          tctx.fillRect(bx * px, by * px, px, px);
+        }
+      } else if (colorA) {
+        tctx.fillStyle = colorA;
+        tctx.fillRect(bx * px, by * px, px, px);
+      }
+    }
+  }
+
+  const pat = ctx.createPattern(tile, 'repeat');
+  if (map.size >= 64) map.clear();
+  map.set(key, pat);
+  return pat;
+}
+
 /**
  * Fills a rectangle using crisp ordered 4x4 Bayer pixel dithering between colorA and colorB.
+ * Uses cached CanvasPattern tiles (zero per-call Path2D allocations) aligned to the canvas grid.
  * Pass null for either color to leave those pixels transparent.
  */
 export function fillBayerRect(
@@ -88,30 +135,10 @@ export function fillBayerRect(
     return;
   }
 
-  const threshold = ratio * 16;
-  const pathA = colorA ? new Path2D() : null;
-  const pathB = colorB ? new Path2D() : null;
-
-  for (let py = y0; py < y1; py += px) {
-    const by = ((py / px) & 3) * 4;
-    for (let pxPos = x0; pxPos < x1; pxPos += px) {
-      const bVal = BAYER_4X4[by + ((pxPos / px) & 3)];
-      if (bVal < threshold) {
-        pathB?.rect(pxPos, py, px, px);
-      } else {
-        pathA?.rect(pxPos, py, px, px);
-      }
-    }
-  }
-
-  if (pathA && colorA) {
-    ctx.fillStyle = colorA;
-    ctx.fill(pathA);
-  }
-  if (pathB && colorB) {
-    ctx.fillStyle = colorB;
-    ctx.fill(pathB);
-  }
+  const pat = getBayerPattern(ctx, colorA, colorB, ratio, px);
+  if (!pat) return;
+  ctx.fillStyle = pat;
+  ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
 }
 
 /**

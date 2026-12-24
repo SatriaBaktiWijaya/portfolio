@@ -194,10 +194,9 @@ function buildSkyGeometry(
       const colH = Math.max(1, Math.round(amp * arch));
       for (let row = 0; row < colH; row++) {
         if (rand() < 0.12) continue;
-        const xPos = shift
-          ? (((baseX + col * dotStep - shift) % width) + width) % width
-          : baseX + col * dotStep;
-        const yPos = baseY - row * dotStep;
+        // Anchor small cloud puffs calmly in place so they don't strobe or teleport against the dither grid
+        const xPos = Math.round(baseX + col * dotStep);
+        const yPos = Math.round(baseY - row * dotStep);
         if (xPos < 0 || xPos > width - dotSize || yPos < 0 || yPos > height - dotSize) continue;
         if (clearBox) {
           const dx = (xPos - cx) / rx;
@@ -224,6 +223,7 @@ export function SkyCanvas({
   className = '',
 }: SkyCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const puffsCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [clearBox, setClearBox] = useState<SkyClearBox | null>(null);
   const [inkRevision, setInkRevision] = useState(0);
@@ -334,21 +334,7 @@ export function SkyCanvas({
         ctx.fillStyle = toneStyles[t];
         ctx.fill(paths[t]);
       }
-
-      if (geom.dots.length > 0 && dissolveCutoff > 0.3) {
-        const dotPath = new Path2D();
-        for (const d of geom.dots) {
-          if (d.order > revealCutoff || d.order > dissolveCutoff) continue;
-          dotPath.rect(
-            Math.round(d.x * dpr),
-            Math.round(d.y * dpr),
-            Math.max(1, Math.round(d.size * dpr)),
-            Math.max(1, Math.round(d.size * dpr)),
-          );
-        }
-        ctx.fillStyle = palette.pale;
-        ctx.fill(dotPath);
-      }
+      // Small pixel cloud puffs now render on their own seamless GPU-drifting layer (zero flicker!)
     };
 
     const getSteppedDissolve = () => {
@@ -361,7 +347,12 @@ export function SkyCanvas({
       const dStep = getSteppedDissolve();
       if (dStep >= 1) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (puffsCanvasRef.current) puffsCanvasRef.current.style.opacity = '0';
         return;
+      }
+
+      if (puffsCanvasRef.current) {
+        puffsCanvasRef.current.style.opacity = dStep > 0.7 ? '0' : String(Math.max(0, 1 - dStep * 1.4).toFixed(2));
       }
       const clearScale = Math.max(0.22, 1 - dStep * 0.85);
       const geom = buildSkyGeometry(size.w, size.h, cell, seed, 0, clearBox, edgeOnly, clearScale);
@@ -413,7 +404,12 @@ export function SkyCanvas({
 
       if (dStep >= 1) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (puffsCanvasRef.current) puffsCanvasRef.current.style.opacity = '0';
         return;
+      }
+
+      if (puffsCanvasRef.current) {
+        puffsCanvasRef.current.style.opacity = dStep > 0.7 ? '0' : String(Math.max(0, 1 - dStep * 1.4).toFixed(2));
       }
 
       const elapsed = now - startTime;
@@ -434,12 +430,53 @@ export function SkyCanvas({
     };
   }, [size, clearBox, cell, seed, drift, revealMs, paused, edgeOnly, inkRevision, dissolveProgressRef]);
 
+  // Paint small pixel cloud puffs once onto a seamless 2x-wide GPU layer so they drift smoothly with zero strobing
+  useEffect(() => {
+    const pCanvas = puffsCanvasRef.current;
+    const pCtx = pCanvas?.getContext('2d');
+    if (!pCanvas || !pCtx || size.w === 0 || size.h === 0) return;
+
+    const styles = getComputedStyle(pCanvas);
+    const pale = styles.getPropertyValue('--sky-pale').trim() || '#bce6ff';
+
+    pCanvas.width = size.w * 2;
+    pCanvas.height = size.h;
+    pCtx.imageSmoothingEnabled = false;
+    pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+
+    const geom = buildSkyGeometry(size.w, size.h, cell, seed, 0, clearBox, edgeOnly, 1);
+    if (geom.dots.length === 0) return;
+
+    const dotPath = new Path2D();
+    for (const d of geom.dots) {
+      const sz = Math.max(1, Math.round(d.size));
+      dotPath.rect(Math.round(d.x), Math.round(d.y), sz, sz);
+      // Duplicate at +size.w for seamless infinite horizontal wrap
+      dotPath.rect(Math.round(d.x + size.w), Math.round(d.y), sz, sz);
+    }
+    pCtx.fillStyle = pale;
+    pCtx.fill(dotPath);
+  }, [size, clearBox, cell, seed, edgeOnly, inkRevision]);
+
+  const reducedMotionGlobal =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const glidePuffs = drift > 0 && !paused && !reducedMotionGlobal;
+
   return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      className={`block h-full w-full pointer-events-none ${className}`}
-      style={{ imageRendering: 'pixelated' }}
-    />
+    <div className={`relative h-full w-full overflow-hidden pointer-events-none ${className}`} aria-hidden="true">
+      <canvas
+        ref={canvasRef}
+        className="block h-full w-full pointer-events-none"
+        style={{ imageRendering: 'pixelated' }}
+      />
+      <canvas
+        ref={puffsCanvasRef}
+        className={`pointer-events-none absolute top-0 left-0 h-full w-[200%] max-w-none transition-opacity duration-200 ${
+          glidePuffs ? 'sky-puffs-glide' : ''
+        }`}
+        style={{ imageRendering: 'pixelated' }}
+      />
+    </div>
   );
 }

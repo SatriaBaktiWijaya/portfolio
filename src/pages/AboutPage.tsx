@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { useLang } from '@/context/LangContext';
 import { PROFILE } from '@/data/profile';
@@ -71,13 +70,13 @@ export function AboutPage() {
               {pick(PROFILE.availability)}
             </p>
           </div>
-          <Link
-            to="/#contact"
+          <a
+            href={`mailto:${PROFILE.email}`}
             className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[#0b0d10] px-5 py-2.5 text-base font-medium text-white hover:bg-neutral-800 transition-colors shrink-0"
           >
             <span>{pick(PROFILE.nav.cta)}</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
+          </a>
         </div>
       </div>
     </PageTransition>

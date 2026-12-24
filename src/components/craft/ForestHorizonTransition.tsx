@@ -3,7 +3,6 @@ import {
   BLEED_Y,
   DITHER,
   drawDitheredCloudBank,
-  drawTopSkyOpening,
   fillBayerRect,
   readSkyPalette,
   snap,
@@ -30,6 +29,7 @@ interface PineSpec {
 /**
  * Draws a stepped pixel-art layered pine/fir tree strictly using the Hero's sky palette
  * and ordered 4x4 Bayer dithering (zero greys, zero black outlines).
+ * Accepts optional `swayPx` so upper tiers gently sway in the breeze while the base stays rooted.
  */
 function drawPixelPine(
   ctx: CanvasRenderingContext2D,
@@ -37,6 +37,7 @@ function drawPixelPine(
   oy: number,
   spec: PineSpec,
   pal: SkyPalette,
+  swayPx = 0,
 ): void {
   const cx = snap(ox + WORLD_W / 2 + spec.cx, UNIT);
   const tipY = snap(oy + spec.tipY, UNIT);
@@ -53,8 +54,11 @@ function drawPixelPine(
     for (let r = 0; r < rows; r++) {
       const frac = (r + 1) / rows;
       const rowW = Math.max(UNIT, snap(tMaxW * frac, UNIT));
-      const rx = snap(cx - rowW / 2, UNIT);
       const ry = snap(tTop + r * UNIT, UNIT);
+      // Rooted height factor: 0 at tree base -> 1 at treetop
+      const heightRatio = Math.max(0, Math.min(1, (baseY - ry) / totalH));
+      const rowShift = Math.round(swayPx * heightRatio * heightRatio / DITHER) * DITHER;
+      const rx = snap(cx - rowW / 2, UNIT) + rowShift;
 
       if (spec.tone === 'far') {
         fillBayerRect(ctx, rx, ry, rowW, UNIT, pal.pale, pal.mid, 0.25, DITHER);
@@ -65,7 +69,6 @@ function drawPixelPine(
       ctx.fillStyle = mainFill;
       ctx.fillRect(rx, ry, rowW, UNIT);
 
-      // Aerial volume shading on right half via ordered Bayer dithering
       if (spec.tone === 'mid' && rowW >= UNIT * 3) {
         const shW = snap(rowW * 0.4, UNIT);
         fillBayerRect(ctx, rx + rowW - shW, ry, shW, UNIT, null, pal.deep, 0.5, DITHER);
@@ -74,7 +77,7 @@ function drawPixelPine(
         fillBayerRect(ctx, rx, ry, litW, UNIT, null, pal.mid, 0.5, DITHER);
       }
 
-      // Sparse 3px top-left sunlit rim highlight
+      // Crisp sunlit snow/frost highlight along left branch edge
       if (r % 2 === 0 && r < rows - 1) {
         ctx.fillStyle = pal.pale;
         ctx.fillRect(rx, ry, DITHER, UNIT);
@@ -97,7 +100,6 @@ const FAR_PINES: readonly PineSpec[] = [
 ];
 
 const MID_PINES: readonly PineSpec[] = [
-  // Back ridge mid-tone pines
   { cx: -880, tipY: 186, baseY: 380, maxW: 84, tiers: 3, tone: 'mid' },
   { cx: -730, tipY: 162, baseY: 380, maxW: 96, tiers: 4, tone: 'mid' },
   { cx: -570, tipY: 174, baseY: 380, maxW: 84, tiers: 3, tone: 'mid' },
@@ -111,7 +113,6 @@ const MID_PINES: readonly PineSpec[] = [
   { cx: 740, tipY: 160, baseY: 380, maxW: 96, tiers: 4, tone: 'mid' },
   { cx: 890, tipY: 184, baseY: 380, maxW: 84, tiers: 3, tone: 'mid' },
 
-  // Foreground deep-sky sentinel pines (frame the centered horizon cleanly on mobile & desktop)
   { cx: -650, tipY: 194, baseY: 380, maxW: 90, tiers: 3, tone: 'deep' },
   { cx: -480, tipY: 184, baseY: 380, maxW: 96, tiers: 4, tone: 'deep' },
   { cx: -180, tipY: 176, baseY: 380, maxW: 96, tiers: 4, tone: 'deep' },
@@ -183,6 +184,46 @@ function drawForestBird(
   }
 }
 
+/**
+ * Transparent top forest sky that blends invisibly into BeyondWorkSection's continuous --sky-pale backdrop.
+ * Zero hard white bar and zero repetitive rectangular scalloped notches!
+ */
+function drawSoftForestSkyOpening(
+  ctx: CanvasRenderingContext2D,
+  vw: number,
+  bleedH: number,
+  ox: number,
+  oyBleed: number,
+  pal: SkyPalette,
+): void {
+  ctx.clearRect(0, 0, vw, bleedH);
+
+  // 100% solid --sky-pale matching BeyondWorkSection's bottom edge pixel-for-pixel (zero seam at any scroll!)
+  ctx.fillStyle = pal.pale;
+  ctx.fillRect(0, 0, vw, bleedH);
+
+  const midHazeY = oyBleed + 210;
+  if (midHazeY < bleedH) {
+    fillBayerRect(ctx, 0, midHazeY, vw, bleedH - midHazeY, pal.pale, pal.mid, 0.25, DITHER);
+  }
+
+  // Subtle organic floating white cloud wisps drifting high in the pale sky
+  const worldCenter = ox + WORLD_W / 2;
+  const puffs = [
+    { cx: -640, y: 120, w: 120 },
+    { cx: -260, y: 98, w: 108 },
+    { cx: 180, y: 112, w: 126 },
+    { cx: 580, y: 104, w: 102 },
+  ];
+  for (const p of puffs) {
+    const px = snap(worldCenter + p.cx, UNIT);
+    const py = snap(oyBleed + p.y, UNIT);
+    fillBayerRect(ctx, px - p.w / 2, py, p.w, UNIT * 2, null, pal.bgPage, 0.5, DITHER);
+    ctx.fillStyle = pal.bgPage;
+    ctx.fillRect(px - Math.round(p.w * 0.3), py + DITHER, snap(p.w * 0.6, UNIT), UNIT);
+  }
+}
+
 export function ForestHorizonTransition() {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const farWrapRef = useRef<HTMLDivElement | null>(null);
@@ -201,6 +242,7 @@ export function ForestHorizonTransition() {
     { ref: midWrapRef, speed: 16 },
   ]);
 
+  // Static background sky, distant pines, forest floor ridge & foreground white mist bank
   useEffect(() => {
     const farCanvas = farCanvasRef.current;
     const midCanvas = midCanvasRef.current;
@@ -232,22 +274,16 @@ export function ForestHorizonTransition() {
     const oyFore = snap(vh - WORLD_H, UNIT);
     const oyBleed = oyFore + BLEED_Y;
 
-    // Layer 1: Seamless white-to-sky Bayer opening + misty distant pine hills
-    drawTopSkyOpening(farCtx, vw, bleedH, ox, oyBleed, pal, 210);
+    drawSoftForestSkyOpening(farCtx, vw, bleedH, ox, oyBleed, pal);
     for (const pine of FAR_PINES) {
-      drawPixelPine(farCtx, ox, oyBleed, pine, pal);
+      drawPixelPine(farCtx, ox, oyBleed, pine, pal, 0);
     }
 
-    // Layer 2: Layered Sky-Blue pixel pine forest silhouette
+    // Forest floor ridge behind the swaying foreground pines
     midCtx.clearRect(0, 0, vw, bleedH);
-    // Solid continuous forest floor ridge behind tree bases
     midCtx.fillStyle = pal.mid;
     midCtx.fillRect(0, snap(oyBleed + 312, UNIT), vw, bleedH - snap(oyBleed + 312, UNIT));
-    for (const pine of MID_PINES) {
-      drawPixelPine(midCtx, ox, oyBleed, pine, pal);
-    }
 
-    // Layer 3: Foreground pure-white Bayer-dithered mist bank merging seamlessly into Beyond Work
     foreCtx.clearRect(0, 0, vw, vh);
     drawDitheredCloudBank(
       foreCtx,
@@ -262,7 +298,74 @@ export function ForestHorizonTransition() {
     );
   }, [size, inkRevision]);
 
-  // Lightweight ~10 FPS stepped micro-animations: canopy birds, sunlit motes & drifting mist wisps
+interface CachedPine {
+  spec: PineSpec;
+  canvas: HTMLCanvasElement;
+  drawX: number;
+  drawY: number;
+  w: number;
+  h: number;
+}
+
+/**
+ * Pre-renders a pine tree once onto a small offscreen canvas so the wind-sway animation
+ * only blits 3 horizontal strips via drawImage() instead of rasterizing hundreds of paths per frame.
+ */
+function buildCachedPine(
+  ox: number,
+  oy: number,
+  spec: PineSpec,
+  pal: SkyPalette,
+): CachedPine {
+  const pad = UNIT * 2;
+  const w = snap(spec.maxW + pad * 2, UNIT);
+  const h = snap(Math.max(UNIT * 6, spec.baseY - spec.tipY) + UNIT, UNIT);
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const pctx = canvas.getContext('2d');
+  if (pctx) {
+    pctx.imageSmoothingEnabled = false;
+    const localSpec: PineSpec = {
+      ...spec,
+      cx: 0,
+      tipY: 0,
+      baseY: h - UNIT,
+    };
+    drawPixelPine(pctx, w / 2 - WORLD_W / 2, 0, localSpec, pal, 0);
+  }
+  const cx = snap(ox + WORLD_W / 2 + spec.cx, UNIT);
+  return {
+    spec,
+    canvas,
+    drawX: snap(cx - w / 2, UNIT),
+    drawY: snap(oy + spec.tipY, UNIT),
+    w,
+    h,
+  };
+}
+
+/**
+ * Blits a cached pine in 3 horizontal strips so the trunk stays rooted while upper tiers sway gently.
+ */
+function drawSwayingCachedPine(
+  ctx: CanvasRenderingContext2D,
+  p: CachedPine,
+  swayPx: number,
+): void {
+  const h1 = Math.round(p.h * 0.34);
+  const h2 = Math.round(p.h * 0.68);
+  const sTop = Math.round(swayPx / DITHER) * DITHER;
+  const sMid = Math.round((swayPx * 0.45) / DITHER) * DITHER;
+  // Top canopy (full sway)
+  ctx.drawImage(p.canvas, 0, 0, p.w, h1, p.drawX + sTop, p.drawY, p.w, h1);
+  // Middle canopy (gentle half sway)
+  ctx.drawImage(p.canvas, 0, h1, p.w, h2 - h1, p.drawX + sMid, p.drawY + h1, p.w, h2 - h1);
+  // Lower base (rooted)
+  ctx.drawImage(p.canvas, 0, h2, p.w, p.h - h2, p.drawX, p.drawY + h2, p.w, p.h - h2);
+}
+
+  // Lightweight ~8 FPS wind-sway animation using cached offscreen pine bitmaps (0 Path2D allocations/frame!)
   useEffect(() => {
     const root = rootRef.current;
     const farAnimCanvas = farAnimCanvasRef.current;
@@ -289,6 +392,14 @@ export function ForestHorizonTransition() {
     const oyBleed = oyFore + BLEED_Y;
     const center = ox + WORLD_W / 2;
 
+    // Pre-cache every visible pine tree once per resize/theme
+    const cachedMidPines = MID_PINES.filter((p) => p.tone === 'mid')
+      .map((p) => buildCachedPine(ox, oyBleed, p, pal))
+      .filter((c) => c.drawX + c.w >= -24 && c.drawX <= vw + 24);
+    const cachedDeepPines = MID_PINES.filter((p) => p.tone === 'deep')
+      .map((p) => buildCachedPine(ox, oyBleed, p, pal))
+      .filter((c) => c.drawX + c.w >= -24 && c.drawX <= vw + 24);
+
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     let reduced = mq.matches;
     let inView = false;
@@ -311,7 +422,19 @@ export function ForestHorizonTransition() {
         drawForestBird(farCtx, bx, by, wingsUp, b.tone === 'deep' ? pal.deep : pal.mid);
       }
 
-      // 2. Drifting white mist wisps weaving softly between the pine bases
+      // 2. Layered Sky-Blue cached pines swaying softly in a rippling breeze
+      for (let i = 0; i < cachedMidPines.length; i++) {
+        const cp = cachedMidPines[i];
+        const sway = reduced ? 0 : Math.sin(tSec * 1.15 - cp.spec.cx * 0.004) * 3.4;
+        drawSwayingCachedPine(midCtx, cp, sway);
+      }
+      for (let i = 0; i < cachedDeepPines.length; i++) {
+        const cp = cachedDeepPines[i];
+        const sway = reduced ? 0 : Math.sin(tSec * 1.3 - cp.spec.cx * 0.004 + 0.6) * 4.2;
+        drawSwayingCachedPine(midCtx, cp, sway);
+      }
+
+      // 3. Drifting white mist wisps weaving softly between the pine bases (cached CanvasPattern!)
       for (let i = 0; i < FOREST_WISPS.length; i++) {
         const wisp = FOREST_WISPS[i];
         const drift = reduced ? 0 : Math.sin(tSec * 0.3 + i * 1.4) * 26;
@@ -320,7 +443,7 @@ export function ForestHorizonTransition() {
         fillBayerRect(midCtx, wx - wisp.w / 2, wy, wisp.w, UNIT * 2, null, pal.bgPage, 0.5, DITHER);
       }
 
-      // 3. Soft glowing pollen / sunlit forest motes floating gently upward
+      // 4. Soft glowing pollen / frost motes floating gently among the trees
       for (const m of FOREST_MOTES) {
         const blink = reduced ? 0.6 : (Math.sin(tSec * 1.7 + m.phase) + 1) * 0.5;
         if (blink < 0.35) continue;
@@ -330,13 +453,13 @@ export function ForestHorizonTransition() {
         midCtx.fillRect(mx, my, DITHER, DITHER);
       }
 
-      // 4. Sparse falling sky-leaf pixels drifting diagonally among foreground pines
+      // 5. Sparse falling sky-leaf / snow pixels drifting diagonally among foreground pines
       if (!reduced) {
-        midCtx.fillStyle = pal.pale;
-        for (let i = 0; i < 4; i++) {
-          const cycle = (tSec * 14 + i * 47) % 140;
-          const lx = snap(center - 360 + i * 240 + Math.sin(tSec * 1.3 + i) * 14 + cycle * 0.2, DITHER);
-          const ly = snap(oyBleed + 185 + cycle, DITHER);
+        midCtx.fillStyle = pal.bgPage;
+        for (let i = 0; i < 5; i++) {
+          const cycle = (tSec * 16 + i * 39) % 150;
+          const lx = snap(center - 420 + i * 210 + Math.sin(tSec * 1.4 + i) * 16 + cycle * 0.22, DITHER);
+          const ly = snap(oyBleed + 175 + cycle, DITHER);
           midCtx.fillRect(lx, ly, DITHER, DITHER);
         }
       }
@@ -345,7 +468,7 @@ export function ForestHorizonTransition() {
     const tick = (now: number) => {
       rafId = 0;
       if (!inView || reduced) return;
-      if (now - lastTick >= 100) {
+      if (now - lastTick >= 125) {
         lastTick = now;
         drawFrame(now / 1000);
       }
@@ -400,7 +523,7 @@ export function ForestHorizonTransition() {
     <div
       ref={rootRef}
       aria-hidden="true"
-      className="pointer-events-none relative z-0 w-full overflow-hidden select-none bg-[var(--bg-page)] h-[260px] sm:h-[310px] lg:h-[350px]"
+      className="pointer-events-none relative z-0 w-full overflow-hidden select-none bg-[var(--sky-pale)] h-[250px] sm:h-[290px] lg:h-[320px]"
     >
       <div
         ref={farWrapRef}

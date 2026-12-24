@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { fillBayerRect } from './pixelSkyEngine';
 
 interface SkyPalette {
   bgPage: string;
@@ -6,14 +7,6 @@ interface SkyPalette {
   mid: string;
   deep: string;
 }
-
-// 4x4 Ordered Bayer threshold matrix (matches Hero / VisitorPass ordered pixel dithering)
-const BAYER_4X4 = [
-  0, 8, 2, 10,
-  12, 4, 14, 6,
-  3, 11, 1, 9,
-  15, 7, 13, 5,
-];
 
 // Native pixel unit sizes aligned as exact divisors of Hero SkyCanvas (cell = 18px)
 const UNIT = 6; // Macro architectural & cloud stair-step block (18 / 3)
@@ -38,68 +31,6 @@ function readSkyPalette(): SkyPalette {
 
 function snap(v: number, step = UNIT): number {
   return Math.round(v / step) * step;
-}
-
-/**
- * Fills a rectangle using a crisp ordered 4x4 Bayer dither between colorA and colorB.
- * ratio in [0..1] determines proportion of colorB (0 = all colorA, 0.5 = 50% checkerboard, 1 = all colorB).
- * Pass null for colorA or colorB to leave those pixels transparent.
- */
-function fillBayerRect(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  colorA: string | null,
-  colorB: string | null,
-  ratio: number,
-  px = DITHER,
-): void {
-  const x0 = Math.floor(x / px) * px;
-  const y0 = Math.floor(y / px) * px;
-  const x1 = Math.ceil((x + w) / px) * px;
-  const y1 = Math.ceil((y + h) / px) * px;
-
-  if (ratio <= 0) {
-    if (colorA) {
-      ctx.fillStyle = colorA;
-      ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
-    }
-    return;
-  }
-  if (ratio >= 1) {
-    if (colorB) {
-      ctx.fillStyle = colorB;
-      ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
-    }
-    return;
-  }
-
-  const threshold = ratio * 16;
-  const pathA = colorA ? new Path2D() : null;
-  const pathB = colorB ? new Path2D() : null;
-
-  for (let py = y0; py < y1; py += px) {
-    const by = ((py / px) & 3) * 4;
-    for (let pxPos = x0; pxPos < x1; pxPos += px) {
-      const bVal = BAYER_4X4[by + ((pxPos / px) & 3)];
-      if (bVal < threshold) {
-        pathB?.rect(pxPos, py, px, px);
-      } else {
-        pathA?.rect(pxPos, py, px, px);
-      }
-    }
-  }
-
-  if (pathA && colorA) {
-    ctx.fillStyle = colorA;
-    ctx.fill(pathA);
-  }
-  if (pathB && colorB) {
-    ctx.fillStyle = colorB;
-    ctx.fill(pathB);
-  }
 }
 
 /**
