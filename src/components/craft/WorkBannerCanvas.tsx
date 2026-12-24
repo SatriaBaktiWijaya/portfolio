@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ProjectPreviewKind } from '@/data/projects';
-import { SCENE_H, type WorkScenePainter } from './workScenes/pixelSceneKit';
+import { SCENE_H, setActiveAzureProfile, type WorkScenePainter } from './workScenes/pixelSceneKit';
 import { paintKopiLokaScene } from './workScenes/KopiLokaScene';
 import { paintRiceGuardScene } from './workScenes/RiceGuardScene';
 import { paintRotasiScene } from './workScenes/RotasiScene';
@@ -74,6 +74,7 @@ export function WorkBannerCanvas({ previewKind, className = '' }: WorkBannerCanv
     const cx = Math.floor(logicalW / 2);
 
     const draw = (frame: number, time: number, reducedMotion: boolean) => {
+      setActiveAzureProfile(previewKind);
       ctx.imageSmoothingEnabled = false;
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, logicalW, SCENE_H);
