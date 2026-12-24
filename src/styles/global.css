@@ -431,9 +431,59 @@
     animation: none;
   }
 
+  .launch-arrow-group:hover .launch-arrow-primary,
+  .launch-arrow-group:focus-visible .launch-arrow-primary,
+  .launch-arrow-group:hover .launch-arrow-secondary,
+  .launch-arrow-group:focus-visible .launch-arrow-secondary {
+    animation: none;
+  }
+
   .mind-bloom-root.is-active .mind-bloom-float {
     animation: none;
   }
+}
+
+/* Unified CTA Launch Arrow: launches up-right and replaces cleanly from bottom-left on hover/focus */
+@keyframes launch-arrow-out {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(135%, -135%, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes launch-arrow-in {
+  0% {
+    transform: translate3d(-135%, 135%, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+.launch-arrow-primary {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+
+.launch-arrow-secondary {
+  transform: translate3d(-135%, 135%, 0);
+  opacity: 0;
+}
+
+.launch-arrow-group:hover .launch-arrow-primary,
+.launch-arrow-group:focus-visible .launch-arrow-primary {
+  animation: launch-arrow-out 340ms var(--ease-out-expo) forwards;
+}
+
+.launch-arrow-group:hover .launch-arrow-secondary,
+.launch-arrow-group:focus-visible .launch-arrow-secondary {
+  animation: launch-arrow-in 340ms var(--ease-out-expo) forwards;
 }
 
 /* Ask panel staggered pill entrance */

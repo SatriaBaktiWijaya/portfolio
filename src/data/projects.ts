@@ -7,6 +7,28 @@ export type ProjectPreviewKind =
   | 'etalase-pertanian'
   | 'kopi-loka';
 
+export interface ProjectCollaborator {
+  name: string;
+  role?: LocalizedText;
+  /** Optional GitHub handle (without @) used for profile link and avatar */
+  github?: string;
+}
+
+export interface ProjectGalleryImage {
+  src: string;
+  alt: LocalizedText;
+  caption?: LocalizedText;
+}
+
+export interface ProjectAdditionalSection {
+  id: string;
+  badge?: LocalizedText;
+  title: LocalizedText;
+  description: LocalizedText;
+  points?: { en: string[]; id: string[] };
+  images?: ProjectGalleryImage[];
+}
+
 export interface ProjectEntry {
   slug: string;
   title: string;
@@ -18,11 +40,17 @@ export interface ProjectEntry {
   cardTags: string[];
   cardHeadline: LocalizedText;
   cardSubline: LocalizedText;
+  /** Short 3-6 word lead displayed directly under the project title */
+  shortIntro: LocalizedText;
   tagline: LocalizedText;
   summary: LocalizedText;
   challenge: LocalizedText;
   solution: LocalizedText;
   highlights: { en: string[]; id: string[] };
+  /** Optional extra story blocks (e.g. competitions, awards, exhibition photos) */
+  additional?: ProjectAdditionalSection[];
+  /** People who built the project together, with clickable GitHub links */
+  collaborators?: ProjectCollaborator[];
   stack: string[];
   accentTint: string;
   media?: {
@@ -59,6 +87,10 @@ export const PROJECTS: ProjectEntry[] = [
       en: 'RiceGuard, national supply-demand allocation',
       id: 'RiceGuard, pemetaan alokasi surplus dan defisit',
     },
+    shortIntro: {
+      en: 'National rice balance WebGIS dashboard.',
+      id: 'Dashboard WebGIS neraca beras nasional.',
+    },
     tagline: {
       en: 'Provincial rice balance analytics and surplus-to-deficit allocation mapping across all 38 Indonesian provinces.',
       id: 'Analitik neraca beras nasional dan rekomendasi alokasi surplus ke defisit di 38 provinsi Indonesia.',
@@ -88,6 +120,23 @@ export const PROJECTS: ProjectEntry[] = [
       ],
     },
     stack: ['React 19', 'TypeScript', 'Vite', 'Tailwind CSS v4', 'Leaflet', 'FastAPI', 'Pandas'],
+    collaborators: [
+      {
+        name: 'Satria Bakti Wijaya',
+        role: { en: 'Full-Stack Developer', id: 'Full-Stack Developer' },
+        github: 'SatriaBaktiWijaya',
+      },
+      {
+        name: 'Bagas Alfanto',
+        role: { en: 'Full-Stack Developer', id: 'Full-Stack Developer' },
+        github: 'bagasalfanto',
+      },
+      {
+        name: 'Serlin Aprilia',
+        role: { en: 'Contributor', id: 'Kontributor' },
+        github: 'srlnapr',
+      },
+    ],
     accentTint: '#eef7ff',
     media: {
       video: '/media/riceguard.mp4',
@@ -95,6 +144,7 @@ export const PROJECTS: ProjectEntry[] = [
     },
     links: {
       live: 'https://riceguard-larp.vercel.app/',
+      repo: 'https://github.com/bagasalfanto/riceguard',
     },
   },
   {
@@ -118,6 +168,10 @@ export const PROJECTS: ProjectEntry[] = [
     cardSubline: {
       en: 'ROTASI, climate-risk modeling in 3D',
       id: 'ROTASI, pemodelan risiko iklim 3D',
+    },
+    shortIntro: {
+      en: '3D satellite crop rotation planner.',
+      id: 'Perencana rotasi tanaman satelit 3D.',
     },
     tagline: {
       en: 'Adapting farms with NASA satellite data to compare crop rotation strategies under El Nino and La Nina risk.',
@@ -148,6 +202,14 @@ export const PROJECTS: ProjectEntry[] = [
       ],
     },
     stack: ['React 19', 'TypeScript', 'Vite', 'DeckGL', 'MapLibre GL', 'Recharts', 'FastAPI', 'PostGIS'],
+    collaborators: [
+      {
+        name: 'Satria Bakti Wijaya',
+        role: { en: 'Frontend & Data Viz', id: 'Frontend & Visualisasi Data' },
+        github: 'SatriaBaktiWijaya',
+      },
+      // Add NASA Space Apps teammates here
+    ],
     accentTint: '#f0f9ff',
     media: {
       video: '/media/rotasi.mp4',
@@ -179,6 +241,10 @@ export const PROJECTS: ProjectEntry[] = [
       en: 'Ngelaprak, workspace to Word and PDF pipeline',
       id: 'Ngelaprak, konversi kode ke Word dan PDF',
     },
+    shortIntro: {
+      en: 'Automated CS lab report compiler.',
+      id: 'Kompilator laporan praktikum informatika otomatis.',
+    },
     tagline: {
       en: 'Automated computer science lab report pipeline compiling code, native IDE captures, and formatted Word/PDF outputs.',
       id: 'Pipeline otomatis penyusun laporan praktikum informatika lengkap dengan tangkapan layar IDE native dan ekspor Word/PDF.',
@@ -208,6 +274,18 @@ export const PROJECTS: ProjectEntry[] = [
       ],
     },
     stack: ['Python', 'python-docx', 'Native AST/GDI Renderers', 'PDF Pipeline', 'CLI'],
+    collaborators: [
+      {
+        name: 'Satria Bakti Wijaya',
+        role: { en: 'Creator & Developer', id: 'Kreator & Developer' },
+        github: 'SatriaBaktiWijaya',
+      },
+      {
+        name: 'Alexander Fritz Isaie',
+        role: { en: 'Co-Contributor', id: 'Kontributor' },
+        github: 'alexanderfrit',
+      },
+    ],
     accentTint: '#f5f6f8',
     media: {
       video: '/media/ngelaprak.mp4',
@@ -240,6 +318,10 @@ export const PROJECTS: ProjectEntry[] = [
       en: 'Etalase Pertanian, direct harvest matching',
       id: 'Etalase Pertanian, katalog dan stok panen',
     },
+    shortIntro: {
+      en: 'Direct harvest storefront for farmers.',
+      id: 'Etalase hasil panen langsung petani.',
+    },
     tagline: {
       en: 'Precision harvest storefront connecting young farmers, HoReCa buyers, and cooperative admins in real time.',
       id: 'Etalase hasil panen presisi yang menghubungkan petani muda, pembeli HoReCa, dan admin koperasi secara real-time.',
@@ -268,6 +350,72 @@ export const PROJECTS: ProjectEntry[] = [
         'Bursa stok antarpetani untuk memenuhi pesanan partai besar HoReCa',
       ],
     },
+    additional: [
+      {
+        id: 'krenova-banyumas',
+        badge: {
+          en: 'Finalist · Krenova Banyumas 2026',
+          id: 'Finalis · Krenova Banyumas 2026',
+        },
+        title: {
+          en: 'Krenova Kabupaten Banyumas 2026 Finalist',
+          id: 'Finalis Lomba Krenova Kabupaten Banyumas 2026',
+        },
+        description: {
+          en: 'ETAPE (Platform Digital Terintegrasi untuk Pendataan dan Pemetaan Potensi Produksi Pertanian Kabupaten Banyumas) was named a Finalist in the 2026 Banyumas Regional Innovation Competition (Krenova), certified by the Regent of Banyumas on November 18, 2026.',
+          id: 'ETAPE (Platform Digital Terintegrasi untuk Pendataan dan Pemetaan Potensi Produksi Pertanian Kabupaten Banyumas) terpilih sebagai Finalis dalam Lomba Krenova Kabupaten Banyumas Tahun 2026 yang disahkan oleh Bupati Banyumas pada 18 November 2026.',
+        },
+        points: {
+          en: [
+            'Official Finalist Certificate No. 000.9.2/39.7/2026 signed by the Regent of Banyumas',
+            'Recognized for integrated digital data collection and regional agricultural production mapping',
+          ],
+          id: [
+            'Sertifikat Penghargaan Finalis Nomor 000.9.2/39.7/2026 dari Bupati Banyumas',
+            'Diakui atas inovasi pendataan digital terintegrasi dan pemetaan potensi produksi pertanian Kabupaten Banyumas',
+          ],
+        },
+        images: [
+          {
+            src: '/media/etape-krenova-certificate.webp',
+            alt: {
+              en: 'Official Krenova Kabupaten Banyumas 2026 Finalist Certificate for ETAPE',
+              id: 'Sertifikat Penghargaan Finalis Lomba Krenova Kabupaten Banyumas Tahun 2026 untuk ETAPE',
+            },
+            caption: {
+              en: 'Official Finalist Certificate — Lomba Krenova Kabupaten Banyumas 2026 (No. 000.9.2/39.7/2026).',
+              id: 'Sertifikat Penghargaan Finalis Lomba Krenova Kabupaten Banyumas Tahun 2026 (No. 000.9.2/39.7/2026).',
+            },
+          },
+        ],
+      },
+    ],
+    collaborators: [
+      {
+        name: 'Satria Bakti Wijaya',
+        role: { en: 'Full-Stack Developer', id: 'Full-Stack Developer' },
+        github: 'SatriaBaktiWijaya',
+      },
+      {
+        name: 'Hafiz Alwan Susilo',
+        role: { en: 'UI/UX & Frontend', id: 'UI/UX & Frontend' },
+        github: 'alwan9',
+      },
+      {
+        name: 'Eko Rifki Setyawan',
+        role: { en: 'Developer', id: 'Developer' },
+        github: 'Ekorifki',
+      },
+      {
+        name: 'Alexander Fritz Isaie',
+        role: { en: 'Developer', id: 'Developer' },
+        github: 'alexanderfrit',
+      },
+      {
+        name: 'Abednego Dwi Septiadi',
+        role: { en: 'Advisor & Team Lead', id: 'Pembimbing & Ketua Tim' },
+      },
+    ],
     stack: ['Laravel', 'Livewire', 'Vite', 'Tailwind CSS', 'Blade', 'Relational DB'],
     accentTint: '#f2f8f3',
     media: {
@@ -300,6 +448,10 @@ export const PROJECTS: ProjectEntry[] = [
       en: 'Kopi Loka, specialty beans and cafe booking',
       id: 'Kopi Loka, profil sangrai dan reservasi meja',
     },
+    shortIntro: {
+      en: 'Specialty coffee roastery web experience.',
+      id: 'Pengalaman web roastery kopi spesialti.',
+    },
     tagline: {
       en: 'Specialty coffee roastery web experience built around origin transparency, roast profiles, and live cafe booking.',
       id: 'Pengalaman web roastery kopi spesialti dengan transparansi asal biji, profil sangrai, dan reservasi meja langsung.',
@@ -329,6 +481,13 @@ export const PROJECTS: ProjectEntry[] = [
       ],
     },
     stack: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'Custom Motion', 'Design Tokens'],
+    collaborators: [
+      {
+        name: 'Satria Bakti Wijaya',
+        role: { en: 'Frontend Design Engineer', id: 'Frontend Design Engineer' },
+        github: 'SatriaBaktiWijaya',
+      },
+    ],
     accentTint: '#fbf7f2',
     media: {
       video: '/media/kopi-loka.mp4',

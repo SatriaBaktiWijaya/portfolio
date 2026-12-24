@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, ChevronLeft, ChevronRight, Play, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Play, X } from 'lucide-react';
 import { useLang } from '@/context/LangContext';
 import {
   BEYOND_LINKS,
@@ -9,6 +9,7 @@ import {
 } from '@/data/beyondWork';
 import { emitSnowBurst } from '@/data/pixelWorld';
 import { DITHER, fillBayerRect, readSkyPalette } from './pixelSkyEngine';
+import { LaunchArrow } from './LaunchArrow';
 
 const CARD_COUNT = BEYOND_PHOTOS.length;
 const IDLE_SPEED = 0.11; // rad/s (~57s per full orbit)
@@ -567,7 +568,7 @@ export function BeyondWorkSection() {
             )}
           </p>
 
-          {/* Paired CTA Pill (hovering/focusing parts front orbiting cards outward like a curtain) */}
+          {/* Unified CTA Pill (text + arrow are ONE single interactive link; hovering parts front cards & launches arrow) */}
           <div
             ref={ctaWrapRef}
             onPointerEnter={() => {
@@ -586,23 +587,19 @@ export function BeyondWorkSection() {
                 ctaHoveredRef.current = false;
               }
             }}
-            className="pointer-events-auto mt-7 inline-flex items-center gap-1.5"
+            className="pointer-events-auto mt-7 inline-flex"
           >
             <Link
               to="/about"
-              className="group inline-flex min-h-[44px] items-center rounded-full bg-[#0b0d10] px-5 py-2.5 text-base font-medium text-white transition-colors hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+              className="launch-arrow-group group inline-flex h-[46px] items-center rounded-full bg-[#0b0d10] pl-5 pr-[4px] text-base font-medium text-white shadow-[0_6px_18px_rgba(11,13,16,0.14)] transition-colors hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
             >
-              {pick({ en: 'More about me', id: 'Lebih tentang saya' })}
-            </Link>
-            <Link
-              to="/about"
-              aria-label={pick({ en: 'Open about page', id: 'Buka halaman tentang' })}
-              className="group inline-flex h-[44px] w-[44px] items-center justify-center rounded-full bg-[#0b0d10] text-white transition-transform duration-200 hover:bg-neutral-800 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
-            >
-              <ArrowUpRight
-                className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              <span>{pick({ en: 'More about me', id: 'Lebih tentang saya' })}</span>
+              <span
                 aria-hidden="true"
-              />
+                className="ml-2.5 inline-flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full bg-white/12"
+              >
+                <LaunchArrow className="h-4 w-4" />
+              </span>
             </Link>
           </div>
         </div>

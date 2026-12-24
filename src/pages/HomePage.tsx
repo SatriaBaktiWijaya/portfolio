@@ -24,7 +24,7 @@ export function HomePage() {
       <SkyKingdomTransition />
 
       {/* Selected Work Showcase: Clean pure-white margins so 16:10 project cards keep 100% focus */}
-      <section id="work" data-biome="castle" className="relative w-full bg-[var(--bg-page)] pt-2 sm:pt-4 lg:pt-6">
+      <section id="work" data-biome="castle" className="relative scroll-mt-24 w-full bg-[var(--bg-page)] pt-2 sm:pt-4 lg:pt-6">
         <div className="mx-auto w-full max-w-[1380px] px-6 sm:px-10 lg:px-14">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
             <h2 className="font-display italic font-medium text-6xl leading-[1.02] tracking-tight text-[var(--ink)]">
@@ -40,6 +40,7 @@ export function HomePage() {
               <Link
                 key={project.slug}
                 to={`/work/${project.slug}`}
+                data-project-slug={project.slug}
                 data-perch="card"
                 className="work-card group relative block overflow-hidden rounded-[20px] border border-black/8 aspect-[16/10] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                 style={{ backgroundColor: project.accentTint }}
@@ -121,7 +122,7 @@ export function HomePage() {
         id="github"
         data-biome="camp"
         aria-label={pick({ en: 'GitHub commits and contributions', id: 'Commit dan kontribusi GitHub' })}
-        className="relative overflow-x-clip w-full bg-[var(--bg-page)] pt-14 sm:pt-18 lg:pt-20 pb-2 sm:pb-4"
+        className="relative scroll-mt-24 overflow-x-clip w-full bg-[var(--bg-page)] pt-14 sm:pt-18 lg:pt-20 pb-2 sm:pb-4"
       >
         <div className="mx-auto max-w-[1360px] px-4 sm:px-8">
           <GitHubActivityCard />
@@ -136,7 +137,7 @@ export function HomePage() {
       </div>
 
       {/* Craft Principles: Editorial Typographic Ledger */}
-      <section id="craft" data-biome="sea" className="relative w-full bg-[var(--bg-page)] pt-4 sm:pt-6 lg:pt-8 pb-6 sm:pb-8">
+      <section id="craft" data-biome="sea" className="relative scroll-mt-24 w-full bg-[var(--bg-page)] pt-4 sm:pt-6 lg:pt-8 pb-6 sm:pb-8">
         <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
             <div className="lg:col-span-4">

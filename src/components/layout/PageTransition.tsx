@@ -1,8 +1,14 @@
-import type { ReactNode } from 'react';
+import { useLayoutEffect, type ReactNode } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 
 export function PageTransition({ children }: { children: ReactNode }) {
   const reduced = useReducedMotion();
+
+  // Notify SmoothScroll at the exact commit when the incoming route mounts
+  // after AnimatePresence mode="wait" finishes unmounting the previous route.
+  useLayoutEffect(() => {
+    window.dispatchEvent(new Event('app:page-mounted'));
+  }, []);
 
   return (
     <motion.div

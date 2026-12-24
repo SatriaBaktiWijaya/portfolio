@@ -1,16 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { useLang } from '@/context/LangContext';
 import { PROFILE } from '@/data/profile';
 import { SatriaKnightMark } from '@/components/craft/SatriaKnightMark';
+import { LaunchArrow } from '@/components/craft/LaunchArrow';
 
 export function Navbar() {
   const { lang, toggleLang, pick } = useLang();
   const { pathname, hash } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [isScrolling, setIsScrolling] = useState(false);
-  const [navHovered, setNavHovered] = useState(false);
+  const [leftHovered, setLeftHovered] = useState(false);
+  const [rightHovered, setRightHovered] = useState(false);
   const [brandHovered, setBrandHovered] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(() =>
     typeof window !== 'undefined'
@@ -26,6 +28,7 @@ export function Navbar() {
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
+  // Fold smoothly into helmet (left) + arrow (right) while scrolling; unfold again when scrolling stops
   useEffect(() => {
     if (reducedMotion) {
       setIsScrolling(false);
@@ -34,7 +37,7 @@ export function Navbar() {
 
     let idleTimer = 0;
     const onScroll = () => {
-      if (window.scrollY > 12) {
+      if (window.scrollY > 40) {
         setIsScrolling((prev) => (prev ? prev : true));
       } else {
         setIsScrolling(false);
@@ -42,7 +45,7 @@ export function Navbar() {
       window.clearTimeout(idleTimer);
       idleTimer = window.setTimeout(() => {
         setIsScrolling(false);
-      }, 220);
+      }, 280);
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -73,111 +76,156 @@ export function Navbar() {
     { to: '/about', label: pick(PROFILE.nav.about), active: pathname === '/about' },
   ];
 
-  const hideWhileScrolling = isScrolling && !menuOpen && !navHovered && !reducedMotion;
+  const leftFolded = isScrolling && !menuOpen && !leftHovered && !reducedMotion;
+  const rightFolded = isScrolling && !rightHovered && !reducedMotion;
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 pointer-events-none px-4 sm:px-8 pt-4 sm:pt-6">
-      <div
-        onPointerEnter={() => setNavHovered(true)}
-        onPointerLeave={() => setNavHovered(false)}
-        className="mx-auto max-w-[1360px] flex items-center justify-between gap-3"
-        style={
-          reducedMotion
-            ? undefined
-            : {
-                opacity: hideWhileScrolling ? 0 : 1,
-                transform: hideWhileScrolling ? 'translate3d(0, -12px, 0)' : 'translate3d(0, 0, 0)',
-                transition: hideWhileScrolling
-                  ? 'opacity 150ms ease-out, transform 150ms ease-out'
-                  : 'opacity 240ms cubic-bezier(0.22, 1, 0.36, 1), transform 240ms cubic-bezier(0.22, 1, 0.36, 1)',
-              }
-        }
-      >
-        {/* Left floating white pill navigation */}
+      <div className="mx-auto max-w-[1360px] flex items-center justify-between gap-3">
+        {/* Left floating white pill navigation: folds smoothly into just the Knight Helmet circle on scroll */}
         <nav
           aria-label={pick({ en: 'Primary navigation', id: 'Navigasi utama' })}
-          className={`${hideWhileScrolling ? 'pointer-events-none' : 'pointer-events-auto'} inline-flex items-center gap-1 rounded-full border border-[var(--line-faded)] bg-white/95 backdrop-blur-sm px-2.5 py-1.5 shadow-[0_4px_20px_rgba(11,13,16,0.06)]`}
+          onPointerEnter={(e) => {
+            if (e.pointerType === 'mouse') setLeftHovered(true);
+          }}
+          onPointerLeave={() => {
+            setLeftHovered(false);
+            setBrandHovered(false);
+          }}
+          onFocus={() => setLeftHovered(true)}
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+              setLeftHovered(false);
+            }
+          }}
+          className={`pointer-events-auto inline-flex h-[46px] items-center rounded-full border border-[var(--line-faded)] bg-white/95 backdrop-blur-sm shadow-[0_4px_20px_rgba(11,13,16,0.06)] transition-[padding,box-shadow] duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            leftFolded ? 'p-[3px] shadow-[0_6px_22px_rgba(11,13,16,0.1)]' : 'p-1 pr-2'
+          }`}
         >
+          {/* Always-visible Knight Helmet anchor */}
           <Link
             to="/"
             aria-label="Satria home"
+            onClick={(e) => {
+              // On touch screens, tapping the folded helmet unfolds the menu instead of jumping away
+              if (leftFolded && window.matchMedia('(hover: none)').matches) {
+                e.preventDefault();
+                setLeftHovered(true);
+              }
+            }}
             onPointerEnter={(e) => {
               if (e.pointerType === 'mouse') setBrandHovered(true);
             }}
             onPointerLeave={() => setBrandHovered(false)}
-            className="inline-flex h-9 items-center gap-2 rounded-full pl-1.5 pr-2.5 text-base font-semibold text-[var(--ink)] hover:bg-slate-100 transition-colors"
+            className="inline-flex h-[38px] items-center rounded-full text-base font-semibold text-[var(--ink)] hover:bg-slate-100 transition-colors shrink-0 px-[7px]"
           >
-            <SatriaKnightMark size={24} lookForward={brandHovered} />
-            <span className="hidden xs:inline">Satria</span>
+            <SatriaKnightMark size={24} lookForward={brandHovered || leftFolded} />
+            <span
+              className={`hidden xs:inline-block overflow-hidden whitespace-nowrap transition-[max-width,opacity,margin] duration-[300ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                leftFolded ? 'max-w-0 opacity-0 ml-0' : 'max-w-[72px] opacity-100 ml-2 mr-1'
+              }`}
+            >
+              Satria
+            </span>
           </Link>
 
-          <div className="hidden md:flex items-center gap-0.5">
-            {navItems.map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                aria-current={item.active ? 'page' : undefined}
-                className={`inline-flex h-9 items-center rounded-full px-3.5 text-base font-medium transition-colors ${
-                  item.active
-                    ? 'bg-slate-100 text-[var(--ink)]'
-                    : 'text-[var(--ink-muted)] hover:bg-slate-100 hover:text-[var(--ink)]'
-                }`}
-              >
-                {item.label}
-              </Link>
-            ))}
+          {/* Collapsible nav links + language switch + mobile trigger */}
+          <div
+            aria-hidden={leftFolded}
+            className={`inline-flex items-center overflow-hidden transition-[max-width,opacity,margin] duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              leftFolded
+                ? 'max-w-0 opacity-0 ml-0 pointer-events-none'
+                : 'max-w-[360px] opacity-100 ml-0.5 pointer-events-auto'
+            }`}
+          >
+            <div className="hidden md:flex items-center gap-0.5 whitespace-nowrap">
+              {navItems.map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  tabIndex={leftFolded ? -1 : undefined}
+                  aria-current={item.active ? 'page' : undefined}
+                  className={`inline-flex h-9 items-center rounded-full px-3.5 text-base font-medium transition-colors ${
+                    item.active
+                      ? 'bg-slate-100 text-[var(--ink)]'
+                      : 'text-[var(--ink-muted)] hover:bg-slate-100 hover:text-[var(--ink)]'
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+
+            <span
+              className="hidden md:inline-block h-4 w-px shrink-0 bg-[var(--line-faded)] mx-1"
+              aria-hidden="true"
+            />
+
+            <button
+              type="button"
+              tabIndex={leftFolded ? -1 : undefined}
+              onClick={toggleLang}
+              aria-label={
+                lang === 'en' ? 'Switch language to Indonesian' : 'Ganti bahasa ke Inggris'
+              }
+              className="inline-flex h-9 shrink-0 items-center justify-center rounded-full px-2.5 text-xs font-semibold font-mono-tech whitespace-nowrap text-[var(--ink)] hover:bg-slate-100 transition-colors"
+            >
+              {lang === 'en' ? 'EN / id' : 'en / ID'}
+            </button>
+
+            <button
+              ref={triggerRef}
+              type="button"
+              tabIndex={leftFolded ? -1 : undefined}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-nav-drawer"
+              aria-label={
+                menuOpen
+                  ? pick({ en: 'Close navigation menu', id: 'Tutup menu navigasi' })
+                  : pick({ en: 'Open navigation menu', id: 'Buka menu navigasi' })
+              }
+              onClick={() => setMenuOpen((prev) => !prev)}
+              className="md:hidden inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--ink)] hover:bg-slate-100 transition-colors"
+            >
+              {menuOpen ? (
+                <X className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Menu className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
           </div>
-
-          <span className="hidden md:inline-block h-4 w-px bg-[var(--line-faded)] mx-1" aria-hidden="true" />
-
-          {/* Language Switcher EN / ID */}
-          <button
-            type="button"
-            onClick={toggleLang}
-            aria-label={
-              lang === 'en'
-                ? 'Switch language to Indonesian'
-                : 'Ganti bahasa ke Inggris'
-            }
-            className="inline-flex h-9 min-w-[44px] items-center justify-center rounded-full px-2.5 text-xs font-semibold font-mono-tech text-[var(--ink)] hover:bg-slate-100 transition-colors"
-          >
-            {lang === 'en' ? 'EN / id' : 'en / ID'}
-          </button>
-
-          {/* Mobile Drawer Trigger */}
-          <button
-            ref={triggerRef}
-            type="button"
-            aria-expanded={menuOpen}
-            aria-controls="mobile-nav-drawer"
-            aria-label={
-              menuOpen
-                ? pick({ en: 'Close navigation menu', id: 'Tutup menu navigasi' })
-                : pick({ en: 'Open navigation menu', id: 'Buka menu navigasi' })
-            }
-            onClick={() => setMenuOpen((prev) => !prev)}
-            className="md:hidden inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--ink)] hover:bg-slate-100 transition-colors"
-          >
-            {menuOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}
-          </button>
         </nav>
 
-        {/* Right solid black CTA pill + circular arrow button */}
-        <div className={`${hideWhileScrolling ? 'pointer-events-none' : 'pointer-events-auto'} flex items-center gap-1.5`}>
-          <a
-            href={`mailto:${PROFILE.email}`}
-            className="inline-flex min-h-[44px] items-center rounded-full bg-[#0b0d10] px-5 py-2.5 text-base font-medium text-white shadow-[0_6px_18px_rgba(11,13,16,0.16)] hover:bg-neutral-800 transition-colors"
+        {/* Right unified CTA: ONE single element merging "Let's talk" + arrow; folds into just the arrow circle on scroll */}
+        <a
+          href={`mailto:${PROFILE.email}`}
+          aria-label={pick(PROFILE.nav.cta)}
+          onPointerEnter={(e) => {
+            if (e.pointerType === 'mouse') setRightHovered(true);
+          }}
+          onPointerLeave={() => setRightHovered(false)}
+          onFocus={() => setRightHovered(true)}
+          onBlur={() => setRightHovered(false)}
+          className={`launch-arrow-group pointer-events-auto inline-flex h-[46px] items-center rounded-full bg-[#0b0d10] text-white shadow-[0_6px_18px_rgba(11,13,16,0.16)] hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] transition-[padding,background-color] duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            rightFolded ? 'p-[3px]' : 'pl-5 pr-[4px]'
+          }`}
+        >
+          <span
+            className={`overflow-hidden whitespace-nowrap text-base font-medium transition-[max-width,opacity,margin] duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              rightFolded ? 'max-w-0 opacity-0 mr-0' : 'max-w-[140px] opacity-100 mr-2.5'
+            }`}
           >
             {pick(PROFILE.nav.cta)}
-          </a>
-          <a
-            href={`mailto:${PROFILE.email}`}
-            aria-label={pick({ en: 'Send an email to Satria', id: 'Kirim email ke Satria' })}
-            className="hidden sm:inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#0b0d10] text-white shadow-[0_6px_18px_rgba(11,13,16,0.16)] hover:bg-neutral-800 transition-transform hover:scale-105"
+          </span>
+          <span
+            aria-hidden="true"
+            className={`inline-flex shrink-0 items-center justify-center rounded-full transition-colors duration-200 ${
+              rightFolded ? 'h-[40px] w-[40px]' : 'h-[38px] w-[38px] bg-white/12'
+            }`}
           >
-            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-          </a>
-        </div>
+            <LaunchArrow className="h-4 w-4" />
+          </span>
+        </a>
       </div>
 
       {/* Mobile Menu Sheet */}

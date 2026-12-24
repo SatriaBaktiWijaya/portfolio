@@ -11,6 +11,7 @@ interface SkyCanvasProps {
   seed?: number;
   cell?: number;
   drift?: number;
+  fps?: number;
   revealMs?: number;
   paused?: boolean;
   clearTargetRef?: RefObject<HTMLElement | null>;
@@ -215,6 +216,7 @@ export function SkyCanvas({
   seed = 42,
   cell = 18,
   drift = 90,
+  fps = 10,
   revealMs = 520,
   paused = false,
   clearTargetRef,
@@ -387,7 +389,7 @@ export function SkyCanvas({
     let lastDraw = -Infinity;
     let lastDissolve = -1;
     let rafId = 0;
-    const frameInterval = 1000 / 10; // 10 FPS retro pixel cloud cadence
+    const frameInterval = 1000 / Math.max(1, fps); // Retro stepped pixel cloud cadence
     const speedPxPerSec = size.w / Math.max(drift, 1);
 
     const tick = (now: number) => {
@@ -428,7 +430,7 @@ export function SkyCanvas({
       cancelAnimationFrame(rafId);
       io.disconnect();
     };
-  }, [size, clearBox, cell, seed, drift, revealMs, paused, edgeOnly, inkRevision, dissolveProgressRef]);
+  }, [size, clearBox, cell, seed, drift, fps, revealMs, paused, edgeOnly, inkRevision, dissolveProgressRef]);
 
   // Paint small pixel cloud puffs once onto a seamless 2x-wide GPU layer so they drift smoothly with zero strobing
   useEffect(() => {
@@ -475,7 +477,10 @@ export function SkyCanvas({
         className={`pointer-events-none absolute top-0 left-0 h-full w-[200%] max-w-none transition-opacity duration-200 ${
           glidePuffs ? 'sky-puffs-glide' : ''
         }`}
-        style={{ imageRendering: 'pixelated' }}
+        style={{
+          imageRendering: 'pixelated',
+          ...(glidePuffs ? { animationDuration: `${Math.max(42, Math.round(drift * 1.4))}s` } : {}),
+        }}
       />
     </div>
   );
