@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, X, ZoomIn } from 'luc
 import { useLang } from '@/context/LangContext';
 import { getProjectBySlug, PROJECTS, type ProjectGalleryImage } from '@/data/projects';
 import { ProjectPreview } from '@/components/craft/ProjectPreviews';
-import { SkyCanvas } from '@/components/craft/SkyCanvas';
+import { WorkBannerCanvas } from '@/components/craft/WorkBannerCanvas';
 import { TechIcon } from '@/components/craft/TechIcon';
 import { LaunchArrow } from '@/components/craft/LaunchArrow';
 import { PageTransition } from '@/components/layout/PageTransition';
@@ -112,24 +112,15 @@ export function ProjectDetailPage() {
 
   return (
     <PageTransition>
-      {/* Framed pixel-blue drifting sky header banner */}
-      <header className="relative overflow-hidden border-b border-[var(--line-faded)] bg-white pt-24 sm:pt-28 pb-8 sm:pb-10 px-4 sm:px-8">
-        <div className="absolute inset-0 opacity-60">
-          <SkyCanvas
-            seed={currentIdx * 31 + 17}
-            cell={18}
-            drift={48}
-            fps={8}
-            revealMs={360}
-            edgeOnly
-          />
-        </div>
+      {/* Full-bleed retro pixel-art diorama banner above the title */}
+      <WorkBannerCanvas previewKind={project.previewKind} />
 
-        <div className="relative z-10 mx-auto max-w-[1000px]">
+      <article className="mx-auto max-w-[1000px] px-4 sm:px-8 pt-5 sm:pt-6 pb-16 sm:pb-24">
+        <header className="mb-7 sm:mb-9">
           <Link
             to="/#work"
             state={{ returnToSlug: project.slug }}
-            className="group inline-flex min-h-[38px] items-center gap-2 rounded-full border border-[var(--line-faded)] bg-white/95 backdrop-blur-xs px-3.5 py-1.5 text-xs sm:text-sm font-medium text-[var(--ink)] hover:border-[var(--line-strong)] hover:bg-white transition-colors"
+            className="group inline-flex min-h-[38px] items-center gap-2 rounded-full border border-[var(--line-faded)] bg-white px-3.5 py-1.5 text-xs sm:text-sm font-medium text-[var(--ink)] hover:border-[var(--line-strong)] hover:bg-slate-50/70 transition-colors"
           >
             <ArrowLeft
               className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-x-0.5"
@@ -148,10 +139,8 @@ export function ProjectDetailPage() {
           <p className="mt-2 text-base sm:text-lg text-[var(--ink-muted)]">
             {pick(project.shortIntro)}
           </p>
-        </div>
-      </header>
+        </header>
 
-      <article className="mx-auto max-w-[1000px] px-4 sm:px-8 pt-7 sm:pt-9 pb-16 sm:pb-24">
         {/* Immediate 16:10 Showcase Media right below header */}
         <div
           className="rounded-2xl sm:rounded-3xl border border-black/8 p-1.5 sm:p-2 shadow-[0_12px_36px_rgba(11,13,16,0.05)]"
