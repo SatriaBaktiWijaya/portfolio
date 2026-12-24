@@ -133,7 +133,7 @@ export const PROJECTS: ProjectEntry[] = [
       },
       {
         name: 'Serlin Aprilia',
-        role: { en: 'Contributor', id: 'Kontributor' },
+        role: { en: 'Full-Stack Developer', id: 'Full-Stack Developer' },
         github: 'srlnapr',
       },
     ],
@@ -208,7 +208,21 @@ export const PROJECTS: ProjectEntry[] = [
         role: { en: 'Frontend & Data Viz', id: 'Frontend & Visualisasi Data' },
         github: 'SatriaBaktiWijaya',
       },
-      // Add NASA Space Apps teammates here
+      {
+        name: 'Abu Abdirrahman Humaid Al-Atsary',
+        role: { en: 'Backend & AI Engineer', id: 'Backend & AI Engineer' },
+        github: 'hum4id',
+      },
+      {
+        name: 'Serlin Aprilia',
+        role: { en: 'Frontend & UX Developer', id: 'Frontend & UX Developer' },
+        github: 'srlnapr',
+      },
+      {
+        name: 'Rifki Nauval Dzaki',
+        role: { en: 'Backend & Database', id: 'Backend & Basis Data' },
+        github: 'RIfkiND',
+      },
     ],
     accentTint: '#f0f9ff',
     media: {
@@ -217,6 +231,7 @@ export const PROJECTS: ProjectEntry[] = [
     },
     links: {
       live: 'https://nasa-spaceapp-three.vercel.app/#workspace?field=banyumas-purwokerto-selatan-karangklesem-01&q=Karangklesem+Representative+Field',
+      repo: 'https://github.com/TimSantai/nasa-spaceapp',
     },
   },
   {
@@ -306,8 +321,8 @@ export const PROJECTS: ProjectEntry[] = [
       id: 'Etalase Digital & Pencocokan Panen',
     },
     role: {
-      en: 'Full-Stack Web Developer',
-      id: 'Full-Stack Web Developer',
+      en: 'Frontend Developer',
+      id: 'Frontend Developer',
     },
     cardTags: ['Laravel', 'Agri-Commerce', 'Livewire'],
     cardHeadline: {
@@ -393,23 +408,33 @@ export const PROJECTS: ProjectEntry[] = [
     collaborators: [
       {
         name: 'Satria Bakti Wijaya',
-        role: { en: 'Full-Stack Developer', id: 'Full-Stack Developer' },
+        role: { en: 'Frontend Developer', id: 'Frontend Developer' },
         github: 'SatriaBaktiWijaya',
       },
       {
         name: 'Hafiz Alwan Susilo',
-        role: { en: 'UI/UX & Frontend', id: 'UI/UX & Frontend' },
+        role: { en: 'Backend Developer', id: 'Backend Developer' },
         github: 'alwan9',
       },
       {
         name: 'Eko Rifki Setyawan',
-        role: { en: 'Developer', id: 'Developer' },
+        role: { en: 'UI/UX Designer', id: 'UI/UX Designer' },
         github: 'Ekorifki',
       },
       {
         name: 'Alexander Fritz Isaie',
-        role: { en: 'Developer', id: 'Developer' },
+        role: { en: 'Full-Stack Developer', id: 'Full-Stack Developer' },
         github: 'alexanderfrit',
+      },
+      {
+        name: 'Rakha',
+        role: { en: 'Frontend Developer', id: 'Frontend Developer' },
+        github: 'Aulkhami',
+      },
+      {
+        name: 'Reyner Atira Prasetyo',
+        role: { en: 'Product Manager', id: 'Product Manager' },
+        github: 'reyneratira',
       },
       {
         name: 'Abednego Dwi Septiadi',
