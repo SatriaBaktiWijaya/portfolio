@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ProjectPreviewKind } from '@/data/projects';
+import { useInkRevision } from './pixelSkyEngine';
 import { SCENE_H, setActiveAzureProfile, type WorkScenePainter } from './workScenes/pixelSceneKit';
 import { paintKopiLokaScene } from './workScenes/KopiLokaScene';
 import { paintRiceGuardScene } from './workScenes/RiceGuardScene';
@@ -26,6 +27,7 @@ interface WorkBannerCanvasProps {
 export function WorkBannerCanvas({ previewKind, className = '' }: WorkBannerCanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const inkRevision = useInkRevision();
 
   const [containerWidth, setContainerWidth] = useState<number>(() =>
     typeof window !== 'undefined' ? window.innerWidth : 1280,
@@ -171,7 +173,7 @@ export function WorkBannerCanvas({ previewKind, className = '' }: WorkBannerCanv
       document.removeEventListener('visibilitychange', onVisibilityChange);
       mediaQuery.removeEventListener('change', onMotionChange);
     };
-  }, [previewKind, logicalW]);
+  }, [previewKind, logicalW, inkRevision]);
 
   return (
     <div
