@@ -14,6 +14,17 @@ export interface ContactLink {
   note?: LocalizedText;
 }
 
+export interface ExperienceItem {
+  id: string;
+  org: string;
+  role: LocalizedText;
+  period: LocalizedText;
+  summary: LocalizedText;
+  href?: string;
+  badgeTone: 'azure' | 'emerald' | 'slate' | 'sky' | 'indigo';
+  badgeGlyph: 'gdgoc' | 'telkom' | 'krenova' | 'nasa' | 'groupy' | 'code';
+}
+
 export const PROFILE = {
   name: 'Satria',
   role: {
@@ -113,9 +124,113 @@ export const PROFILE = {
   ] as PrincipleItem[],
   about: {
     title: {
-      en: 'Crafting software that feels clear.',
-      id: 'Membangun software yang terasa jernih.',
+      en: 'A builder who sweats the details.',
+      id: 'Membangun web yang jernih & terasa hidup.',
     },
+    introLead: {
+      en: "I'm Satria — a Software Engineering student and full-stack web developer who enjoys turning complex data, maps, and ideas into calm, tactile interfaces.",
+      id: 'Halo, saya Satria — mahasiswa Rekayasa Perangkat Lunak dan web developer yang senang mengubah data kompleks, peta spasial, dan ide jadi antarmuka yang rapi dan nyaman dipakai.',
+    },
+    outsideTitle: {
+      en: 'Outside of code, you will usually find me:',
+      id: 'Di luar urusan koding, biasanya saya lagi:',
+    },
+    outsideBullets: {
+      en: [
+        'co-leading campus developer sessions at GDGoC TUP',
+        'lifting at the gym or playing badminton with friends',
+        'hunting warm soto, sweet iced treats, and late-night games',
+      ],
+      id: [
+        'bareng tim menggerakkan sesi komunitas developer di GDGoC TUP',
+        'latihan rutin di gym atau main badminton bareng teman',
+        'berburu soto hangat, es campur, dan mabar tipis malam hari',
+      ],
+    },
+    locationLine: {
+      en: 'Based in Purwokerto, Indonesia — always happy to chat or build together.',
+      id: 'Tinggal di Purwokerto, Indonesia — selalu terbuka buat ngobrol atau kolaborasi.',
+    },
+    experience: [
+      {
+        id: 'gdgoc',
+        org: 'GDGoC TUP',
+        role: { en: 'Community Co-Lead', id: 'Co-Lead Komunitas' },
+        period: { en: 'Now', id: 'Sekarang' },
+        summary: {
+          en: 'Co-leading campus developer workshops, tech talks, and student builds.',
+          id: 'Menggerakkan workshop developer kampus, sesi berbagi, dan proyek bareng mahasiswa.',
+        },
+        href: 'https://gdgoctup.com/',
+        badgeTone: 'azure',
+        badgeGlyph: 'gdgoc',
+      },
+      {
+        id: 'telkom',
+        org: 'Telkom University Purwokerto',
+        role: { en: 'Software Engineering', id: 'S1 Rekayasa Perangkat Lunak' },
+        period: { en: 'Now', id: 'Sekarang' },
+        summary: {
+          en: 'Studying software architecture, data structures, and shipping real team products.',
+          id: 'Mendalami arsitektur perangkat lunak sambil membangun produk nyata bareng tim.',
+        },
+        href: 'https://bse-pwt.telkomuniversity.ac.id/',
+        badgeTone: 'slate',
+        badgeGlyph: 'telkom',
+      },
+      {
+        id: 'etape-krenova',
+        org: 'ETAPE Banyumas',
+        role: { en: 'Frontend · Krenova Finalist', id: 'Frontend · Finalis Krenova' },
+        period: { en: '2025–2026', id: '2025–2026' },
+        summary: {
+          en: 'Built a direct-harvest storefront for Banyumas farmers & HoReCa buyers.',
+          id: 'Membangun etalase panen langsung petani Banyumas & pembeli HoReCa.',
+        },
+        href: '/work/etalase-pertanian',
+        badgeTone: 'emerald',
+        badgeGlyph: 'krenova',
+      },
+      {
+        id: 'nasa-rotasi',
+        org: 'NASA Space Apps · ROTASI',
+        role: { en: 'Frontend & Data Viz', id: 'Frontend & Visualisasi Data' },
+        period: { en: '2026', id: '2026' },
+        summary: {
+          en: 'Shipped a 3D satellite crop rotation planner powered by NASA Earth data.',
+          id: 'Merancang perencana rotasi tanaman 3D berbasis data satelit NASA.',
+        },
+        href: '/work/rotasi',
+        badgeTone: 'indigo',
+        badgeGlyph: 'nasa',
+      },
+      {
+        id: 'groupy',
+        org: 'Groupy',
+        role: { en: 'Video & Content', id: 'Video & Konten' },
+        period: { en: 'Now', id: 'Sekarang' },
+        summary: {
+          en: 'Creating casual videos and storytelling content around the Groupy community.',
+          id: 'Membuat video santai dan konten storytelling seputar komunitas Groupy.',
+        },
+        href: 'https://groupy.id/home',
+        badgeTone: 'sky',
+        badgeGlyph: 'groupy',
+      },
+      {
+        id: 'independent',
+        org: 'Independent & Open Source',
+        role: { en: 'Full-Stack Developer', id: 'Full-Stack Developer' },
+        period: { en: '2025–Now', id: '2025–Kini' },
+        summary: {
+          en: 'Shipping RiceGuard WebGIS, Ngelaprak automation CLI, and playful pixel UI.',
+          id: 'Merilis RiceGuard WebGIS, automasi laporan Ngelaprak, dan UI piksel interaktif.',
+        },
+        href: 'https://github.com/SatriaBaktiWijaya',
+        badgeTone: 'azure',
+        badgeGlyph: 'code',
+      },
+    ] as ExperienceItem[],
     paragraphs: [
       {
         en: 'I focus on building web applications that feel effortless to navigate while solving concrete operational problems. Across my recent projects, I have worked on national food-security WebGIS analytics, NASA Space Apps climate decision tools, automated document tooling, agricultural marketplaces, and brand-led coffee experiences.',
@@ -129,15 +244,27 @@ export const PROFILE = {
     toolkit: [
       {
         group: { en: 'Frontend & Motion', id: 'Frontend & Motion' },
+        note: {
+          en: 'Fast, responsive interfaces with crisp pixel & micro-interaction craft.',
+          id: 'Antarmuka cepat dan responsif dengan detail piksel serta micro-interaction.',
+        },
         items: ['React 19', 'TypeScript', 'Vite', 'Tailwind CSS v4', 'Motion', 'Canvas 2D', 'Lenis'],
       },
       {
         group: { en: 'Mapping & Visualization', id: 'Pemetaan & Visualisasi' },
+        note: {
+          en: 'Turning satellite data and regional numbers into readable maps.',
+          id: 'Mengubah data satelit dan angka wilayah menjadi peta yang mudah dibaca.',
+        },
         items: ['Leaflet', 'MapLibre GL', 'DeckGL', 'Recharts', 'PostGIS'],
       },
       {
-        group: { en: 'Backend & Tooling', id: 'Backend & Tooling' },
-        items: ['FastAPI', 'Laravel', 'Livewire', 'Python', 'Supabase', 'SQLAlchemy'],
+        group: { en: 'Backend & Automation', id: 'Backend & Otomasi' },
+        note: {
+          en: 'Clean APIs, multi-role web apps, and scripts that save hours every week.',
+          id: 'API rapi, aplikasi web multi-peran, dan skrip otomasi penghemat waktu.',
+        },
+        items: ['FastAPI', 'Laravel', 'Livewire', 'Python', 'Pandas', 'Supabase', 'CLI'],
       },
     ],
   },

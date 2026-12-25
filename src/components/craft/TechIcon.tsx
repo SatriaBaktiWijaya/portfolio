@@ -304,6 +304,49 @@ export function TechIcon({ name, className = 'h-3.5 w-3.5 shrink-0', ...props }:
     );
   }
 
+  // Canvas 2D / Pixel Craft
+  if (key.includes('canvas')) {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true" {...props}>
+        <rect x="3.5" y="4" width="17" height="16" rx="2.5" fill="#bce6ff" fillOpacity="0.45" stroke="#0099ff" strokeWidth="1.6" />
+        <rect x="7" y="8" width="3.5" height="3.5" fill="#0099ff" />
+        <rect x="10.5" y="11.5" width="3.5" height="3.5" fill="#57c1ff" />
+        <rect x="14" y="8" width="3.5" height="3.5" fill="#0099ff" />
+      </svg>
+    );
+  }
+
+  // Lenis Smooth Scroll
+  if (key.includes('lenis')) {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true" {...props}>
+        <path
+          d="M5 16c3.5 0 4.5-8 8-8s3.5 8 6 8"
+          stroke="#ec4899"
+          strokeWidth="1.9"
+          strokeLinecap="round"
+        />
+        <circle cx="13" cy="8" r="1.8" fill="#ec4899" />
+      </svg>
+    );
+  }
+
+  // Supabase
+  if (key.includes('supabase')) {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true" {...props}>
+        <path
+          d="M13.2 3.5L5.8 13.3h6.4l-1.4 7.2 7.4-9.8h-6.4l1.4-7.2z"
+          fill="#10b981"
+          fillOpacity="0.22"
+          stroke="#059669"
+          strokeWidth="1.7"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
+
   // Motion
   if (key.includes('motion')) {
     return (
