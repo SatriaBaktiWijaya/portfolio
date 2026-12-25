@@ -1,17 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  Award,
-  Check,
-  Code2,
-  Copy,
-  FolderKanban,
-  GraduationCap,
-  Mail,
-  Play,
-  Satellite,
-  Users,
-} from 'lucide-react';
+import { Check, Copy, FolderKanban, Mail } from 'lucide-react';
 import { useLang } from '@/context/LangContext';
 import { PROFILE, type ExperienceItem } from '@/data/profile';
 import { BEYOND_LINKS } from '@/data/beyondWork';
@@ -20,42 +9,17 @@ import { TechIcon } from '@/components/craft/TechIcon';
 import { LaunchArrow } from '@/components/craft/LaunchArrow';
 import { PageTransition } from '@/components/layout/PageTransition';
 
-function ExperienceBadge({
-  glyph,
-  tone,
-}: {
-  glyph: ExperienceItem['badgeGlyph'];
-  tone: ExperienceItem['badgeTone'];
-}) {
-  const toneClasses: Record<ExperienceItem['badgeTone'], string> = {
-    azure: 'bg-[#e8f6ff] text-[#0077d4] border-[#bce6ff]',
-    sky: 'bg-[#eff8ff] text-[#0284c7] border-[#cdeaff]',
-    emerald: 'bg-[#ecfdf5] text-[#047857] border-[#a7f3d0]',
-    indigo: 'bg-[#eef2ff] text-[#3730a3] border-[#c7d2fe]',
-    slate: 'bg-[#f1f5f9] text-[#1e293b] border-[#dbe2ea]',
-  };
-
-  const iconClass = 'h-[18px] w-[18px]';
-  const icon =
-    glyph === 'gdgoc' ? (
-      <Users className={iconClass} aria-hidden="true" />
-    ) : glyph === 'telkom' ? (
-      <GraduationCap className={iconClass} aria-hidden="true" />
-    ) : glyph === 'krenova' ? (
-      <Award className={iconClass} aria-hidden="true" />
-    ) : glyph === 'nasa' ? (
-      <Satellite className={iconClass} aria-hidden="true" />
-    ) : glyph === 'groupy' ? (
-      <Play className={iconClass} aria-hidden="true" />
-    ) : (
-      <Code2 className={iconClass} aria-hidden="true" />
-    );
-
+function ExperienceLogoTile({ logo, alt }: { logo: string; alt: string }) {
   return (
-    <span
-      className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${toneClasses[tone]}`}
-    >
-      {icon}
+    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--line-faded)] bg-white p-1.5 shadow-[0_1px_3px_rgba(11,13,16,0.05)] overflow-hidden">
+      <img
+        src={logo}
+        alt={alt}
+        width={28}
+        height={28}
+        loading="lazy"
+        className="h-full w-full object-contain"
+      />
     </span>
   );
 }
@@ -66,6 +30,87 @@ function GitHubGlyph() {
       <path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.36-2.22-.26-4.56-1.14-4.56-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.31.1-2.72 0 0 .84-.28 2.75 1.05A9.35 9.35 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.46.1 2.72.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.22 10.22 0 0 0 22 12.23C22 6.58 17.52 2 12 2Z" />
     </svg>
   );
+}
+
+function ExperienceCard({ item }: { item: ExperienceItem }) {
+  const { pick } = useLang();
+  const isInternal = item.href?.startsWith('/');
+
+  const inner = item.roles && item.roles.length > 0 ? (
+    <div className="flex items-start gap-3.5 w-full">
+      <ExperienceLogoTile logo={item.logo} alt={item.logoAlt} />
+      <div className="min-w-0 flex-1">
+        <div className="flex items-baseline justify-between gap-2">
+          <p className="truncate text-sm font-semibold text-[var(--ink)]">{item.org}</p>
+          <span className="shrink-0 text-[11px] font-medium text-[#0077d4] bg-[#e8f6ff] border border-[#bce6ff] rounded-full px-2 py-0.5">
+            {pick({ en: `${item.roles.length} roles`, id: `${item.roles.length} peran` })}
+          </span>
+        </div>
+
+        {/* Clean vertical 2-step progression timeline */}
+        <ol className="mt-2.5 space-y-2.5 border-l border-[#bce6ff] pl-3 ml-1">
+          {item.roles.map((step, idx) => (
+            <li key={step.role.en} className="relative">
+              <span
+                aria-hidden="true"
+                className={`absolute -left-[15.5px] top-[6px] h-1.5 w-1.5 rounded-full ${
+                  idx === 0 ? 'bg-[#0099ff] ring-2 ring-[#bce6ff]' : 'bg-slate-300'
+                }`}
+              />
+              <div className="flex items-baseline justify-between gap-2">
+                <p className="text-[13px] font-medium text-[var(--ink)]">{pick(step.role)}</p>
+                <span className="shrink-0 text-xs font-medium text-[var(--ink-faint)]">
+                  {pick(step.period)}
+                </span>
+              </div>
+              <p className="mt-0.5 text-xs leading-snug text-[var(--ink-muted)]">
+                {pick(step.summary)}
+              </p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  ) : (
+    <div className="flex items-start gap-3.5 w-full">
+      <ExperienceLogoTile logo={item.logo} alt={item.logoAlt} />
+      <div className="min-w-0 flex-1">
+        <div className="flex items-baseline justify-between gap-2">
+          <p className="truncate text-sm">
+            <span className="font-semibold text-[var(--ink)]">{item.org}</span>
+            {item.role && <span className="text-[var(--ink-faint)]"> / {pick(item.role)}</span>}
+          </p>
+          {item.period && (
+            <span className="shrink-0 text-xs font-medium text-[var(--ink-faint)]">
+              {pick(item.period)}
+            </span>
+          )}
+        </div>
+        {item.summary && (
+          <p className="mt-0.5 text-xs sm:text-[13px] leading-snug text-[var(--ink-muted)]">
+            {pick(item.summary)}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+
+  const rowClass =
+    'group flex rounded-2xl border border-[var(--line-faded)] bg-[#f6f8fb] p-3.5 transition-colors hover:border-[var(--line-strong)] hover:bg-white';
+
+  if (item.href) {
+    return isInternal ? (
+      <Link to={item.href} className={rowClass}>
+        {inner}
+      </Link>
+    ) : (
+      <a href={item.href} target="_blank" rel="noreferrer" className={rowClass}>
+        {inner}
+      </a>
+    );
+  }
+
+  return <div className={rowClass}>{inner}</div>;
 }
 
 export function AboutPage() {
@@ -87,7 +132,7 @@ export function AboutPage() {
   return (
     <PageTransition>
       <div className="mx-auto max-w-[1120px] px-4 sm:px-8 pt-28 sm:pt-32 pb-20 sm:pb-24">
-        {/* Section 1: Friendly Bio (Left) + Scannable Experience Cards (Right) */}
+        {/* Section 1: Friendly Bio (Left) + Scannable Experience Cards with Official Logos (Right) */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           {/* Left: Friendly Intro */}
           <div className="lg:col-span-6 lg:sticky lg:top-28">
@@ -206,7 +251,7 @@ export function AboutPage() {
             </div>
           </div>
 
-          {/* Right: Immediately Scannable Experience List */}
+          {/* Right: Immediately Scannable Experience List with Official Logos */}
           <div className="lg:col-span-6">
             <div className="flex items-center justify-between mb-3.5">
               <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-faint)]">
@@ -218,49 +263,11 @@ export function AboutPage() {
             </div>
 
             <ul className="space-y-2.5">
-              {PROFILE.about.experience.map((item) => {
-                const isInternal = item.href?.startsWith('/');
-                const content = (
-                  <>
-                    <ExperienceBadge glyph={item.badgeGlyph} tone={item.badgeTone} />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-baseline justify-between gap-2">
-                        <p className="truncate text-sm">
-                          <span className="font-semibold text-[var(--ink)]">{item.org}</span>
-                          <span className="text-[var(--ink-faint)]"> / {pick(item.role)}</span>
-                        </p>
-                        <span className="shrink-0 text-xs font-medium text-[var(--ink-faint)]">
-                          {pick(item.period)}
-                        </span>
-                      </div>
-                      <p className="mt-0.5 text-xs sm:text-[13px] leading-snug text-[var(--ink-muted)]">
-                        {pick(item.summary)}
-                      </p>
-                    </div>
-                  </>
-                );
-
-                const rowClass =
-                  'group flex items-start gap-3.5 rounded-2xl border border-[var(--line-faded)] bg-[#f6f8fb] p-3.5 transition-colors hover:border-[var(--line-strong)] hover:bg-white';
-
-                return (
-                  <li key={item.id}>
-                    {item.href ? (
-                      isInternal ? (
-                        <Link to={item.href} className={rowClass}>
-                          {content}
-                        </Link>
-                      ) : (
-                        <a href={item.href} target="_blank" rel="noreferrer" className={rowClass}>
-                          {content}
-                        </a>
-                      )
-                    ) : (
-                      <div className={rowClass}>{content}</div>
-                    )}
-                  </li>
-                );
-              })}
+              {PROFILE.about.experience.map((item) => (
+                <li key={item.id}>
+                  <ExperienceCard item={item} />
+                </li>
+              ))}
             </ul>
           </div>
         </section>

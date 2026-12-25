@@ -14,15 +14,23 @@ export interface ContactLink {
   note?: LocalizedText;
 }
 
-export interface ExperienceItem {
-  id: string;
-  org: string;
+export interface ExperienceRoleStep {
   role: LocalizedText;
   period: LocalizedText;
   summary: LocalizedText;
+}
+
+export interface ExperienceItem {
+  id: string;
+  org: string;
+  role?: LocalizedText;
+  period?: LocalizedText;
+  summary?: LocalizedText;
+  /** Optional multi-role progression inside the same organization (newest first) */
+  roles?: ExperienceRoleStep[];
   href?: string;
-  badgeTone: 'azure' | 'emerald' | 'slate' | 'sky' | 'indigo';
-  badgeGlyph: 'gdgoc' | 'telkom' | 'krenova' | 'nasa' | 'groupy' | 'code';
+  logo: string;
+  logoAlt: string;
 }
 
 export const PROFILE = {
@@ -155,15 +163,27 @@ export const PROFILE = {
       {
         id: 'gdgoc',
         org: 'GDGoC TUP',
-        role: { en: 'Community Co-Lead', id: 'Co-Lead Komunitas' },
-        period: { en: 'Now', id: 'Sekarang' },
-        summary: {
-          en: 'Co-leading campus developer workshops, tech talks, and student builds.',
-          id: 'Menggerakkan workshop developer kampus, sesi berbagi, dan proyek bareng mahasiswa.',
-        },
         href: 'https://gdgoctup.com/',
-        badgeTone: 'azure',
-        badgeGlyph: 'gdgoc',
+        logo: '/media/logos/gdgoc.png',
+        logoAlt: 'GDGoC Telkom University Purwokerto logo',
+        roles: [
+          {
+            role: { en: 'Community Lead', id: 'Community Lead' },
+            period: { en: 'Now', id: 'Sekarang' },
+            summary: {
+              en: 'Leading campus developer direction, workshops, and student builds.',
+              id: 'Memimpin arah komunitas developer kampus, workshop, dan proyek mahasiswa.',
+            },
+          },
+          {
+            role: { en: 'Social Media Manager', id: 'Social Media Manager' },
+            period: { en: '2025–2026', id: '2025–2026' },
+            summary: {
+              en: 'Handled community content strategy, event campaigns, and visual storytelling.',
+              id: 'Mengelola strategi konten komunitas, kampanye acara, dan storytelling visual.',
+            },
+          },
+        ],
       },
       {
         id: 'telkom',
@@ -175,8 +195,8 @@ export const PROFILE = {
           id: 'Mendalami arsitektur perangkat lunak sambil membangun produk nyata bareng tim.',
         },
         href: 'https://bse-pwt.telkomuniversity.ac.id/',
-        badgeTone: 'slate',
-        badgeGlyph: 'telkom',
+        logo: '/media/logos/telkom.png',
+        logoAlt: 'Telkom University logo',
       },
       {
         id: 'etape-krenova',
@@ -188,21 +208,8 @@ export const PROFILE = {
           id: 'Membangun etalase panen langsung petani Banyumas & pembeli HoReCa.',
         },
         href: '/work/etalase-pertanian',
-        badgeTone: 'emerald',
-        badgeGlyph: 'krenova',
-      },
-      {
-        id: 'nasa-rotasi',
-        org: 'NASA Space Apps · ROTASI',
-        role: { en: 'Frontend & Data Viz', id: 'Frontend & Visualisasi Data' },
-        period: { en: '2026', id: '2026' },
-        summary: {
-          en: 'Shipped a 3D satellite crop rotation planner powered by NASA Earth data.',
-          id: 'Merancang perencana rotasi tanaman 3D berbasis data satelit NASA.',
-        },
-        href: '/work/rotasi',
-        badgeTone: 'indigo',
-        badgeGlyph: 'nasa',
+        logo: '/media/logos/etape.svg',
+        logoAlt: 'ETAPE Banyumas logo',
       },
       {
         id: 'groupy',
@@ -214,21 +221,8 @@ export const PROFILE = {
           id: 'Membuat video santai dan konten storytelling seputar komunitas Groupy.',
         },
         href: 'https://groupy.id/home',
-        badgeTone: 'sky',
-        badgeGlyph: 'groupy',
-      },
-      {
-        id: 'independent',
-        org: 'Independent & Open Source',
-        role: { en: 'Full-Stack Developer', id: 'Full-Stack Developer' },
-        period: { en: '2025–Now', id: '2025–Kini' },
-        summary: {
-          en: 'Shipping RiceGuard WebGIS, Ngelaprak automation CLI, and playful pixel UI.',
-          id: 'Merilis RiceGuard WebGIS, automasi laporan Ngelaprak, dan UI piksel interaktif.',
-        },
-        href: 'https://github.com/SatriaBaktiWijaya',
-        badgeTone: 'azure',
-        badgeGlyph: 'code',
+        logo: '/media/logos/groupy.png',
+        logoAlt: 'Groupy logo',
       },
     ] as ExperienceItem[],
     paragraphs: [
