@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, X, ZoomIn } from 'lucide-react';
 import { useLang, type LocalizedText } from '@/context/LangContext';
 import { PROFILE } from '@/data/profile';
@@ -10,10 +10,16 @@ interface BentoPhoto {
   alt: LocalizedText;
 }
 
+interface CertificateSlide extends BentoPhoto {
+  badge: LocalizedText;
+  caption: LocalizedText;
+}
+
 interface LightboxState {
   photos: BentoPhoto[];
   index: number;
   caption: LocalizedText;
+  captions?: LocalizedText[];
 }
 
 /** Tiny 4-color Azure pixel-art postage stamp echoing our portfolio's sky world */
@@ -45,6 +51,204 @@ function PixelSkyStamp() {
         <rect x="9" y="13" width="9" height="5" fill="#0099ff" />
         <rect x="13" y="9" width="2" height="2" fill="#ffffff" />
       </svg>
+    </div>
+  );
+}
+
+const FEATURED_CERTIFICATES: CertificateSlide[] = [
+  {
+    src: '/media/nasa-galactic-certificate.webp',
+    alt: {
+      en: '2026 NASA Space Apps Challenge Galactic Problem Solver Certificate for Satria Bakti Wijaya',
+      id: 'Sertifikat Galactic Problem Solver NASA Space Apps Challenge 2026 atas nama Satria Bakti Wijaya',
+    },
+    badge: {
+      en: 'NASA Space Apps 2026',
+      id: 'NASA Space Apps 2026',
+    },
+    caption: {
+      en: 'Galactic Problem Solver at NASA Space Apps Challenge 2026 with ROTASI.',
+      id: 'Galactic Problem Solver di NASA Space Apps Challenge 2026 bersama ROTASI.',
+    },
+  },
+  {
+    src: '/media/etape-krenova-certificate.webp',
+    alt: {
+      en: 'Official Krenova Kabupaten Banyumas 2026 Finalist Certificate for ETAPE',
+      id: 'Sertifikat Finalis Lomba Krenova Kabupaten Banyumas 2026 untuk ETAPE',
+    },
+    badge: {
+      en: 'Finalist · Krenova 2026',
+      id: 'Finalis · Krenova 2026',
+    },
+    caption: {
+      en: 'Finalist at Krenova Banyumas 2026 with ETAPE — bringing local harvest data online.',
+      id: 'Finalis Lomba Krenova Banyumas 2026 bersama ETAPE — etalase panen digital daerah.',
+    },
+  },
+  {
+    src: '/media/lks-juara1-certificate.webp',
+    alt: {
+      en: '1st Place Certificate LKS SMK Kabupaten Semarang 2024 in IT Software Solution for Business',
+      id: 'Sertifikat Juara 1 LKS SMK Kabupaten Semarang 2024 bidang IT Software Solution for Business',
+    },
+    badge: {
+      en: '1st Place · LKS SMK 2024',
+      id: 'Juara 1 · LKS SMK 2024',
+    },
+    caption: {
+      en: '1st Place in LKS SMK Semarang Regency 2024 — IT Software Solution for Business.',
+      id: 'Juara 1 LKS SMK Kabupaten Semarang 2024 — IT Software Solution for Business.',
+    },
+  },
+];
+
+/**
+ * Auto-switching fanned 3-certificate deck matching the stacked photo card style.
+ * Cycles automatically every 3.4s (pauses on hover/focus, offscreen, or reduced motion)
+ * and supports manual click cycling + full lightbox zoom.
+ */
+function CertificateDeckCard({
+  certificates,
+  onInspect,
+}: {
+  certificates: CertificateSlide[];
+  onInspect: (state: LightboxState) => void;
+}) {
+  const { pick } = useLang();
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const [frontIndex, setFrontIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [inView, setInView] = useState(true);
+  const count = certificates.length;
+
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => setInView(entry?.isIntersecting ?? true),
+      { threshold: 0.15 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (paused || !inView || count <= 1) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const timer = window.setInterval(() => {
+      if (!document.hidden) {
+        setFrontIndex((prev) => (prev + 1) % count);
+      }
+    }, 3400);
+
+    return () => window.clearInterval(timer);
+  }, [paused, inView, count]);
+
+  const active = certificates[frontIndex];
+  const layers = certificates.map((cert, idx) => ({
+    cert,
+    offset: (idx - frontIndex + count) % count,
+  }));
+  layers.sort((a, b) => b.offset - a.offset);
+
+  const openLightbox = () => {
+    onInspect({
+      photos: certificates.map((c) => ({ src: c.src, alt: c.alt })),
+      index: frontIndex,
+      caption: active.caption,
+      captions: certificates.map((c) => c.caption),
+    });
+  };
+
+  return (
+    <div
+      ref={cardRef}
+      onPointerEnter={() => setPaused(true)}
+      onPointerLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+          setPaused(false);
+        }
+      }}
+      className="group relative aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-5 sm:p-6 flex flex-col items-center justify-between overflow-hidden transition-colors hover:border-[var(--line-strong)]"
+    >
+      {/* Dynamic top badge matching active certificate */}
+      <span className="relative z-20 inline-flex items-center rounded-full border border-[#bce6ff] bg-[#e8f6ff] px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-[#0077d4]">
+        {pick(active.badge)}
+      </span>
+
+      {/* Zoom trigger on hover */}
+      <button
+        type="button"
+        onClick={openLightbox}
+        aria-label={pick({ en: 'Inspect certificate larger', id: 'Perbesar sertifikat' })}
+        className="absolute right-3.5 top-3.5 z-30 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-[var(--ink-muted)] border border-[var(--line-faded)] opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:text-[var(--ink)] transition-opacity shadow-xs"
+      >
+        <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
+      </button>
+
+      {/* Auto-switching fanned landscape certificate stack */}
+      <div className="relative flex-1 w-full flex items-center justify-center py-2">
+        <button
+          type="button"
+          onClick={() => setFrontIndex((prev) => (prev + 1) % count)}
+          aria-label={pick({
+            en: `Switch certificate (${frontIndex + 1} of ${count})`,
+            id: `Ganti sertifikat (${frontIndex + 1} dari ${count})`,
+          })}
+          className="relative w-[84%] aspect-[4/3] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus-ring)] rounded-xl"
+        >
+          {layers.map(({ cert, offset }) => {
+            const isFront = offset === 0;
+            const rot = offset === 0 ? -1.5 : offset === 1 ? 5.5 : -6.5;
+            const tx = offset === 0 ? 0 : offset === 1 ? 8 : -8;
+            const ty = offset === 0 ? 0 : offset === 1 ? 5 : 7;
+            const sc = offset === 0 ? 1 : offset === 1 ? 0.94 : 0.89;
+
+            return (
+              <div
+                key={cert.src}
+                style={{
+                  transform: `translate3d(${tx}px, ${ty}px, 0) rotate(${rot}deg) scale(${sc})`,
+                  zIndex: count - offset,
+                }}
+                className={`absolute inset-0 overflow-hidden rounded-xl border border-[var(--line-faded)] bg-white p-1 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  isFront
+                    ? 'shadow-[0_12px_28px_rgba(11,13,16,0.14)] group-hover:scale-[1.02]'
+                    : 'shadow-[0_6px_16px_rgba(11,13,16,0.08)]'
+                }`}
+              >
+                <img
+                  src={cert.src}
+                  alt={pick(cert.alt)}
+                  loading="lazy"
+                  className="h-full w-full rounded-lg object-cover"
+                />
+              </div>
+            );
+          })}
+        </button>
+      </div>
+
+      {/* Stack dots + active certificate caption */}
+      <div className="relative z-20 mt-1 flex flex-col items-center gap-1.5 text-center">
+        <div className="flex items-center gap-1" aria-hidden="true">
+          {certificates.map((c, i) => (
+            <span
+              key={c.src}
+              className={`h-1 rounded-full transition-all duration-300 ${
+                i === frontIndex ? 'w-4 bg-[#0099ff]' : 'w-1.5 bg-slate-300'
+              }`}
+            />
+          ))}
+        </div>
+        <p className="max-w-[260px] text-xs sm:text-[13px] leading-snug text-[var(--ink-muted)]">
+          {pick(active.caption)}
+        </p>
+      </div>
     </div>
   );
 }
@@ -253,62 +457,11 @@ export function AboutBentoGrid() {
             </div>
           </div>
 
-          {/* Card 2: Krenova Banyumas 2026 Certificate Showcase */}
-          <div className="group relative aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-5 sm:p-6 flex flex-col items-center justify-between overflow-hidden transition-colors hover:border-[var(--line-strong)]">
-            <span className="inline-flex items-center rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-[#0077d4]">
-              {pick({ en: 'Finalist · Krenova 2026', id: 'Finalis · Krenova 2026' })}
-            </span>
-
-            <button
-              type="button"
-              onClick={() =>
-                setLightbox({
-                  photos: [
-                    {
-                      src: '/media/etape-krenova-certificate.webp',
-                      alt: {
-                        en: 'Official Krenova Kabupaten Banyumas 2026 Finalist Certificate for ETAPE',
-                        id: 'Sertifikat Finalis Lomba Krenova Kabupaten Banyumas 2026 untuk ETAPE',
-                      },
-                    },
-                  ],
-                  index: 0,
-                  caption: {
-                    en: 'Finalist in Lomba Krenova Kabupaten Banyumas 2026 with ETAPE.',
-                    id: 'Finalis Lomba Krenova Kabupaten Banyumas 2026 bersama tim ETAPE.',
-                  },
-                })
-              }
-              aria-label={pick({
-                en: 'Inspect Krenova Banyumas 2026 certificate',
-                id: 'Perbesar sertifikat Krenova Banyumas 2026',
-              })}
-              className="relative my-2 w-[84%] -rotate-[2deg] group-hover:rotate-0 group-hover:scale-[1.02] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] rounded-xl bg-white p-1.5 shadow-[0_12px_28px_rgba(11,13,16,0.12)] border border-[var(--line-faded)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus-ring)]"
-            >
-              <img
-                src="/media/etape-krenova-certificate.webp"
-                alt={pick({
-                  en: 'Krenova Banyumas 2026 Finalist Certificate',
-                  id: 'Sertifikat Finalis Krenova Banyumas 2026',
-                })}
-                loading="lazy"
-                className="w-full h-auto rounded-lg object-contain"
-              />
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute right-2.5 top-2.5 inline-flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white opacity-0 group-hover:opacity-100 transition-opacity"
-              >
-                <ZoomIn className="h-3.5 w-3.5" />
-              </span>
-            </button>
-
-            <p className="max-w-[260px] text-center text-xs sm:text-[13px] leading-snug text-[var(--ink-muted)]">
-              {pick({
-                en: 'Finalist at Krenova Banyumas 2026 with ETAPE — bringing local harvest data online.',
-                id: 'Finalis Krenova Banyumas 2026 lewat ETAPE — mendigitalkan data panen daerah.',
-              })}
-            </p>
-          </div>
+          {/* Card 2: Auto-switching 3-Certificate Deck (NASA, Krenova ETAPE, LKS Juara 1) */}
+          <CertificateDeckCard
+            certificates={FEATURED_CERTIFICATES}
+            onInspect={setLightbox}
+          />
 
           {/* Card 3: Community & Stage Deck */}
           <PhotoDeckCard
@@ -598,7 +751,9 @@ export function AboutBentoGrid() {
             </div>
 
             <div className="flex items-center justify-between gap-3 px-2 pt-2.5 pb-1">
-              <p className="text-xs sm:text-sm text-[var(--ink-muted)]">{pick(lightbox.caption)}</p>
+              <p className="text-xs sm:text-sm text-[var(--ink-muted)]">
+                {pick(lightbox.captions?.[lightbox.index] ?? lightbox.caption)}
+              </p>
               {lightbox.photos.length > 1 && (
                 <span className="shrink-0 text-xs font-medium text-[var(--ink-faint)]">
                   {lightbox.index + 1} / {lightbox.photos.length}
