@@ -3,11 +3,13 @@ import { Link, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { useLang } from '@/context/LangContext';
 import { PROFILE } from '@/data/profile';
+import { useContactModal } from '@/components/layout/ContactModal';
 import { SatriaKnightMark } from '@/components/craft/SatriaKnightMark';
 import { LaunchArrow } from '@/components/craft/LaunchArrow';
 
 export function Navbar() {
   const { lang, toggleLang, pick } = useLang();
+  const { openContact } = useContactModal();
   const { pathname, hash } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [isScrolling, setIsScrolling] = useState(false);
@@ -168,7 +170,7 @@ export function Navbar() {
               aria-label={
                 lang === 'en' ? 'Switch language to Indonesian' : 'Ganti bahasa ke Inggris'
               }
-              className="inline-flex h-9 shrink-0 items-center justify-center rounded-full px-2.5 text-xs font-semibold font-mono-tech whitespace-nowrap text-[var(--ink)] hover:bg-slate-100 transition-colors"
+              className="inline-flex h-9 shrink-0 items-center justify-center rounded-full px-2.5 text-xs font-semibold tabular-nums whitespace-nowrap text-[var(--ink)] hover:bg-slate-100 transition-colors"
             >
               {lang === 'en' ? 'EN / id' : 'en / ID'}
             </button>
@@ -196,9 +198,10 @@ export function Navbar() {
           </div>
         </nav>
 
-        {/* Right unified CTA: ONE single element merging "Let's talk" + arrow; folds into just the arrow circle on scroll */}
-        <a
-          href={`mailto:${PROFILE.email}`}
+        {/* Right unified CTA: opens Quick Contact Modal; folds into just the arrow circle on scroll */}
+        <button
+          type="button"
+          onClick={openContact}
           aria-label={pick(PROFILE.nav.cta)}
           onPointerEnter={(e) => {
             if (e.pointerType === 'mouse') setRightHovered(true);
@@ -225,7 +228,7 @@ export function Navbar() {
           >
             <LaunchArrow className="h-4 w-4" />
           </span>
-        </a>
+        </button>
       </div>
 
       {/* Mobile Menu Sheet */}

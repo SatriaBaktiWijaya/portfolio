@@ -1,46 +1,56 @@
-# Satria, Web Developer
+# Satria Bakti Wijaya — Web Developer
 
-> Personal portfolio of Satria, a Web Developer focused on building clear, fast, and interactive web applications from interface design to full-stack systems.
+> Personal portfolio of Satria Bakti Wijaya, a Software Engineering student and Web Developer based in Purwokerto, Indonesia, focused on building fast, tactile web applications from interactive React interfaces and WebGIS dashboards to full-stack and AI-powered systems.
 
 ## Profile
-- Name: Satria
-- Role: Web Developer
-- Focus: Frontend engineering, interactive UI craft, WebGIS dashboards, developer tooling, full-stack web apps
-- Languages: English, Indonesian (Bilingual portfolio)
+- Name: Satria Bakti Wijaya (Satria)
+- Role: Web Developer · Co-Lead at GDGoC Telkom University Purwokerto
+- Location: Purwokerto, Central Java, Indonesia (UTC+7 / Remote friendly)
+- Focus: Frontend engineering, Canvas 2D & pixel interaction craft, WebGIS dashboards, AI-native workflows (Antigravity, Claude Code, Gemini Live), full-stack systems
+- Languages: English (TOEIC 835), Indonesian (Bilingual portfolio)
 
-## Selected Projects
+## Selected Projects (06)
 
 ### 1. RiceGuard
 - Slug: /work/riceguard
 - Category: WebGIS & Food Security Analytics
-- Stack: React 19, Vite, TypeScript, Tailwind CSS v4, shadcn/ui, Leaflet, FastAPI, SQLAlchemy 2, Pandas
+- Stack: React 19, Vite, TypeScript, Tailwind CSS v4, Leaflet, FastAPI, Pandas
 - Summary: WebGIS and supply-demand analytics platform covering 38 Indonesian provinces, matching rice production surpluses with deficit regions for allocation planning.
 
-### 2. ROTASI
-- Slug: /work/rotasi
+### 2. SpeakMate
+- Slug: /work/speakmate
+- Category: Real-Time Voice AI English Tutor
+- Stack: React 19, TypeScript, Vite, Tailwind CSS v4, Gemini Live, WebGL Shaders, GSAP
+- Live: https://speakmate-eight.vercel.app
+- Summary: Interactive voice-first English speaking coach powered by Gemini Live with WebGL reactive voice orb, scenario roleplay, and instant fluency feedback.
+
+### 3. ROTASI
+- Slug: /work/field-shift
 - Category: NASA Space Apps Challenge 2026 / Agro-Climate Decision Support
 - Stack: React 19, TypeScript, Vite, Tailwind CSS v4, DeckGL, MapLibre GL, Recharts, FastAPI, Supabase PostgreSQL + PostGIS
-- Summary: Resilient Optimization Tool for Agro-Satellite Insights built for NASA Space Apps Challenge 2026, combining NASA HLS 30m NDVI, ECOSTRESS 70m ESI, NASA POWER 25-year El Nino/La Nina analogs, and CVaR risk scoring.
+- Summary: Resilient Optimization Tool for Agro-Satellite Insights built for NASA Space Apps Challenge 2026 (Galactic Problem Solver), combining satellite phenology and climate risk analytics.
 
-### 3. Ngelaprak
+### 4. Ngelaprak
 - Slug: /work/ngelaprak
 - Category: Developer & Academic Tooling
-- Stack: Python, python-docx, Automated IDE Capture Pipeline, Markdown/PDF Compilation
+- Stack: Python, python-docx, Automated IDE Capture Pipeline, PDF Compilation, CLI
 - Summary: Automated computer science laboratory report generator compiling structured code, outputs, and IDE screenshots into formatted .docx and .pdf documents.
 
-### 4. Etalase Pertanian
+### 5. Etalase Pertanian (ETAPE)
 - Slug: /work/etalase-pertanian
-- Category: Agri-Commerce & Digital Catalog
-- Stack: Laravel, Vite, Tailwind CSS, Relational Product Catalog
-- Summary: Agricultural product showcase and digital storefront connecting farmers and buyers with structured harvest listings and regional availability.
+- Category: Agri-Commerce & Digital Catalog · Krenova Banyumas 2026 Finalist
+- Stack: Laravel, Livewire, Blade, Vite, Tailwind CSS
+- Summary: Direct-harvest agricultural storefront connecting Banyumas farmers with HoReCa and regional buyers.
 
-### 5. Kopi Loka
+### 6. Kopi Loka
 - Slug: /work/kopi-loka
 - Category: Artisanal Roastery & Brand Experience
-- Stack: React, Vite, Custom Motion, Editorial Web Design
+- Stack: React 19, Vite, TypeScript, Tailwind CSS v4, Motion
 - Summary: Specialty coffee and artisanal roastery web experience showcasing single-origin Indonesian beans, tasting notes, and roast profiles.
 
-## Contact
-- Website: /
-- Contact Section: /#contact
-- About Page: /about
+## Pages & Contact
+- Home: /
+- About, Experience & Toolkit: /about
+- Email: satriabaktiwijaya35@gmail.com
+- GitHub: https://github.com/SatriaBaktiWijaya
+- LinkedIn: https://www.linkedin.com/in/satria-bakti-wijaya-9a1b02317/

@@ -349,7 +349,7 @@ export function GitHubActivityCard() {
             href={`https://github.com/${GITHUB_USERNAME}`}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--line-strong)] bg-white px-4 py-2 font-mono-tech text-xs font-medium text-[var(--ink)] hover:bg-[var(--bg-subtle)] transition-colors"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--line-strong)] bg-white px-4 py-2 text-xs font-medium text-[var(--ink)] hover:bg-[var(--bg-subtle)] transition-colors"
           >
             <span>@{GITHUB_USERNAME}</span>
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -418,7 +418,7 @@ export function GitHubActivityCard() {
             <div
               role="tooltip"
               aria-hidden={!tooltipOpen}
-              className="gh-tooltip absolute left-0 top-0 z-30 whitespace-nowrap rounded-md bg-[var(--sky-twilight)] px-3 py-1.5 font-mono-tech text-xs text-white shadow-[0_6px_18px_rgba(11,46,89,0.22)] tabular-nums"
+              className="gh-tooltip absolute left-0 top-0 z-30 whitespace-nowrap rounded-md bg-[var(--sky-twilight)] px-3 py-1.5 text-xs text-white shadow-[0_6px_18px_rgba(11,46,89,0.22)] tabular-nums"
               style={{
                 opacity: tooltipOpen ? 1 : 0,
                 transform: tooltipOpen
@@ -453,7 +453,7 @@ export function GitHubActivityCard() {
                     {monthLabels.map((m) => (
                       <span
                         key={`${m.colIndex}-${m.label}`}
-                        className="absolute top-0 font-mono-tech text-[11px] font-medium text-[var(--ink-muted)]"
+                        className="absolute top-0 text-[11px] font-medium text-[var(--ink-muted)]"
                         style={{ left: `${(m.colIndex / Math.max(1, weeks.length)) * 100}%` }}
                       >
                         {m.label}
@@ -464,7 +464,7 @@ export function GitHubActivityCard() {
 
                 <div className="flex items-stretch gap-2 py-1 px-0.5">
                   {/* Day-of-week markers with generous left room & crisp contrast */}
-                  <div className="grid grid-rows-7 gap-[4px] w-8 sm:w-9 pr-2 shrink-0 text-right font-mono-tech text-[11px] font-medium text-[var(--ink-muted)] leading-none">
+                  <div className="grid grid-rows-7 gap-[4px] w-8 sm:w-9 pr-2 shrink-0 text-right text-[11px] font-medium text-[var(--ink-muted)] leading-none">
                     <span />
                     <span className="self-center">{lang === 'id' ? 'Sen' : 'Mon'}</span>
                     <span />
@@ -544,7 +544,7 @@ export function GitHubActivityCard() {
           </div>
 
           {/* 3D Legend strictly synced with grid colors & aligned with bottom-right Dec edge */}
-          <div className="mt-1 pr-5 sm:pr-7 flex justify-end font-mono-tech text-xs">
+          <div className="mt-1 pr-5 sm:pr-7 flex justify-end text-xs">
             <div className="inline-flex items-center gap-1.5 text-[var(--ink-muted)]">
               <span>{pick({ en: 'Less', id: 'Sedikit' })}</span>
               {([0, 1, 2, 3, 4] as const).map((lvl) => (

@@ -1,7 +1,9 @@
+import { useEffect } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'motion/react';
-import { LangProvider } from '@/context/LangContext';
+import { LangProvider, useLang } from '@/context/LangContext';
 import { InkProvider } from '@/context/InkContext';
+import { ContactModalProvider } from '@/components/layout/ContactModal';
 import { SmoothScroll } from '@/components/layout/SmoothScroll';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
@@ -10,6 +12,37 @@ import { HomePage } from '@/pages/HomePage';
 import { ProjectDetailPage } from '@/pages/ProjectDetailPage';
 import { AboutPage } from '@/pages/AboutPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
+import { getProjectBySlug } from '@/data/projects';
+
+function RouteDocumentTitle() {
+  const { pathname } = useLocation();
+  const { lang } = useLang();
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+
+    if (pathname === '/') {
+      document.title = 'Satria — Web Developer';
+      return;
+    }
+
+    if (pathname === '/about') {
+      document.title = lang === 'id' ? 'Tentang — Satria' : 'About — Satria';
+      return;
+    }
+
+    if (pathname.startsWith('/work/')) {
+      const slug = pathname.slice('/work/'.length);
+      const project = getProjectBySlug(slug);
+      document.title = project ? `${project.title} — Satria` : 'Work — Satria';
+      return;
+    }
+
+    document.title = '404 — Satria';
+  }, [pathname, lang]);
+
+  return null;
+}
 
 function AnimatedRoutes() {
   const location = useLocation();
@@ -31,15 +64,18 @@ export function App() {
     <BrowserRouter>
       <LangProvider>
         <InkProvider>
-          <SmoothScroll />
-          <div className="min-h-screen flex flex-col bg-[var(--bg-page)] text-[var(--ink)]">
-            <Navbar />
-            <main className="flex-1">
-              <AnimatedRoutes />
-            </main>
-            <Footer />
-            <HighlighterBar />
-          </div>
+          <ContactModalProvider>
+            <RouteDocumentTitle />
+            <SmoothScroll />
+            <div className="min-h-screen flex flex-col bg-[var(--bg-page)] text-[var(--ink)]">
+              <Navbar />
+              <main className="flex-1">
+                <AnimatedRoutes />
+              </main>
+              <Footer />
+              <HighlighterBar />
+            </div>
+          </ContactModalProvider>
         </InkProvider>
       </LangProvider>
     </BrowserRouter>

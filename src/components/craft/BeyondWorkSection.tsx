@@ -688,10 +688,10 @@ export function BeyondWorkSection() {
                     aria-hidden="true"
                     className="absolute inset-2.5 rounded-[14px] border border-dashed border-black/10"
                   />
-                  <span className="relative z-10 font-mono-tech text-xs text-[var(--ink-faint)] tabular-nums">
+                  <span className="relative z-10 text-xs text-[var(--ink-faint)] tabular-nums">
                     {slot.label}
                   </span>
-                  <span className="relative z-10 inline-flex w-fit rounded-full bg-white/82 backdrop-blur-sm border border-black/8 px-2.5 py-0.5 font-mono-tech text-xs text-[var(--ink-muted)]">
+                  <span className="relative z-10 inline-flex w-fit rounded-full bg-white/82 backdrop-blur-sm border border-black/8 px-2.5 py-0.5 text-xs text-[var(--ink-muted)]">
                     {slot.tag}
                   </span>
                 </div>
@@ -754,7 +754,7 @@ export function BeyondWorkSection() {
                   <span className="font-display italic text-4xl text-[var(--ink)]">
                     {selectedSlot.tag}
                   </span>
-                  <span className="mt-2 font-mono-tech text-xs uppercase tracking-wider text-[var(--ink-faint)]">
+                  <span className="mt-2 text-xs uppercase tracking-wider text-[var(--ink-faint)]">
                     Placeholder · /media/{selectedSlot.id}.webp
                   </span>
                 </div>
@@ -772,7 +772,7 @@ export function BeyondWorkSection() {
 
             <div className="flex items-center justify-between gap-4 p-5 sm:p-6">
               <div className="min-w-0">
-                <span className="font-mono-tech text-xs uppercase tracking-wider text-[var(--ink-faint)] tabular-nums">
+                <span className="text-xs uppercase tracking-wider text-[var(--ink-faint)] tabular-nums">
                   {selectedSlot.label} / {String(CARD_COUNT).padStart(2, '0')} · {selectedSlot.tag}
                 </span>
                 <p className="mt-1 text-base text-[var(--ink)] leading-relaxed">

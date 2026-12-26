@@ -9,7 +9,7 @@ export function NotFoundPage() {
   return (
     <PageTransition>
       <div className="mx-auto max-w-[720px] px-4 sm:px-8 pt-36 pb-24 text-center">
-        <p className="font-mono-tech text-xs text-[var(--ink-faint)]">404</p>
+        <p className="text-xs font-semibold tracking-wider text-[#0077d4] tabular-nums">404</p>
         <h1 className="mt-2 font-display italic text-6xl text-[var(--ink)]">
           {pick({ en: 'Page not found', id: 'Halaman tidak ditemukan' })}
         </h1>

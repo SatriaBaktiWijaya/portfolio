@@ -84,6 +84,10 @@ export const PROFILE = {
     id: 'Saya Satria. Saya membangun aplikasi web yang cepat dan terukur, mulai dari antarmuka React interaktif hingga dashboard spasial dan sistem full-stack.',
   },
   email: 'satriabaktiwijaya35@gmail.com',
+  github: 'https://github.com/SatriaBaktiWijaya',
+  linkedin: 'https://www.linkedin.com/in/satria-bakti-wijaya-9a1b02317/',
+  /** Optional: drop your latest PDF into public/ (e.g. '/CV_Satria.pdf') to auto-enable Resume buttons */
+  cvUrl: null as string | null,
   location: {
     en: 'Indonesia (Remote friendly)',
     id: 'Indonesia (Terbuka untuk remote)',
@@ -103,33 +107,33 @@ export const PROFILE = {
       number: '01',
       title: {
         en: 'Craft backed by engineering',
-        id: 'Antarmuka ditopang rekayasa nyata',
+        id: 'Estetika ditopang rekayasa nyata',
       },
       description: {
-        en: 'Visual polish means little if data flows stall or layouts shift. I pair responsive typography and tactile motion with clean TypeScript architecture.',
-        id: 'Estetika tidak cukup jika alur data lambat atau layout bergeser. Saya memadukan tipografi yang rapi dan motion yang responsif dengan arsitektur TypeScript yang bersih.',
+        en: 'Tactile motion and clean typography paired with solid TypeScript architecture.',
+        id: 'Motion yang responsif dan tipografi rapi di atas arsitektur TypeScript yang bersih.',
       },
     },
     {
       number: '02',
       title: {
-        en: 'Complex domains made legible',
-        id: 'Menyederhanakan domain yang kompleks',
+        en: 'Complex data made legible',
+        id: 'Data kompleks jadi mudah dibaca',
       },
       description: {
-        en: 'Whether mapping 38-province rice balances or NASA satellite phenology curves, the goal is turning dense datasets into calm decisions.',
-        id: 'Baik memetakan neraca beras 38 provinsi maupun kurva fenologi satelit NASA, tujuannya mengubah data padat menjadi keputusan yang mudah dipahami.',
+        en: 'Turning 38-province maps and satellite telemetry into calm, clear decisions.',
+        id: 'Mengubah peta 38 provinsi dan data satelit menjadi keputusan yang jernih.',
       },
     },
     {
       number: '03',
       title: {
-        en: 'Speed and accessibility first',
-        id: 'Performa dan aksesibilitas utama',
+        en: 'Speed & accessibility first',
+        id: 'Performa & aksesibilitas utama',
       },
       description: {
-        en: 'Self-hosted variable fonts, explicit media aspect ratios, keyboard navigation, and reduced-motion fallbacks belong in the first commit, not a cleanup sprint.',
-        id: 'Font self-hosted, aspect ratio media yang pasti, navigasi keyboard, dan fallback reduced-motion dibangun sejak commit pertama, bukan menyusul belakangan.',
+        en: 'Self-hosted fonts, crisp keyboard focus, and reduced-motion built from day one.',
+        id: 'Font self-hosted, fokus keyboard jelas, dan reduced-motion sejak commit pertama.',
       },
     },
     {
@@ -139,8 +143,8 @@ export const PROFILE = {
         id: 'Tuntas dari awal sampai rilis',
       },
       description: {
-        en: 'From React + Vite client builds to FastAPI APIs, Laravel storefronts, and automated Python document pipelines, I ship tools people can actually run.',
-        id: 'Dari frontend React + Vite hingga API FastAPI, katalog Laravel, dan pipeline dokumen Python otomatis, fokus saya selalu mengirim produk yang siap dipakai.',
+        en: 'From React interfaces to FastAPI, Laravel, and Python pipelines ready to run.',
+        id: 'Dari antarmuka React hingga FastAPI, Laravel, dan pipeline Python siap pakai.',
       },
     },
   ] as PrincipleItem[],
@@ -334,9 +338,8 @@ export const PROFILE = {
     {
       id: 'linkedin',
       label: { en: 'LinkedIn', id: 'LinkedIn' },
-      handle: 'linkedin.com/in/satria (configure in profile.ts)',
-      href: null, // TODO: Add your real LinkedIn URL
-      note: { en: 'Coming soon: add your LinkedIn URL', id: 'Segera: isi URL LinkedIn Anda' },
+      handle: 'linkedin.com/in/satria-bakti-wijaya',
+      href: 'https://www.linkedin.com/in/satria-bakti-wijaya-9a1b02317/',
     },
     {
       id: 'cal',

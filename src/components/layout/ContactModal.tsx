@@ -1,0 +1,238 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from 'react';
+import { Check, Copy, FileText, Mail, X } from 'lucide-react';
+import { useLang } from '@/context/LangContext';
+import { PROFILE } from '@/data/profile';
+import { LaunchArrow } from '@/components/craft/LaunchArrow';
+
+interface ContactModalContextValue {
+  openContact: () => void;
+  closeContact: () => void;
+}
+
+const ContactModalContext = createContext<ContactModalContextValue | null>(null);
+
+export function useContactModal() {
+  const ctx = useContext(ContactModalContext);
+  if (!ctx) {
+    throw new Error('useContactModal must be used inside ContactModalProvider');
+  }
+  return ctx;
+}
+
+function LinkedInGlyph({ className = 'h-4 w-4' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z" />
+    </svg>
+  );
+}
+
+function GitHubGlyph({ className = 'h-4 w-4' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.36-2.22-.26-4.56-1.14-4.56-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.31.1-2.72 0 0 .84-.28 2.75 1.05A9.35 9.35 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.46.1 2.72.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.22 10.22 0 0 0 22 12.23C22 6.58 17.52 2 12 2Z" />
+    </svg>
+  );
+}
+
+export function ContactModalProvider({ children }: { children: ReactNode }) {
+  const { pick } = useLang();
+  const [open, setOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const openContact = useCallback(() => setOpen(true), []);
+  const closeContact = useCallback(() => setOpen(false), []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+
+  const handleCopyEmail = () => {
+    void navigator.clipboard?.writeText(PROFILE.email).then(() => {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    });
+  };
+
+  return (
+    <ContactModalContext.Provider value={{ openContact, closeContact }}>
+      {children}
+
+      {open && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="contact-modal-title"
+          onClick={closeContact}
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-[#0b0d10]/55 backdrop-blur-xs p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-[440px] overflow-hidden rounded-[26px] border border-[var(--line-faded)] bg-white shadow-[0_24px_60px_rgba(11,13,16,0.22)]"
+          >
+            {/* Subtle 4-color Azure pixel horizon accent strip */}
+            <div className="h-4 w-full overflow-hidden" aria-hidden="true">
+              <svg
+                viewBox="0 0 160 8"
+                preserveAspectRatio="none"
+                shapeRendering="crispEdges"
+                className="block h-full w-full"
+              >
+                <rect width="160" height="8" fill="#bce6ff" />
+                <rect width="160" height="4" fill="#57c1ff" />
+                <rect width="160" height="2" fill="#0099ff" />
+                <rect x="20" y="3" width="22" height="3" fill="#ffffff" />
+                <rect x="88" y="4" width="28" height="3" fill="#ffffff" />
+                <rect x="134" y="2" width="14" height="2" fill="#ffffff" />
+              </svg>
+            </div>
+
+            <div className="p-6">
+              {/* Header */}
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#0077d4]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+                    {pick({ en: 'Purwokerto · UTC+7', id: 'Purwokerto · WIB' })}
+                  </span>
+                  <h2
+                    id="contact-modal-title"
+                    className="mt-1 font-display italic font-medium text-4xl leading-none text-[var(--ink)]"
+                  >
+                    {pick(PROFILE.nav.cta)}
+                  </h2>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={closeContact}
+                  aria-label={pick({ en: 'Close contact dialog', id: 'Tutup jendela kontak' })}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--line-faded)] bg-[#f6f8fb] text-[var(--ink-muted)] hover:border-[var(--line-strong)] hover:text-[var(--ink)] transition-colors"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              {/* Primary Email Box (1-click copy + optional mailto) */}
+              <div className="mt-5 rounded-2xl border border-[var(--line-faded)] bg-[#f6f8fb] p-3.5">
+                <p className="text-[11px] font-medium text-[var(--ink-faint)]">Email</p>
+                <p className="mt-0.5 truncate text-sm font-semibold text-[var(--ink)]">
+                  {PROFILE.email}
+                </p>
+
+                <div className="mt-3 flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleCopyEmail}
+                    className="inline-flex flex-1 min-h-[40px] items-center justify-center gap-2 rounded-xl bg-[#0b0d10] px-3.5 text-xs font-medium text-white hover:bg-neutral-800 transition-colors"
+                  >
+                    {copied ? (
+                      <>
+                        <Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+                        <span>{pick({ en: 'Copied!', id: 'Tersalin!' })}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{pick({ en: 'Copy email', id: 'Salin email' })}</span>
+                      </>
+                    )}
+                  </button>
+
+                  <a
+                    href={`mailto:${PROFILE.email}`}
+                    className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-[var(--line-faded)] bg-white px-3.5 text-xs font-medium text-[var(--ink)] hover:border-[var(--line-strong)] transition-colors"
+                  >
+                    <Mail className="h-3.5 w-3.5 text-[var(--ink-muted)]" aria-hidden="true" />
+                    <span>{pick({ en: 'Mail app', id: 'Buka email' })}</span>
+                  </a>
+                </div>
+              </div>
+
+              {/* Direct Social & Resume Links */}
+              <div className="mt-3 grid grid-cols-1 gap-2">
+                <a
+                  href={PROFILE.linkedin}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="launch-arrow-group flex items-center justify-between rounded-2xl border border-[var(--line-faded)] bg-[#f6f8fb] px-3.5 py-3 hover:border-[#57c1ff] hover:bg-white transition-colors"
+                >
+                  <span className="flex items-center gap-3 min-w-0">
+                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#e8f6ff] text-[#0a66c2]">
+                      <LinkedInGlyph className="h-4 w-4" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-sm font-semibold text-[var(--ink)] leading-tight">
+                        LinkedIn
+                      </span>
+                      <span className="block truncate text-xs text-[var(--ink-faint)]">
+                        Satria Bakti Wijaya
+                      </span>
+                    </span>
+                  </span>
+                  <LaunchArrow className="h-4 w-4 text-[var(--ink-muted)] shrink-0" />
+                </a>
+
+                <a
+                  href={PROFILE.github}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="launch-arrow-group flex items-center justify-between rounded-2xl border border-[var(--line-faded)] bg-[#f6f8fb] px-3.5 py-3 hover:border-[#57c1ff] hover:bg-white transition-colors"
+                >
+                  <span className="flex items-center gap-3 min-w-0">
+                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white border border-[var(--line-faded)] text-[#0b0d10]">
+                      <GitHubGlyph className="h-4 w-4" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-sm font-semibold text-[var(--ink)] leading-tight">
+                        GitHub
+                      </span>
+                      <span className="block truncate text-xs text-[var(--ink-faint)]">
+                        @SatriaBaktiWijaya
+                      </span>
+                    </span>
+                  </span>
+                  <LaunchArrow className="h-4 w-4 text-[var(--ink-muted)] shrink-0" />
+                </a>
+
+                {PROFILE.cvUrl && (
+                  <a
+                    href={PROFILE.cvUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="launch-arrow-group flex items-center justify-between rounded-2xl border border-[var(--line-faded)] bg-[#f6f8fb] px-3.5 py-3 hover:border-[#57c1ff] hover:bg-white transition-colors"
+                  >
+                    <span className="flex items-center gap-3 min-w-0">
+                      <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white border border-[var(--line-faded)] text-[#0077d4]">
+                        <FileText className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-sm font-semibold text-[var(--ink)] leading-tight">
+                          {pick({ en: 'Resume / CV', id: 'Unduh CV' })}
+                        </span>
+                        <span className="block truncate text-xs text-[var(--ink-faint)]">PDF</span>
+                      </span>
+                    </span>
+                    <LaunchArrow className="h-4 w-4 text-[var(--ink-muted)] shrink-0" />
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </ContactModalContext.Provider>
+  );
+}

@@ -30,7 +30,7 @@ export function HomePage() {
             <h2 className="font-display italic font-medium text-6xl leading-[1.02] tracking-tight text-[var(--ink)]">
               {pick({ en: 'Selected Work', id: 'Karya Pilihan' })}
             </h2>
-            <span className="font-mono-tech text-xs text-[var(--ink-faint)]">
+            <span className="text-xs font-medium tracking-wider text-[var(--ink-faint)] tabular-nums">
               {String(PROJECTS.length).padStart(2, '0')} {pick({ en: 'PROJECTS', id: 'PROYEK' })}
             </span>
           </div>
@@ -73,41 +73,41 @@ export function HomePage() {
                       <span className="font-display italic text-4xl text-[#0b0d10]/85">
                         {project.title}
                       </span>
-                      <span className="mt-2 font-mono-tech text-xs uppercase tracking-wider text-[var(--ink-faint)]">
+                      <span className="mt-2 text-xs uppercase tracking-wider text-[var(--ink-faint)] tabular-nums">
                         Placeholder · /media/{project.slug}.webp
                       </span>
                     </div>
                   )}
                 </div>
 
-                {/* Hover Scrim + Staggered Motion Overlay Inside Card */}
+                {/* Hover Scrim + Staggered Motion Overlay Inside Card (always legible on touch screens) */}
                 <div
                   aria-hidden="true"
-                  className="work-card-scrim pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-black/82 via-black/38 to-black/10"
+                  className="work-card-scrim pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-black/80 via-black/26 to-transparent"
                 />
 
                 <span
                   aria-hidden="true"
-                  className="work-card-arrow pointer-events-none absolute top-4 right-4 z-20 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#0b0d10] shadow-md"
+                  className="work-card-arrow pointer-events-none absolute top-3 right-3 sm:top-4 sm:right-4 z-20 inline-flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-white text-[#0b0d10] shadow-md"
                 >
-                  <ArrowUpRight className="h-4 w-4" />
+                  <ArrowUpRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 </span>
 
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 p-5 sm:p-6">
-                  <div className="work-card-reveal work-card-reveal-1 flex flex-wrap gap-1.5">
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 p-4 sm:p-6">
+                  <div className="work-card-reveal work-card-reveal-1 flex flex-wrap gap-1 sm:gap-1.5">
                     {project.cardTags.map((tag) => (
                       <span
                         key={tag}
-                        className="rounded-md bg-white/18 backdrop-blur-md border border-white/20 px-2.5 py-1 text-xs font-medium text-white"
+                        className="rounded-md bg-white/18 backdrop-blur-md border border-white/20 px-2 sm:px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs font-medium text-white"
                       >
                         {tag}
                       </span>
                     ))}
                   </div>
-                  <h3 className="work-card-reveal work-card-reveal-2 mt-2.5 text-2xl font-semibold leading-[1.15] tracking-[-0.02em] text-white">
+                  <h3 className="work-card-reveal work-card-reveal-2 mt-2 sm:mt-2.5 text-lg sm:text-2xl font-semibold leading-[1.15] tracking-[-0.02em] text-white">
                     {pick(project.cardHeadline)}
                   </h3>
-                  <p className="work-card-reveal work-card-reveal-3 mt-1 text-xs text-white/80">
+                  <p className="work-card-reveal work-card-reveal-3 mt-0.5 sm:mt-1 text-[11px] sm:text-xs text-white/85">
                     {pick(project.cardSubline)}
                   </p>
                 </div>
@@ -136,39 +136,37 @@ export function HomePage() {
         <BeyondSnowLayer />
       </div>
 
-      {/* Craft Principles: Editorial Typographic Ledger */}
+      {/* Craft Principles: Compact 2x2 Studio Grid */}
       <section id="craft" data-biome="sea" className="relative scroll-mt-24 w-full bg-[var(--bg-page)] pt-4 sm:pt-6 lg:pt-8 pb-6 sm:pb-8">
         <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
-            <div className="lg:col-span-4">
-              <h2 className="font-display italic font-medium text-6xl leading-[1.02] tracking-tight text-[var(--ink)]">
-                {pick({ en: 'How I Build', id: 'Prinsip Kerja' })}
-              </h2>
-              <p className="mt-3 text-base leading-relaxed text-[var(--ink-muted)]">
-                {pick({
-                  en: 'Design clarity and solid systems belong together. Here is what guides every build.',
-                  id: 'Kejelasan desain dan sistem yang kokoh selalu berjalan beriringan. Ini standar yang saya pegang di setiap proyek.',
-                })}
-              </p>
-            </div>
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
+            <h2 className="font-display italic font-medium text-5xl sm:text-6xl leading-[1.02] tracking-tight text-[var(--ink)]">
+              {pick({ en: 'How I Build', id: 'Prinsip Kerja' })}
+            </h2>
+            <span className="text-xs font-medium tracking-wider text-[var(--ink-faint)] tabular-nums">
+              04 {pick({ en: 'PRINCIPLES', id: 'PRINSIP' })}
+            </span>
+          </div>
 
-            <div className="lg:col-span-8 divide-y divide-[var(--line-faded)] border-y border-[var(--line-faded)]">
-              {PROFILE.principles.map((item) => (
-                <div key={item.number} className="py-6 sm:py-7 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-6 items-baseline">
-                  <span className="sm:col-span-2 font-mono-tech text-xs font-medium text-[var(--ink-faint)]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {PROFILE.principles.map((item) => (
+              <div
+                key={item.number}
+                className="rounded-[22px] border border-[var(--line-faded)] bg-[#f6f8fb] p-5 sm:p-6 transition-colors hover:border-[var(--line-strong)]"
+              >
+                <div className="flex items-center gap-2.5">
+                  <span className="inline-flex h-5 items-center justify-center rounded-md bg-[#e8f6ff] border border-[#bce6ff] px-1.5 text-[10px] font-semibold text-[#0077d4] tabular-nums">
                     {item.number}
                   </span>
-                  <div className="sm:col-span-10">
-                    <h3 className="text-base font-semibold text-[var(--ink)]">
-                      {pick(item.title)}
-                    </h3>
-                    <p className="mt-1.5 text-base leading-relaxed text-[var(--ink-muted)]">
-                      {pick(item.description)}
-                    </p>
-                  </div>
+                  <h3 className="text-sm sm:text-[15px] font-semibold text-[var(--ink)]">
+                    {pick(item.title)}
+                  </h3>
                 </div>
-              ))}
-            </div>
+                <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-muted)]">
+                  {pick(item.description)}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
       </section>

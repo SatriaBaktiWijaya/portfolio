@@ -174,7 +174,7 @@
     transform 260ms var(--ease-out-expo);
 }
 
-@media (hover: hover) and (pointer: fine) {
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
   .work-card-scrim {
     opacity: 0;
   }

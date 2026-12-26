@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, X, ZoomIn } from 'lucide-react';
 import { useLang, type LocalizedText } from '@/context/LangContext';
-import { PROFILE } from '@/data/profile';
+import { useContactModal } from '@/components/layout/ContactModal';
 import { SatriaKnightMark } from '@/components/craft/SatriaKnightMark';
 import { LaunchArrow } from '@/components/craft/LaunchArrow';
 import {
@@ -386,6 +386,7 @@ function PhotoDeckCard({
 
 export function AboutBentoGrid() {
   const { pick } = useLang();
+  const { openContact } = useContactModal();
   const [helmetHovered, setHelmetHovered] = useState(false);
   const [lightbox, setLightbox] = useState<LightboxState | null>(null);
 
@@ -598,13 +599,14 @@ export function AboutBentoGrid() {
                   </dl>
                 </div>
 
-                <a
-                  href={`mailto:${PROFILE.email}`}
+                <button
+                  type="button"
+                  onClick={openContact}
                   className="launch-arrow-group mt-3 inline-flex w-full min-h-[38px] items-center justify-between rounded-full bg-[#0b0d10] px-4 py-1.5 text-xs font-medium text-white hover:bg-neutral-800 transition-colors"
                 >
-                  <span>{pick({ en: 'Say hi via email', id: 'Sapa lewat email' })}</span>
+                  <span>{pick({ en: 'Say hi', id: 'Sapa saya' })}</span>
                   <LaunchArrow className="h-3.5 w-3.5" />
-                </a>
+                </button>
               </div>
             </div>
           </div>
