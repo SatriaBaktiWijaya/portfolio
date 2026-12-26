@@ -168,11 +168,11 @@ export const PROFILE = {
         logoAlt: 'GDGoC Telkom University Purwokerto logo',
         roles: [
           {
-            role: { en: 'Community Lead', id: 'Community Lead' },
+            role: { en: 'Co-Lead', id: 'Co-Lead' },
             period: { en: 'Now', id: 'Sekarang' },
             summary: {
-              en: 'Leading campus developer direction, workshops, and student builds.',
-              id: 'Memimpin arah komunitas developer kampus, workshop, dan proyek mahasiswa.',
+              en: 'Co-leading campus developer direction, workshops, and student builds.',
+              id: 'Membantu memimpin arah komunitas developer kampus, workshop, dan proyek mahasiswa.',
             },
           },
           {
@@ -223,6 +223,21 @@ export const PROFILE = {
         href: 'https://groupy.id/home',
         logo: '/media/logos/groupy.png',
         logoAlt: 'Groupy logo',
+      },
+      {
+        id: 'terminal-tidar',
+        org: 'Terminal Tidar',
+        role: {
+          en: 'Full-Stack Dev & Social Media Manager',
+          id: 'Full-Stack Dev & Social Media Manager',
+        },
+        period: { en: '2024–2025', id: '2024–2025' },
+        summary: {
+          en: 'Built web tools and managed Instagram & YouTube digital content with Kemenhub.',
+          id: 'Membangun aplikasi web dan mengelola konten digital Instagram & YouTube bersama Kemenhub.',
+        },
+        logo: '/media/logos/kemenhub.png',
+        logoAlt: 'Kementerian Perhubungan RI logo',
       },
     ] as ExperienceItem[],
     paragraphs: [

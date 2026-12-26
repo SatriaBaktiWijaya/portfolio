@@ -75,13 +75,13 @@ function ExperienceCard({ item }: { item: ExperienceItem }) {
     <div className="flex items-start gap-3.5 w-full">
       <ExperienceLogoTile logo={item.logo} alt={item.logoAlt} />
       <div className="min-w-0 flex-1">
-        <div className="flex items-baseline justify-between gap-2">
-          <p className="truncate text-sm">
+        <div className="flex items-start justify-between gap-2">
+          <p className="text-sm leading-snug">
             <span className="font-semibold text-[var(--ink)]">{item.org}</span>
             {item.role && <span className="text-[var(--ink-faint)]"> / {pick(item.role)}</span>}
           </p>
           {item.period && (
-            <span className="shrink-0 text-xs font-medium text-[var(--ink-faint)]">
+            <span className="shrink-0 text-xs font-medium text-[var(--ink-faint)] pt-0.5">
               {pick(item.period)}
             </span>
           )}
