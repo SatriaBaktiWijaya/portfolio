@@ -4,7 +4,7 @@ import { Check, Copy, FolderKanban, Mail } from 'lucide-react';
 import { useLang } from '@/context/LangContext';
 import { PROFILE, type ExperienceItem } from '@/data/profile';
 import { AboutBentoGrid } from '@/components/craft/AboutBentoGrid';
-import { TechIcon } from '@/components/craft/TechIcon';
+import { SkillsToolkitSection } from '@/components/craft/SkillsToolkitSection';
 import { LaunchArrow } from '@/components/craft/LaunchArrow';
 import { PageTransition } from '@/components/layout/PageTransition';
 
@@ -244,39 +244,8 @@ export function AboutPage() {
           <AboutBentoGrid />
         </div>
 
-        {/* Section 3: Skills & Toolkit (Instant-scan 3-column cards with brand icons) */}
-        <section className="mt-16 sm:mt-20">
-          <div className="mb-6">
-            <h2 className="font-display italic font-medium text-4xl sm:text-5xl leading-[1.05] tracking-tight text-[var(--ink)]">
-              {pick({ en: 'Skills & Toolkit', id: 'Keahlian & Teknologi' })}
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {PROFILE.about.toolkit.map((group) => (
-              <div
-                key={group.group.en}
-                className="rounded-[22px] border border-[var(--line-faded)] bg-[#f6f8fb] p-5 sm:p-6 flex flex-col justify-between"
-              >
-                <h3 className="text-sm font-semibold tracking-tight text-[var(--ink)]">
-                  {pick(group.group)}
-                </h3>
-
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {group.items.map((item) => (
-                    <span
-                      key={item}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line-faded)] bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 shadow-[0_1px_2px_rgba(11,13,16,0.03)]"
-                    >
-                      <TechIcon name={item} />
-                      <span>{item}</span>
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
+        {/* Section 3: Interactive Skills & Toolkit Studio Grid */}
+        <SkillsToolkitSection />
 
         {/* Section 4: Friendly Bottom CTA */}
         <section className="mt-14 sm:mt-16 rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">

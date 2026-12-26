@@ -20,6 +20,20 @@ export interface ExperienceRoleStep {
   summary: LocalizedText;
 }
 
+export interface ToolkitItem {
+  name: string;
+  tag: LocalizedText;
+  featured?: boolean;
+}
+
+export interface ToolkitGroup {
+  id: string;
+  index: string;
+  group: LocalizedText;
+  shortLabel: LocalizedText;
+  items: ToolkitItem[];
+}
+
 export interface ExperienceItem {
   id: string;
   org: string;
@@ -252,30 +266,63 @@ export const PROFILE = {
     ],
     toolkit: [
       {
+        id: 'frontend',
+        index: '01',
         group: { en: 'Frontend & Motion', id: 'Frontend & Motion' },
-        note: {
-          en: 'Fast, responsive interfaces with crisp pixel & micro-interaction craft.',
-          id: 'Antarmuka cepat dan responsif dengan detail piksel serta micro-interaction.',
-        },
-        items: ['React 19', 'TypeScript', 'Vite', 'Tailwind CSS v4', 'Motion', 'Canvas 2D', 'Lenis'],
+        shortLabel: { en: 'Frontend', id: 'Frontend' },
+        items: [
+          { name: 'React 19', tag: { en: 'UI Framework', id: 'Framework UI' }, featured: true },
+          { name: 'TypeScript', tag: { en: 'Type Safety', id: 'Type Safety' }, featured: true },
+          { name: 'Vite', tag: { en: 'Build Tool', id: 'Build Tool' } },
+          { name: 'Tailwind CSS', tag: { en: 'Styling', id: 'Styling' } },
+          { name: 'Motion', tag: { en: 'Physics UI', id: 'Animasi UI' } },
+          { name: 'GSAP', tag: { en: 'Timeline', id: 'Timeline' } },
+          { name: 'Canvas 2D', tag: { en: 'Pixel Craft', id: 'Grafis Piksel' } },
+          { name: 'Lenis', tag: { en: 'Smooth Scroll', id: 'Smooth Scroll' } },
+        ],
       },
       {
-        group: { en: 'Mapping & Visualization', id: 'Pemetaan & Visualisasi' },
-        note: {
-          en: 'Turning satellite data and regional numbers into readable maps.',
-          id: 'Mengubah data satelit dan angka wilayah menjadi peta yang mudah dibaca.',
-        },
-        items: ['Leaflet', 'MapLibre GL', 'DeckGL', 'Recharts', 'PostGIS'],
+        id: 'ai-workflow',
+        index: '02',
+        group: { en: 'AI & Workflow', id: 'AI & Workflow' },
+        shortLabel: { en: 'AI & Tools', id: 'AI & Tools' },
+        items: [
+          { name: 'Antigravity', tag: { en: 'Agentic IDE', id: 'Agentic IDE' }, featured: true },
+          { name: 'Claude Code', tag: { en: 'CLI Agent', id: 'Agen CLI' }, featured: true },
+          { name: 'Gemini Live', tag: { en: 'Voice AI', id: 'Voice AI' } },
+          { name: 'Figma', tag: { en: 'UI Design', id: 'Desain UI' } },
+          { name: 'GitHub', tag: { en: 'Version Control', id: 'Git & Kolaborasi' } },
+        ],
       },
       {
-        group: { en: 'Backend & Automation', id: 'Backend & Otomasi' },
-        note: {
-          en: 'Clean APIs, multi-role web apps, and scripts that save hours every week.',
-          id: 'API rapi, aplikasi web multi-peran, dan skrip otomasi penghemat waktu.',
-        },
-        items: ['FastAPI', 'Laravel', 'Livewire', 'Python', 'Pandas', 'Supabase', 'CLI'],
+        id: 'mapping',
+        index: '03',
+        group: { en: 'Mapping & Data', id: 'Peta & Data' },
+        shortLabel: { en: 'Mapping', id: 'Peta' },
+        items: [
+          { name: 'Leaflet', tag: { en: 'WebGIS', id: 'WebGIS' }, featured: true },
+          { name: 'MapLibre GL', tag: { en: 'Vector Maps', id: 'Peta Vektor' } },
+          { name: 'DeckGL', tag: { en: '3D Layers', id: 'Layer 3D' } },
+          { name: 'Recharts', tag: { en: 'Analytics', id: 'Grafik Data' } },
+          { name: 'PostGIS', tag: { en: 'Spatial DB', id: 'DB Spasial' } },
+        ],
       },
-    ],
+      {
+        id: 'backend',
+        index: '04',
+        group: { en: 'Backend & Systems', id: 'Backend & Sistem' },
+        shortLabel: { en: 'Backend', id: 'Backend' },
+        items: [
+          { name: 'FastAPI', tag: { en: 'Python API', id: 'API Python' }, featured: true },
+          { name: 'Laravel', tag: { en: 'Full-Stack', id: 'Full-Stack' } },
+          { name: 'Livewire', tag: { en: 'Reactive PHP', id: 'PHP Reaktif' } },
+          { name: 'Python', tag: { en: 'Automation', id: 'Otomasi' } },
+          { name: 'Pandas', tag: { en: 'Data Prep', id: 'Olah Data' } },
+          { name: 'Supabase', tag: { en: 'Postgres', id: 'Postgres' } },
+          { name: 'CLI', tag: { en: 'Dev Tooling', id: 'Tooling CLI' } },
+        ],
+      },
+    ] as ToolkitGroup[],
   },
   contacts: [
     {

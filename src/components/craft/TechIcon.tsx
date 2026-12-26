@@ -1,15 +1,77 @@
-import type { SVGProps } from 'react';
+import { useId, type SVGProps } from 'react';
 
 interface TechIconProps extends SVGProps<SVGSVGElement> {
   name: string;
 }
 
 /**
- * Crisp 14x14 monochrome/brand-tinted inline SVG icons for project technology pills.
+ * Crisp inline brand-tinted SVG icons for technology pills and toolkit tiles.
  * Zero external CDN dependencies, stays razor-sharp at any DPI.
  */
 export function TechIcon({ name, className = 'h-3.5 w-3.5 shrink-0', ...props }: TechIconProps) {
+  const uid = useId();
   const key = name.toLowerCase();
+
+  // Google Antigravity (floating multicolor arch ribbon)
+  if (key.includes('antigravity')) {
+    const gradId = `ag-grad-${uid}`;
+    return (
+      <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true" {...props}>
+        <defs>
+          <linearGradient id={gradId} x1="3" y1="20" x2="21" y2="4" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#4285f4" />
+            <stop offset="35%" stopColor="#34a853" />
+            <stop offset="68%" stopColor="#fbbc05" />
+            <stop offset="100%" stopColor="#ea4335" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M4.2 19.6C6.4 13.4 9.1 4.2 12 4.2c2.9 0 5.6 9.2 7.8 15.4.35.95-.55 1.75-1.45 1.25-2.1-1.15-4.1-3.35-6.35-3.35s-4.25 2.2-6.35 3.35c-.9.5-1.8-.3-1.45-1.25Z"
+          fill={`url(#${gradId})`}
+        />
+      </svg>
+    );
+  }
+
+  // Claude / Claude Code (Anthropic terracotta starburst)
+  if (key.includes('claude')) {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true" {...props}>
+        <g stroke="#d97757" strokeWidth="2.1" strokeLinecap="round">
+          <path d="M12 3.2v17.6" />
+          <path d="M3.2 12h17.6" />
+          <path d="M5.8 5.8l12.4 12.4" />
+          <path d="M18.2 5.8L5.8 18.2" />
+        </g>
+        <circle cx="12" cy="12" r="2.2" fill="#d97757" />
+      </svg>
+    );
+  }
+
+  // Figma
+  if (key.includes('figma')) {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true" {...props}>
+        <path d="M8.5 3.5H12v5.6H8.5a2.8 2.8 0 1 1 0-5.6Z" fill="#f24e1e" />
+        <path d="M12 3.5h3.5a2.8 2.8 0 1 1 0 5.6H12V3.5Z" fill="#ff7262" />
+        <path d="M8.5 9.1H12v5.6H8.5a2.8 2.8 0 1 1 0-5.6Z" fill="#a259ff" />
+        <circle cx="14.8" cy="11.9" r="2.8" fill="#1abcfe" />
+        <path d="M8.5 14.7H12v2.8a2.8 2.8 0 1 1-3.5-2.8Z" fill="#0acf83" />
+      </svg>
+    );
+  }
+
+  // GitHub / Git
+  if (key.includes('github') || key === 'git') {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true" {...props}>
+        <path
+          d="M12 2.5C6.75 2.5 2.5 6.8 2.5 12.15c0 4.26 2.72 7.88 6.49 9.16.47.09.65-.21.65-.46 0-.23-.01-.83-.01-1.63-2.64.58-3.2-1.29-3.2-1.29-.43-1.12-1.05-1.41-1.05-1.41-.86-.6.07-.59.07-.59.95.07 1.45 1 1.45 1 .84 1.47 2.22 1.05 2.76.8.08-.62.33-1.05.6-1.29-2.11-.25-4.33-1.08-4.33-4.8 0-1.06.37-1.93.98-2.61-.1-.25-.43-1.23.09-2.57 0 0 .8-.26 2.61.99a8.9 8.9 0 0 1 2.38-.33c.81 0 1.62.11 2.38.33 1.81-1.25 2.61-.99 2.61-.99.52 1.34.19 2.32.09 2.57.61.68.98 1.55.98 2.61 0 3.73-2.22 4.55-4.34 4.79.34.3.65.89.65 1.8 0 1.3-.01 2.34-.01 2.66 0 .26.17.56.66.46 3.76-1.28 6.48-4.9 6.48-9.16C21.5 6.8 17.25 2.5 12 2.5Z"
+          fill="#0f172a"
+        />
+      </svg>
+    );
+  }
 
   // React / React 19
   if (key.includes('react')) {
@@ -349,15 +411,19 @@ export function TechIcon({ name, className = 'h-3.5 w-3.5 shrink-0', ...props }:
 
   // Gemini Live / Gemini AI
   if (key.includes('gemini')) {
+    const gemId = `gem-grad-${uid}`;
     return (
       <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true" {...props}>
+        <defs>
+          <linearGradient id={gemId} x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#0099ff" />
+            <stop offset="55%" stopColor="#4f46e5" />
+            <stop offset="100%" stopColor="#9333ea" />
+          </linearGradient>
+        </defs>
         <path
           d="M12 2.5C12.8 8 16 11.2 21.5 12C16 12.8 12.8 16 12 21.5C11.2 16 8 12.8 2.5 12C8 11.2 11.2 8 12 2.5Z"
-          fill="#2563eb"
-          fillOpacity="0.2"
-          stroke="#2563eb"
-          strokeWidth="1.6"
-          strokeLinejoin="round"
+          fill={`url(#${gemId})`}
         />
       </svg>
     );
