@@ -215,6 +215,7 @@ export const PROJECTS: ProjectEntry[] = [
     stack: ['React 19', 'TypeScript', 'Vite', 'Gemini Live', 'WebGL Shaders', 'Supabase', 'Motion', 'GSAP'],
     accentTint: '#eef2f7',
     media: {
+      video: '/media/speakmate.mp4',
       poster: '/media/speakmate.webp',
     },
     links: {
