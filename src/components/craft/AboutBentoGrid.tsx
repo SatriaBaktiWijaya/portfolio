@@ -4,6 +4,12 @@ import { useLang, type LocalizedText } from '@/context/LangContext';
 import { PROFILE } from '@/data/profile';
 import { SatriaKnightMark } from '@/components/craft/SatriaKnightMark';
 import { LaunchArrow } from '@/components/craft/LaunchArrow';
+import {
+  ImpactNumbersCard,
+  MiniVinylPlayerCard,
+  PocketKingdomCard,
+  PurwokertoMapCard,
+} from '@/components/craft/AboutBentoWidgets';
 
 interface BentoPhoto {
   src: string;
@@ -495,98 +501,17 @@ export function AboutBentoGrid() {
             onInspect={setLightbox}
           />
 
-          {/* Card 4: Shipping With Friends Deck */}
-          <PhotoDeckCard
-            photos={[
-              {
-                src: '/media/beyond-04.webp',
-                alt: {
-                  en: 'Standing behind our laptop demo after shipping a project together',
-                  id: 'Di balik laptop demo setelah menuntaskan proyek bareng teman',
-                },
-              },
-              {
-                src: '/media/beyond-08.webp',
-                alt: {
-                  en: 'Hanging out with old friends at the courtyard',
-                  id: 'Kumpul santai bareng teman-teman lama di lapangan',
-                },
-              },
-            ]}
-            caption={{
-              en: 'The best projects always happen shoulder-to-shoulder with good friends.',
-              id: 'Proyek terbaik selalu lahir dari kolaborasi bareng teman-teman.',
-            }}
-            onInspect={setLightbox}
-          />
+          {/* Card 4: Live Purwokerto Map + WIB Clock */}
+          <PurwokertoMapCard />
 
-          {/* Card 5: Training & Badminton Deck */}
-          <PhotoDeckCard
-            photos={[
-              {
-                src: '/media/beyond-05.webp',
-                alt: {
-                  en: 'Gym training session between coding sprints',
-                  id: 'Latihan rutin di gym di sela sprint ngoding',
-                },
-              },
-              {
-                src: '/media/beyond-06.webp',
-                alt: {
-                  en: 'Badminton court night with friends',
-                  id: 'Main badminton malam bareng teman setelah kuliah',
-                },
-              },
-            ]}
-            caption={{
-              en: 'Lifting & badminton nights to clear my head between builds.',
-              id: 'Angkat beban & badminton biar pikiran tetap segar di sela proyek.',
-            }}
-            onInspect={setLightbox}
-          />
+          {/* Card 5: Impact "By the Numbers" */}
+          <ImpactNumbersCard />
 
-          {/* Card 6: Foodie & Fuel Deck */}
-          <PhotoDeckCard
-            photos={[
-              {
-                src: '/media/beyond-07.webp',
-                alt: {
-                  en: 'Warm soto, fried snacks, and iced tea around the table',
-                  id: 'Soto hangat, gorengan, dan es teh rame-rame',
-                },
-              },
-              {
-                src: '/media/beyond-10.webp',
-                alt: {
-                  en: 'Sweet shaved-ice es campur bowl',
-                  id: 'Semangkuk es campur manis setelah sore yang panjang',
-                },
-              },
-            ]}
-            caption={{
-              en: 'Big fan of warm soto, coffee, and sweet es campur stops ;)',
-              id: 'Pecinta soto hangat, kopi, dan mampir es campur sore-sore ;)',
-            }}
-            onInspect={setLightbox}
-          />
+          {/* Card 6: Pocket Kingdom — Mini Interactive 4-Color Azure Pixel Toy */}
+          <PocketKingdomCard />
 
-          {/* Card 7: Off-Hours Desk & Gaming */}
-          <PhotoDeckCard
-            photos={[
-              {
-                src: '/media/beyond-09.webp',
-                alt: {
-                  en: 'Late-night Valorant screen and dinner plate at the desk',
-                  id: 'Mabar Valorant malam hari ditemani sepiring nasi di meja',
-                },
-              },
-            ]}
-            caption={{
-              en: 'When the terminal closes, late-night Valorant queues take over.',
-              id: 'Begitu terminal ditutup, waktunya push rank Valorant malam hari.',
-            }}
-            onInspect={setLightbox}
-          />
+          {/* Card 7: On Repeat / Interactive Mini Vinyl Player */}
+          <MiniVinylPlayerCard />
 
           {/* Card 8: Knight Helmet Brand Mark Story */}
           <div
