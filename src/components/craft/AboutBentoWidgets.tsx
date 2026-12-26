@@ -197,19 +197,11 @@ export function PurwokertoMapCard() {
           </span>
         </div>
 
-        {/* Coordinates pill bottom-left */}
-        <div className="pointer-events-none absolute bottom-2 left-2.5 rounded-full bg-white/85 backdrop-blur-xs px-2 py-0.5 text-[10px] font-medium text-[#0077d4] tabular-nums">
+      {/* Coordinates pill bottom-left */}
+        <div className="pointer-events-none absolute bottom-2.5 left-2.5 rounded-full bg-white/88 backdrop-blur-xs px-2.5 py-0.5 text-[10px] font-medium text-[#0077d4] tabular-nums">
           7.43°S · 109.25°E
         </div>
       </div>
-
-      {/* Caption */}
-      <p className="mt-3 text-center text-xs sm:text-[13px] leading-snug text-[var(--ink-muted)]">
-        {pick({
-          en: 'Based in Purwokerto, Central Java — UTC+7, remote friendly.',
-          id: 'Berbasis di Purwokerto, Jawa Tengah — WIB (UTC+7), siap remote.',
-        })}
-      </p>
     </div>
   );
 }
@@ -274,13 +266,13 @@ export function ImpactNumbersCard() {
       </div>
 
       {/* 2x2 Metric Grid */}
-      <div className="my-2.5 flex-1 grid grid-cols-2 grid-rows-2 gap-2.5">
+      <div className="mt-3 flex-1 grid grid-cols-2 grid-rows-2 gap-2.5">
         {IMPACT_METRICS.map((item) => (
           <div
             key={item.value}
-            className="group/stat rounded-[14px] border border-[var(--line-faded)] bg-white p-3 flex flex-col justify-between transition-all duration-200 hover:border-[#57c1ff] hover:-translate-y-0.5 hover:shadow-[0_6px_16px_rgba(0,153,255,0.08)]"
+            className="group/stat rounded-[14px] border border-[var(--line-faded)] bg-white p-3.5 flex flex-col justify-between transition-all duration-200 hover:border-[#57c1ff] hover:-translate-y-0.5 hover:shadow-[0_6px_16px_rgba(0,153,255,0.08)]"
           >
-            <p className="font-display italic font-semibold text-[28px] sm:text-[31px] leading-none tracking-tight text-[var(--ink)] tabular-nums">
+            <p className="font-display italic font-semibold text-[30px] sm:text-[34px] leading-none tracking-tight text-[var(--ink)] tabular-nums">
               {item.value}
               {item.suffix && <span className="text-[#0099ff]">{item.suffix}</span>}
             </p>
@@ -290,14 +282,6 @@ export function ImpactNumbersCard() {
           </div>
         ))}
       </div>
-
-      {/* Bottom caption */}
-      <p className="text-center text-xs sm:text-[13px] leading-snug text-[var(--ink-muted)]">
-        {pick({
-          en: 'Real traction across engineering, community & content.',
-          id: 'Dampak nyata dari engineering, komunitas & konten.',
-        })}
-      </p>
     </div>
   );
 }
@@ -774,15 +758,11 @@ export function PocketKingdomCard() {
         <span className="pointer-events-none absolute top-2.5 right-2.5 rounded-full bg-[#0b0d10]/80 backdrop-blur-xs px-2 py-0.5 text-[10px] font-semibold text-white tabular-nums">
           {bloomCount}/{MAX_FLOWERS}
         </span>
-      </button>
 
-      {/* Caption */}
-      <p className="mt-3 text-center text-xs sm:text-[13px] leading-snug text-[var(--ink-muted)]">
-        {pick({
-          en: 'Pocket sky island — click to make the knight hop & bloom pixels.',
-          id: 'Pulau langit mini — klik buat bikin ksatria lompat & tumbuhkan bunga.',
-        })}
-      </p>
+        <span className="pointer-events-none absolute bottom-2.5 left-2.5 rounded-full bg-white/88 backdrop-blur-xs border border-[#bce6ff] px-2.5 py-0.5 text-[10px] font-medium text-[#0077d4]">
+          {pick({ en: 'Tap to hop', id: 'Klik main' })}
+        </span>
+      </button>
     </div>
   );
 }

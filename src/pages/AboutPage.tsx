@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { Check, Copy, FolderKanban, Mail } from 'lucide-react';
 import { useLang } from '@/context/LangContext';
 import { PROFILE, type ExperienceItem } from '@/data/profile';
-import { BEYOND_LINKS } from '@/data/beyondWork';
 import { AboutBentoGrid } from '@/components/craft/AboutBentoGrid';
 import { TechIcon } from '@/components/craft/TechIcon';
 import { LaunchArrow } from '@/components/craft/LaunchArrow';
@@ -143,48 +142,20 @@ export function AboutPage() {
               {pick(PROFILE.about.title)}
             </h1>
 
-            <p className="mt-5 text-[15px] sm:text-base leading-relaxed text-[var(--ink-muted)] max-w-[50ch]">
-              {pick(PROFILE.about.introLead)}{' '}
-              {pick({ en: 'Currently active with', id: 'Saat ini aktif di' })}{' '}
-              <a
-                href={BEYOND_LINKS.gdgoc.href}
-                target="_blank"
-                rel="noreferrer"
-                className="font-medium text-[var(--ink)] underline decoration-[#57c1ff] decoration-2 underline-offset-3 hover:text-[#0077d4] transition-colors"
-              >
-                GDGoC TUP
-              </a>
-              ,{' '}
-              <a
-                href={BEYOND_LINKS.telkom.href}
-                target="_blank"
-                rel="noreferrer"
-                className="font-medium text-[var(--ink)] underline decoration-[#57c1ff] decoration-2 underline-offset-3 hover:text-[#0077d4] transition-colors"
-              >
-                Telkom University
-              </a>
-              , {pick({ en: 'and', id: 'dan' })}{' '}
-              <a
-                href={BEYOND_LINKS.groupy.href}
-                target="_blank"
-                rel="noreferrer"
-                className="font-medium text-[var(--ink)] underline decoration-[#57c1ff] decoration-2 underline-offset-3 hover:text-[#0077d4] transition-colors"
-              >
-                Groupy
-              </a>
-              .
+            <p className="mt-5 text-[15px] sm:text-base leading-relaxed text-[var(--ink-muted)] max-w-[46ch]">
+              {pick(PROFILE.about.introLead)}
             </p>
 
-            <div className="mt-6">
-              <p className="text-sm font-medium text-[var(--ink)]">
+            <div className="mt-5">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-faint)]">
                 {pick(PROFILE.about.outsideTitle)}
               </p>
-              <ul className="mt-2.5 space-y-1.5 text-sm sm:text-[15px] text-[var(--ink-muted)]">
+              <ul className="mt-2 space-y-1.5 text-sm sm:text-[15px] text-[var(--ink-muted)]">
                 {outsideItems.map((line) => (
                   <li key={line} className="flex items-start gap-2.5">
                     <span
                       aria-hidden="true"
-                      className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-[2px] bg-[#0099ff]"
+                      className="mt-[8px] h-1.5 w-1.5 shrink-0 rounded-[2px] bg-[#0099ff]"
                     />
                     <span>{line}</span>
                   </li>
@@ -192,12 +163,8 @@ export function AboutPage() {
               </ul>
             </div>
 
-            <p className="mt-6 text-sm text-[var(--ink-faint)]">
-              {pick(PROFILE.about.locationLine)}
-            </p>
-
             {/* Clean Square Icon Action Bar */}
-            <div className="mt-5 flex flex-wrap items-center gap-2.5">
+            <div className="mt-6 flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
                 onClick={handleCopyEmail}
@@ -279,18 +246,10 @@ export function AboutPage() {
 
         {/* Section 3: Skills & Toolkit (Instant-scan 3-column cards with brand icons) */}
         <section className="mt-16 sm:mt-20">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-7">
-            <div>
-              <h2 className="font-display italic font-medium text-4xl sm:text-5xl leading-[1.05] tracking-tight text-[var(--ink)]">
-                {pick({ en: 'Skills & Toolkit', id: 'Keahlian & Teknologi' })}
-              </h2>
-              <p className="mt-2 text-sm sm:text-base text-[var(--ink-muted)]">
-                {pick({
-                  en: 'The stack I reach for daily to go from rough sketch to shipped software.',
-                  id: 'Teknologi yang paling sering saya pakai dari sketsa awal sampai aplikasi siap rilis.',
-                })}
-              </p>
-            </div>
+          <div className="mb-6">
+            <h2 className="font-display italic font-medium text-4xl sm:text-5xl leading-[1.05] tracking-tight text-[var(--ink)]">
+              {pick({ en: 'Skills & Toolkit', id: 'Keahlian & Teknologi' })}
+            </h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -299,16 +258,11 @@ export function AboutPage() {
                 key={group.group.en}
                 className="rounded-[22px] border border-[var(--line-faded)] bg-[#f6f8fb] p-5 sm:p-6 flex flex-col justify-between"
               >
-                <div>
-                  <h3 className="text-base font-semibold tracking-tight text-[var(--ink)]">
-                    {pick(group.group)}
-                  </h3>
-                  <p className="mt-1.5 text-xs sm:text-[13px] leading-relaxed text-[var(--ink-muted)]">
-                    {pick(group.note)}
-                  </p>
-                </div>
+                <h3 className="text-sm font-semibold tracking-tight text-[var(--ink)]">
+                  {pick(group.group)}
+                </h3>
 
-                <div className="mt-5 flex flex-wrap gap-2">
+                <div className="mt-4 flex flex-wrap gap-2">
                   {group.items.map((item) => (
                     <span
                       key={item}

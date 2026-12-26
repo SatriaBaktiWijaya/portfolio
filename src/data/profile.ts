@@ -136,23 +136,23 @@ export const PROFILE = {
       id: 'Membangun web yang jernih & terasa hidup.',
     },
     introLead: {
-      en: "I'm Satria — a Software Engineering student and full-stack web developer who enjoys turning complex data, maps, and ideas into calm, tactile interfaces.",
-      id: 'Halo, saya Satria — mahasiswa Rekayasa Perangkat Lunak dan web developer yang senang mengubah data kompleks, peta spasial, dan ide jadi antarmuka yang rapi dan nyaman dipakai.',
+      en: "I'm Satria — Software Engineering student & web developer turning data, maps, and ideas into crisp interfaces.",
+      id: 'Saya Satria — mahasiswa RPL & web developer yang mengubah data, peta, dan ide jadi antarmuka rapi.',
     },
     outsideTitle: {
-      en: 'Outside of code, you will usually find me:',
-      id: 'Di luar urusan koding, biasanya saya lagi:',
+      en: 'Outside of code:',
+      id: 'Di luar koding:',
     },
     outsideBullets: {
       en: [
-        'co-leading campus developer sessions at GDGoC TUP',
-        'lifting at the gym or playing badminton with friends',
-        'hunting warm soto, sweet iced treats, and late-night games',
+        'Co-leading GDGoC TUP',
+        'Gym & badminton nights',
+        'Soto, coffee & late-night games',
       ],
       id: [
-        'bareng tim menggerakkan sesi komunitas developer di GDGoC TUP',
-        'latihan rutin di gym atau main badminton bareng teman',
-        'berburu soto hangat, es campur, dan mabar tipis malam hari',
+        'Co-lead di GDGoC TUP',
+        'Gym & main badminton',
+        'Soto, kopi & mabar malam',
       ],
     },
     locationLine: {
@@ -171,16 +171,16 @@ export const PROFILE = {
             role: { en: 'Co-Lead', id: 'Co-Lead' },
             period: { en: 'Now', id: 'Sekarang' },
             summary: {
-              en: 'Co-leading campus developer direction, workshops, and student builds.',
-              id: 'Membantu memimpin arah komunitas developer kampus, workshop, dan proyek mahasiswa.',
+              en: 'Campus dev community direction & workshops.',
+              id: 'Arah komunitas developer kampus & workshop.',
             },
           },
           {
             role: { en: 'Social Media Manager', id: 'Social Media Manager' },
             period: { en: '2025–2026', id: '2025–2026' },
             summary: {
-              en: 'Handled community content strategy, event campaigns, and visual storytelling.',
-              id: 'Mengelola strategi konten komunitas, kampanye acara, dan storytelling visual.',
+              en: 'Content strategy, campaigns & visual storytelling.',
+              id: 'Strategi konten, kampanye & visual storytelling.',
             },
           },
         ],
@@ -191,8 +191,8 @@ export const PROFILE = {
         role: { en: 'Software Engineering', id: 'S1 Rekayasa Perangkat Lunak' },
         period: { en: 'Now', id: 'Sekarang' },
         summary: {
-          en: 'Studying software architecture, data structures, and shipping real team products.',
-          id: 'Mendalami arsitektur perangkat lunak sambil membangun produk nyata bareng tim.',
+          en: 'Software architecture & collaborative product builds.',
+          id: 'Arsitektur perangkat lunak & bangun produk bareng tim.',
         },
         href: 'https://bse-pwt.telkomuniversity.ac.id/',
         logo: '/media/logos/telkom.png',
@@ -204,8 +204,8 @@ export const PROFILE = {
         role: { en: 'Frontend · Krenova Finalist', id: 'Frontend · Finalis Krenova' },
         period: { en: '2025–2026', id: '2025–2026' },
         summary: {
-          en: 'Built a direct-harvest storefront for Banyumas farmers & HoReCa buyers.',
-          id: 'Membangun etalase panen langsung petani Banyumas & pembeli HoReCa.',
+          en: 'Direct-harvest storefront for local farmers.',
+          id: 'Etalase panen langsung untuk petani Banyumas.',
         },
         href: '/work/etalase-pertanian',
         logo: '/media/logos/etape.svg',
@@ -217,8 +217,8 @@ export const PROFILE = {
         role: { en: 'Video & Content', id: 'Video & Konten' },
         period: { en: 'Now', id: 'Sekarang' },
         summary: {
-          en: 'Creating casual videos and storytelling content around the Groupy community.',
-          id: 'Membuat video santai dan konten storytelling seputar komunitas Groupy.',
+          en: 'Short-form videos & community storytelling.',
+          id: 'Video pendek & konten storytelling komunitas.',
         },
         href: 'https://groupy.id/home',
         logo: '/media/logos/groupy.png',
@@ -233,8 +233,8 @@ export const PROFILE = {
         },
         period: { en: '2024–2025', id: '2024–2025' },
         summary: {
-          en: 'Built web tools and managed Instagram & YouTube digital content with Kemenhub.',
-          id: 'Membangun aplikasi web dan mengelola konten digital Instagram & YouTube bersama Kemenhub.',
+          en: 'Web tools & Instagram/YouTube content with Kemenhub.',
+          id: 'Aplikasi web & konten Instagram/YouTube bersama Kemenhub.',
         },
         logo: '/media/logos/kemenhub.png',
         logoAlt: 'Kementerian Perhubungan RI logo',

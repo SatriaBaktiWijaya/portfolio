@@ -73,8 +73,8 @@ const FEATURED_CERTIFICATES: CertificateSlide[] = [
       id: 'NASA Space Apps 2026',
     },
     caption: {
-      en: 'Galactic Problem Solver at NASA Space Apps Challenge 2026 with ROTASI.',
-      id: 'Galactic Problem Solver di NASA Space Apps Challenge 2026 bersama ROTASI.',
+      en: 'Galactic Problem Solver · ROTASI',
+      id: 'Galactic Problem Solver · ROTASI',
     },
   },
   {
@@ -88,8 +88,8 @@ const FEATURED_CERTIFICATES: CertificateSlide[] = [
       id: 'Finalis · Krenova 2026',
     },
     caption: {
-      en: 'Finalist at Krenova Banyumas 2026 with ETAPE — bringing local harvest data online.',
-      id: 'Finalis Lomba Krenova Banyumas 2026 bersama ETAPE — etalase panen digital daerah.',
+      en: 'Krenova Banyumas · ETAPE',
+      id: 'Krenova Banyumas · ETAPE',
     },
   },
   {
@@ -103,8 +103,8 @@ const FEATURED_CERTIFICATES: CertificateSlide[] = [
       id: 'Juara 1 · LKS SMK 2024',
     },
     caption: {
-      en: '1st Place in LKS SMK Semarang Regency 2024 — IT Software Solution for Business.',
-      id: 'Juara 1 LKS SMK Kabupaten Semarang 2024 — IT Software Solution for Business.',
+      en: 'IT Software Solution · Semarang',
+      id: 'IT Software Solution · Semarang',
     },
   },
 ];
@@ -452,11 +452,11 @@ export function AboutBentoGrid() {
               <PixelSkyStamp />
 
               {/* Tilted warm sticky note overlapping bottom-left shoulder without covering face */}
-              <div className="absolute -bottom-7 -left-7 z-20 w-[56%] -rotate-[4deg] rounded-[4px] bg-[#fef1b3] px-3 py-2.5 shadow-[0_8px_20px_rgba(11,13,16,0.12)] border border-[#ead98a]/70">
-                <p className="font-display italic font-medium text-[13.5px] sm:text-[14.5px] leading-[1.18] text-[#2b2412]">
+              <div className="absolute -bottom-6 -left-6 z-20 w-[52%] -rotate-[4deg] rounded-[4px] bg-[#fef1b3] px-3 py-2 shadow-[0_8px_20px_rgba(11,13,16,0.12)] border border-[#ead98a]/70">
+                <p className="font-display italic font-medium text-[14px] sm:text-[15px] leading-[1.18] text-[#2b2412]">
                   {pick({
-                    en: 'Web developer, CS student & community builder — always down to ship ;)',
-                    id: 'Web developer, mahasiswa RPL & pegiat komunitas — selalu siap nge-ship ;)',
+                    en: 'Builder, CS student & always down to ship ;)',
+                    id: 'Web dev, mahasiswa RPL & siap nge-ship ;)',
                   })}
                 </p>
               </div>
@@ -495,8 +495,8 @@ export function AboutBentoGrid() {
               },
             ]}
             caption={{
-              en: 'Community is what makes building fun — GDGoC TUP & campus demo days!',
-              id: 'Komunitas bikin proses ngoding makin seru — GDGoC TUP & demo kampus!',
+              en: 'GDGoC TUP & campus demo days',
+              id: 'GDGoC TUP & demo kampus',
             }}
             onInspect={setLightbox}
           />
@@ -527,10 +527,10 @@ export function AboutBentoGrid() {
               </div>
             </div>
 
-            <p className="max-w-[260px] text-center text-xs sm:text-[13px] leading-snug text-[var(--ink-muted)]">
+            <p className="text-center text-xs text-[var(--ink-faint)]">
               {pick({
-                en: 'My knight helmet mark — friendly silhouette on the outside, solid craft underneath.',
-                id: 'Logo helm ksatria saya — simpel dan ramah di luar, kokoh di balik layar.',
+                en: 'Knight mark · hover me',
+                id: 'Logo ksatria · coba hover',
               })}
             </p>
           </div>
@@ -568,30 +568,30 @@ export function AboutBentoGrid() {
                       </dt>
                       <dd className="font-medium text-[var(--ink)]">
                         {pick({
-                          en: 'Software Engineering · Telkom Univ.',
-                          id: 'Rekayasa Perangkat Lunak · Telkom Univ.',
+                          en: 'Software Engineering · TUP',
+                          id: 'Rekayasa Perangkat Lunak · TUP',
                         })}
                       </dd>
                     </div>
                     <div>
                       <dt className="text-[var(--ink-faint)]">
-                        {pick({ en: 'Focusing on', id: 'Fokus saat ini' })}
+                        {pick({ en: 'Focus', id: 'Fokus' })}
                       </dt>
                       <dd className="font-medium text-[var(--ink)]">
                         {pick({
-                          en: 'React, WebGIS & interactive pixel craft',
-                          id: 'React, WebGIS & antarmuka piksel interaktif',
+                          en: 'React, WebGIS & Pixel UI',
+                          id: 'React, WebGIS & Pixel UI',
                         })}
                       </dd>
                     </div>
                     <div>
                       <dt className="text-[var(--ink-faint)]">
-                        {pick({ en: 'Open for', id: 'Terbuka untuk' })}
+                        {pick({ en: 'Status', id: 'Status' })}
                       </dt>
                       <dd className="font-medium text-[var(--ink)]">
                         {pick({
-                          en: 'Web projects, internships & collabs',
-                          id: 'Proyek web, magang & kolaborasi',
+                          en: 'Open for projects & collabs',
+                          id: 'Terbuka untuk proyek & kolaborasi',
                         })}
                       </dd>
                     </div>
