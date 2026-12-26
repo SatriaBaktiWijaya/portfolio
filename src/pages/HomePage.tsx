@@ -31,7 +31,7 @@ export function HomePage() {
               {pick({ en: 'Selected Work', id: 'Karya Pilihan' })}
             </h2>
             <span className="font-mono-tech text-xs text-[var(--ink-faint)]">
-              05 {pick({ en: 'PROJECTS', id: 'PROYEK' })}
+              {String(PROJECTS.length).padStart(2, '0')} {pick({ en: 'PROJECTS', id: 'PROYEK' })}
             </span>
           </div>
 

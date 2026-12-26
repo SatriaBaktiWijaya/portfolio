@@ -41,6 +41,7 @@ export type AzureProfileKey =
   | 'default'
   | 'kopi-loka'
   | 'riceguard'
+  | 'speakmate'
   | 'field-shift'
   | 'ngelaprak'
   | 'etalase-pertanian';
@@ -62,6 +63,8 @@ const AZURE_PROFILES: Record<AzureProfileKey, AzureToneProfile> = {
   'kopi-loka': { gamma: 0.92, shift: 0.03, greenBias: -0.1, warmBias: 0.04, blueBias: 0.06 },
   // Indonesia WebGIS: keep sky/ocean bright #bce6ff-#57c1ff, surplus islands crisp #0099ff, deficit distinct mid/pale-rimmed
   riceguard: { gamma: 0.95, shift: 0.01, greenBias: -0.22, warmBias: -0.06, blueBias: 0.1 },
+  // SpeakMate Voice AI studio: already authored in native 4-color Azure palette
+  speakmate: { gamma: 1.0, shift: 0.0, greenBias: 0.0, warmBias: 0.0, blueBias: 0.0 },
   // Orbital NASA: upper sky -> #0099ff with crisp #ffffff stars, horizon -> #57c1ff/#bce6ff, patchwork fields clearly separated
   'field-shift': { gamma: 0.92, shift: 0.02, greenBias: -0.14, warmBias: 0.12, blueBias: 0.02 },
   // Dev studio: dark studio wall -> #0099ff / deep-mid Bayer, glowing IDE code & .DOCX/.PDF -> #bce6ff / #ffffff

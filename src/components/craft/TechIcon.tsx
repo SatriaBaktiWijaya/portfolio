@@ -347,6 +347,48 @@ export function TechIcon({ name, className = 'h-3.5 w-3.5 shrink-0', ...props }:
     );
   }
 
+  // Gemini Live / Gemini AI
+  if (key.includes('gemini')) {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true" {...props}>
+        <path
+          d="M12 2.5C12.8 8 16 11.2 21.5 12C16 12.8 12.8 16 12 21.5C11.2 16 8 12.8 2.5 12C8 11.2 11.2 8 12 2.5Z"
+          fill="#2563eb"
+          fillOpacity="0.2"
+          stroke="#2563eb"
+          strokeWidth="1.6"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
+
+  // WebGL / Shaders
+  if (key.includes('webgl') || key.includes('shader') || key.includes('orbkit')) {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true" {...props}>
+        <circle cx="12" cy="12" r="8.5" fill="#6366f1" fillOpacity="0.16" stroke="#4f46e5" strokeWidth="1.6" />
+        <ellipse cx="12" cy="12" rx="8.5" ry="3.8" stroke="#4f46e5" strokeWidth="1.3" transform="rotate(-24 12 12)" />
+        <circle cx="9.5" cy="9.5" r="1.5" fill="#0ea5e9" />
+      </svg>
+    );
+  }
+
+  // GSAP
+  if (key.includes('gsap')) {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true" {...props}>
+        <circle cx="12" cy="12" r="9" fill="#16a34a" fillOpacity="0.16" stroke="#16a34a" strokeWidth="1.6" />
+        <path
+          d="M8.5 14.5c1.5 1.5 5 1.5 6.5-1 .8-1.3.5-3.2-.5-4-1.4-1.1-4-.8-5 .8-.8 1.2-.2 2.7 1.2 2.9 1.2.2 2.3-.5 2.8-1.4"
+          stroke="#15803d"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+        />
+      </svg>
+    );
+  }
+
   // Motion
   if (key.includes('motion')) {
     return (

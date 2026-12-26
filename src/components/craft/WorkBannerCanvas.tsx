@@ -7,9 +7,11 @@ import { paintRiceGuardScene } from './workScenes/RiceGuardScene';
 import { paintRotasiScene } from './workScenes/RotasiScene';
 import { paintEtalaseScene } from './workScenes/EtalaseScene';
 import { paintNgelaprakScene } from './workScenes/NgelaprakScene';
+import { paintSpeakMateScene } from './workScenes/SpeakMateScene';
 
 const SCENE_PAINTERS: Record<ProjectPreviewKind, WorkScenePainter> = {
   'riceguard': paintRiceGuardScene,
+  'speakmate': paintSpeakMateScene,
   'field-shift': paintRotasiScene,
   'ngelaprak': paintNgelaprakScene,
   'etalase-pertanian': paintEtalaseScene,

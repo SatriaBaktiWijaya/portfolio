@@ -2,6 +2,7 @@ import type { LocalizedText } from '@/context/LangContext';
 
 export type ProjectPreviewKind =
   | 'riceguard'
+  | 'speakmate'
   | 'field-shift'
   | 'ngelaprak'
   | 'etalase-pertanian'
@@ -145,6 +146,80 @@ export const PROJECTS: ProjectEntry[] = [
     links: {
       live: 'https://riceguard-larp.vercel.app/',
       repo: 'https://github.com/bagasalfanto/riceguard',
+    },
+  },
+  {
+    slug: 'speakmate',
+    title: 'SpeakMate',
+    year: '2026',
+    featured: true,
+    previewKind: 'speakmate',
+    category: {
+      en: 'Real-Time Voice AI & Grammar Mentor',
+      id: 'Mentor Suara AI & Grammar Real-Time',
+    },
+    role: {
+      en: 'Creator & Full-Stack Developer',
+      id: 'Kreator & Full-Stack Developer',
+    },
+    cardTags: ['Gemini Live', 'WebGL', 'Supabase'],
+    cardHeadline: {
+      en: 'Real-time voice & grammar mentor',
+      id: 'Mentor suara & grammar real-time',
+    },
+    cardSubline: {
+      en: 'SpeakMate, 6 live WebGL voice mentors',
+      id: 'SpeakMate, 6 mentor suara WebGL interaktif',
+    },
+    shortIntro: {
+      en: 'Real-time AI voice and grammar mentor.',
+      id: 'Mentor suara dan grammar AI real-time.',
+    },
+    tagline: {
+      en: 'Minimalist dark-mode real-time voice mentor with 6 interactive WebGL shader orbs and instant grammar feedback.',
+      id: 'Mentor percakapan suara dark-mode minimalis dengan 6 orb shader WebGL dan koreksi grammar instan.',
+    },
+    summary: {
+      en: 'A hands-free language practice studio powered by Gemini 4 Live WebSockets, Orbkit WebGL shaders, and Supabase Edge Functions for secure ephemeral voice sessions.',
+      id: 'Studio latihan bicara hands-free berbasis Gemini 4 Live WebSocket, shader WebGL Orbkit, dan Supabase Edge Functions dengan token sesi sementara yang aman.',
+    },
+    challenge: {
+      en: 'Practicing spoken English or interview responses alone rarely feels natural—text-only chatbots break conversational flow, while exposing live AI API keys on the client is unsafe for production web apps.',
+      id: 'Berlatih berbicara bahasa Inggris atau wawancara sendiri sering terasa kaku jika hanya lewat chat teks, sementara memanggil API AI suara langsung dari browser berisiko membocorkan kunci API di produksi.',
+    },
+    solution: {
+      en: 'Built a real-time bidirectional voice studio using Gemini 4 Live WebSockets paired with Gemini 3.5 Flash Lite for instant grammar corrections, 6 character-locked Orbkit WebGL mentor orbs, custom JD/outline scenarios, and 3 Supabase Edge Functions issuing ephemeral tokens with RLS-backed session history.',
+      id: 'Membangun studio suara dua arah real-time berbasis WebSocket Gemini 4 Live yang dipadukan dengan Gemini 3.5 Flash Lite untuk koreksi grammar otomatis, 6 mentor orb WebGL Orbkit berkarakter ketat, skenario kustom dari dokumen, serta 3 Supabase Edge Functions untuk token sementara dan riwayat latihan tersinkron.',
+    },
+    highlights: {
+      en: [
+        '6 distinct voice mentors with custom Orbkit WebGL shaders and strict in-character topic guardrails',
+        'Hands-free ID + EN bidirectional voice sessions with instant grammar correction bank and daily streaks',
+        'Custom scenario uploads (.txt/.md or pasted Job Description / presentation outline) tailored per session',
+        'Secure production architecture using Supabase Auth, RLS policies, and Edge ephemeral live tokens',
+      ],
+      id: [
+        '6 mentor suara berkarakter dengan shader WebGL Orbkit unik dan guardrail topik yang ketat',
+        'Sesi suara dua arah ID + EN hands-free dilengkapi bank koreksi grammar pribadi dan streak harian',
+        'Unggah skenario kustom (.txt/.md atau tempel Job Description / outline presentasi) untuk latihan terarah',
+        'Arsitektur produksi aman dengan Supabase Auth, kebijakan RLS, dan token sementara lewat Edge Functions',
+      ],
+    },
+    collaborators: [
+      {
+        name: 'Satria Bakti Wijaya',
+        role: { en: 'Creator & Full-Stack Developer', id: 'Kreator & Full-Stack Developer' },
+        github: 'SatriaBaktiWijaya',
+      },
+    ],
+    stack: ['React 19', 'TypeScript', 'Vite', 'Gemini Live', 'WebGL Shaders', 'Supabase', 'Motion', 'GSAP'],
+    accentTint: '#eef2f7',
+    media: {
+      poster: '/media/speakmate.webp',
+    },
+    links: {
+      live: 'https://speakmate-eight.vercel.app',
+      repo: 'https://github.com/SatriaBaktiWijaya/speakmate',
     },
   },
   {

@@ -372,6 +372,20 @@ export function ProjectPreview({ project, interactive = false }: ProjectPreviewP
     );
   }
 
+  if (project.media?.poster) {
+    return (
+      <div className="card-media h-full w-full">
+        <img
+          src={project.media.poster}
+          alt={project.title}
+          width={1600}
+          height={1000}
+          className="h-full w-full rounded-xl object-cover"
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="card-media h-full w-full">
       {project.previewKind === 'riceguard' && <RiceGuardPreview interactive={interactive} />}
