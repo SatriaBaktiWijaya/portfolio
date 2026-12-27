@@ -102,12 +102,18 @@ export function GitHubActivityCard() {
   const [tooltipOpen, setTooltipOpen] = useState(false);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [plants, setPlants] = useState<IslandPlant[]>([]);
+  const [settleRev, setSettleRev] = useState(0);
   const floraWaveRef = useRef(0);
   const floraTimerRef = useRef<number | null>(null);
   const plantCountRef = useRef(0);
 
   useEffect(() => {
+    const onSettle = () => setSettleRev((n) => n + 1);
+    window.addEventListener('app:page-mounted', onSettle);
+    window.addEventListener('app:preloader-done', onSettle);
     return () => {
+      window.removeEventListener('app:page-mounted', onSettle);
+      window.removeEventListener('app:preloader-done', onSettle);
       if (floraTimerRef.current !== null) window.clearTimeout(floraTimerRef.current);
     };
   }, []);
@@ -222,9 +228,14 @@ export function GitHubActivityCard() {
     if (!wrap) return;
     const cellRect = target.getBoundingClientRect();
     const wrapRect = wrap.getBoundingClientRect();
-    const rawX = cellRect.left - wrapRect.left + cellRect.width / 2;
-    const clampedX = Math.min(Math.max(rawX, 100), Math.max(100, wrapRect.width - 100));
-    const y = cellRect.top - wrapRect.top - 10;
+    const scaleX = wrap.clientWidth > 0 && wrapRect.width > 0.01 ? wrapRect.width / wrap.clientWidth : 1;
+    const scaleY = wrap.clientHeight > 0 && wrapRect.height > 0.01 ? wrapRect.height / wrap.clientHeight : 1;
+    const safeScaleX = scaleX > 0.01 ? scaleX : 1;
+    const safeScaleY = scaleY > 0.01 ? scaleY : 1;
+    const wrapW = wrap.clientWidth || wrapRect.width;
+    const rawX = (cellRect.left - wrapRect.left + cellRect.width / 2) / safeScaleX;
+    const clampedX = Math.min(Math.max(rawX, 100), Math.max(100, wrapW - 100));
+    const y = (cellRect.top - wrapRect.top) / safeScaleY - 10;
     const isPeak = Boolean(bestDay && bestDay.count > 0 && cell.date === bestDay.date);
     setTooltip({ day: cell, x: clampedX, y, isPeak });
     setTooltipOpen(true);
@@ -403,7 +414,7 @@ export function GitHubActivityCard() {
         <FloatingIslandCanvas stageRef={stageRef} plateauRef={plateauRef} />
 
         {/* Pixel plants blooming around the floating island rim matching clicked day count */}
-        <IslandFloraOverlay stageRef={stageRef} plateauRef={plateauRef} plants={plants} />
+        <IslandFloraOverlay key={settleRev} stageRef={stageRef} plateauRef={plateauRef} plants={plants} />
 
         {/* Grounded Sky-Blue Knight Training Camp patrolling on the island's back ridge */}
         <KnightTrainingCamp currentStreak={currentStreak} />

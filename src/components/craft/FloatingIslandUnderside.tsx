@@ -283,16 +283,28 @@ export function FloatingIslandCanvas({ stageRef, plateauRef }: FloatingIslandCan
     const platEl = plateauRef.current;
     if (!stageEl || !platEl) return;
 
+    let rafA = 0;
+    let rafB = 0;
+
     const measure = () => {
+      const w = Math.round(stageEl.clientWidth);
+      const h = Math.round(stageEl.clientHeight);
+      if (w <= 0 || h <= 0) return;
+
       const stageRect = stageEl.getBoundingClientRect();
       const platRect = platEl.getBoundingClientRect();
+      const rawScaleX = stageRect.width / w;
+      const rawScaleY = stageRect.height / h;
+      const scaleX = rawScaleX > 0.01 ? rawScaleX : 1;
+      const scaleY = rawScaleY > 0.01 ? rawScaleY : 1;
+
       const next: StageGeometry = {
-        w: Math.round(stageEl.clientWidth),
-        h: Math.round(stageEl.clientHeight),
-        platLeft: Math.round(platRect.left - stageRect.left),
-        platTop: Math.round(platRect.top - stageRect.top),
-        platW: Math.round(platRect.width),
-        platH: Math.round(platRect.height),
+        w,
+        h,
+        platLeft: Math.round((platRect.left - stageRect.left) / scaleX),
+        platTop: Math.round((platRect.top - stageRect.top) / scaleY),
+        platW: Math.round(platRect.width / scaleX),
+        platH: Math.round(platRect.height / scaleY),
       };
       setGeom((prev) =>
         prev.w === next.w &&
@@ -306,14 +318,37 @@ export function FloatingIslandCanvas({ stageRef, plateauRef }: FloatingIslandCan
       );
     };
 
+    const schedulePostSettle = () => {
+      measure();
+      cancelAnimationFrame(rafA);
+      cancelAnimationFrame(rafB);
+      rafA = requestAnimationFrame(() => {
+        measure();
+        rafB = requestAnimationFrame(measure);
+      });
+    };
+
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(stageEl);
     ro.observe(platEl);
     window.addEventListener('resize', measure, { passive: true });
+    window.addEventListener('app:page-mounted', schedulePostSettle);
+    window.addEventListener('app:preloader-done', schedulePostSettle);
+
+    let fontsCancelled = false;
+    document.fonts?.ready.then(() => {
+      if (!fontsCancelled) measure();
+    });
+
     return () => {
+      fontsCancelled = true;
+      cancelAnimationFrame(rafA);
+      cancelAnimationFrame(rafB);
       ro.disconnect();
       window.removeEventListener('resize', measure);
+      window.removeEventListener('app:page-mounted', schedulePostSettle);
+      window.removeEventListener('app:preloader-done', schedulePostSettle);
     };
   }, [stageRef, plateauRef]);
 

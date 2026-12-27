@@ -8,7 +8,7 @@ import {
 } from 'react';
 import { ChevronLeft, ChevronRight, Moon, Pause, Play, Sparkles, Sun } from 'lucide-react';
 import { useLang, type LocalizedText } from '@/context/LangContext';
-import { readSkyPalette } from '@/components/craft/pixelSkyEngine';
+import { readSkyPalette, type SkyPalette } from '@/components/craft/pixelSkyEngine';
 import { SpotlightCard } from '@/components/reactbits/SpotlightCard';
 import { CountUp } from '@/components/reactbits/CountUp';
 
@@ -16,21 +16,17 @@ import { CountUp } from '@/components/reactbits/CountUp';
  * Card 4: Live Purwokerto Map + Real-Time WIB Clock
  * ============================================================================ */
 
+const WIB_TIME_FMT = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Jakarta',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hour12: false,
+});
+
 function getPurwokertoTime() {
-  const now = new Date();
-  const timeText = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Asia/Jakarta',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false,
-  }).format(now);
-  const hourStr = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Asia/Jakarta',
-    hour: '2-digit',
-    hour12: false,
-  }).format(now);
-  const hour = Number.parseInt(hourStr, 10);
+  const timeText = WIB_TIME_FMT.format(new Date());
+  const hour = Number.parseInt(timeText.slice(0, 2), 10);
   return {
     timeText,
     isDay: hour >= 6 && hour < 18,
@@ -39,21 +35,63 @@ function getPurwokertoTime() {
 
 export function PurwokertoMapCard() {
   const { pick } = useLang();
+  const rootRef = useRef<HTMLDivElement | null>(null);
   const [clock, setClock] = useState(getPurwokertoTime);
 
   useEffect(() => {
-    const id = window.setInterval(() => {
-      if (!document.hidden) {
-        setClock(getPurwokertoTime());
+    const el = rootRef.current;
+    let inView = true;
+    let timerId: number | null = null;
+
+    const stop = () => {
+      if (timerId !== null) {
+        window.clearInterval(timerId);
+        timerId = null;
       }
-    }, 1000);
-    return () => window.clearInterval(id);
+    };
+
+    const sync = () => {
+      if (inView && !document.hidden) {
+        setClock(getPurwokertoTime());
+        if (timerId === null) {
+          timerId = window.setInterval(() => {
+            setClock(getPurwokertoTime());
+          }, 1000);
+        }
+      } else {
+        stop();
+      }
+    };
+
+    const io =
+      el && typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            ([entry]) => {
+              inView = entry?.isIntersecting ?? true;
+              sync();
+            },
+            { threshold: 0.05 },
+          )
+        : null;
+    if (el && io) io.observe(el);
+
+    document.addEventListener('visibilitychange', sync);
+    sync();
+
+    return () => {
+      stop();
+      io?.disconnect();
+      document.removeEventListener('visibilitychange', sync);
+    };
   }, []);
 
   return (
     <SpotlightCard className="group aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-4 sm:p-5 lg:p-6 transition-colors hover:border-[var(--line-strong)]">
       {/* Map Frame */}
-      <div className="relative flex-1 w-full rounded-[16px] overflow-hidden border border-[#bce6ff] bg-[#e8f6ff]">
+      <div
+        ref={rootRef}
+        className="relative flex-1 w-full rounded-[16px] overflow-hidden border border-[#bce6ff] bg-[#e8f6ff]"
+      >
         {/* Crisp stylized Central Java pixel-topography SVG */}
         <svg
           viewBox="0 0 180 140"
@@ -388,7 +426,8 @@ export function PocketKingdomCard() {
   const { pick } = useLang();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const inViewRef = useRef(true);
+  const paletteRef = useRef<SkyPalette | null>(null);
+  const skyBgRef = useRef<HTMLCanvasElement | null>(null);
   const [bloomCount, setBloomCount] = useState(2);
 
   const stateRef = useRef<PocketKingdomState>({
@@ -411,23 +450,34 @@ export function PocketKingdomCard() {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const pal = readSkyPalette();
+    const pal = paletteRef.current ?? (paletteRef.current = readSkyPalette());
+    if (!skyBgRef.current) {
+      const bg = document.createElement('canvas');
+      bg.width = PK_W;
+      bg.height = PK_H;
+      const bctx = bg.getContext('2d');
+      if (bctx) {
+        bctx.fillStyle = pal.deep;
+        bctx.fillRect(0, 0, PK_W, 9);
+        drawDitherBand(bctx, 9, 5, pal.deep, pal.mid, 0.5);
+        bctx.fillStyle = pal.mid;
+        bctx.fillRect(0, 14, PK_W, 13);
+        drawDitherBand(bctx, 27, 6, pal.mid, pal.pale, 0.5);
+        bctx.fillStyle = pal.pale;
+        bctx.fillRect(0, 33, PK_W, 15);
+        drawDitherBand(bctx, 48, 6, pal.pale, pal.bgPage, 0.5);
+        bctx.fillStyle = pal.bgPage;
+        bctx.fillRect(0, 54, PK_W, PK_H - 54);
+      }
+      skyBgRef.current = bg;
+    }
+
     const s = stateRef.current;
     const t = s.tick;
     const bob = Math.round(Math.sin(t * 0.12) * 1);
 
-    // 1. Strict 4-color Azure Bayer sky backdrop
-    ctx.fillStyle = pal.deep;
-    ctx.fillRect(0, 0, PK_W, 9);
-    drawDitherBand(ctx, 9, 5, pal.deep, pal.mid, 0.5);
-    ctx.fillStyle = pal.mid;
-    ctx.fillRect(0, 14, PK_W, 13);
-    drawDitherBand(ctx, 27, 6, pal.mid, pal.pale, 0.5);
-    ctx.fillStyle = pal.pale;
-    ctx.fillRect(0, 33, PK_W, 15);
-    drawDitherBand(ctx, 48, 6, pal.pale, pal.bgPage, 0.5);
-    ctx.fillStyle = pal.bgPage;
-    ctx.fillRect(0, 54, PK_W, PK_H - 54);
+    // 1. Strict 4-color Azure Bayer sky backdrop (pre-rendered offscreen)
+    ctx.drawImage(skyBgRef.current, 0, 0);
 
     // 2. Drifting pixel clouds
     const c1 = ((t * 0.28 + 14) % (PK_W + 24)) - 12;
@@ -587,77 +637,121 @@ export function PocketKingdomCard() {
 
   useEffect(() => {
     const el = containerRef.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        inViewRef.current = entry?.isIntersecting ?? true;
-      },
-      { threshold: 0.1 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    paintScene();
-    if (reduced) return;
-
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let reduced = mq.matches;
+    let inView = false;
     let rafId = 0;
     let lastStep = 0;
     const STEP_MS = 95; // crisp ~10.5 FPS retro pixel cadence
 
-    const loop = (now: number) => {
-      rafId = window.requestAnimationFrame(loop);
-      if (!inViewRef.current || document.hidden) return;
-      if (now - lastStep < STEP_MS) return;
-      lastStep = now;
+    paintScene();
 
-      const s = stateRef.current;
-      s.tick += 1;
-
-      // Knight horizontal movement (patrol or move toward clicked target)
-      if (s.knightTargetX !== null) {
-        const diff = s.knightTargetX - s.knightX;
-        if (Math.abs(diff) <= 1.2) {
-          s.knightX = s.knightTargetX;
-          s.knightTargetX = null;
-        } else {
-          s.knightDir = diff > 0 ? 1 : -1;
-          s.knightX += s.knightDir * 1.45;
-        }
-      } else {
-        s.knightX += s.knightDir * 0.48;
-        if (s.knightX > 64) s.knightDir = -1;
-        if (s.knightX < 31) s.knightDir = 1;
+    const stopLoop = () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
       }
-
-      // Knight jump gravity
-      if (s.knightY < DECK_Y || s.knightVy < 0) {
-        s.knightY += s.knightVy;
-        s.knightVy += 0.48;
-        if (s.knightY >= DECK_Y) {
-          s.knightY = DECK_Y;
-          s.knightVy = 0;
-        }
-      }
-
-      // Update sparkles
-      s.sparkles = s.sparkles
-        .map((sp) => ({
-          ...sp,
-          x: sp.x + sp.vx,
-          y: sp.y + sp.vy,
-          vy: sp.vy + 0.12,
-          life: sp.life - 1,
-        }))
-        .filter((sp) => sp.life > 0);
-
-      paintScene();
     };
 
-    rafId = window.requestAnimationFrame(loop);
-    return () => window.cancelAnimationFrame(rafId);
+    const loop = (now: number) => {
+      rafId = 0;
+      if (!inView || document.hidden || reduced) return;
+
+      if (now - lastStep >= STEP_MS) {
+        lastStep = now;
+        const s = stateRef.current;
+        s.tick += 1;
+
+        // Knight horizontal movement (patrol or move toward clicked target)
+        if (s.knightTargetX !== null) {
+          const diff = s.knightTargetX - s.knightX;
+          if (Math.abs(diff) <= 1.2) {
+            s.knightX = s.knightTargetX;
+            s.knightTargetX = null;
+          } else {
+            s.knightDir = diff > 0 ? 1 : -1;
+            s.knightX += s.knightDir * 1.45;
+          }
+        } else {
+          s.knightX += s.knightDir * 0.48;
+          if (s.knightX > 64) s.knightDir = -1;
+          if (s.knightX < 31) s.knightDir = 1;
+        }
+
+        // Knight jump gravity
+        if (s.knightY < DECK_Y || s.knightVy < 0) {
+          s.knightY += s.knightVy;
+          s.knightVy += 0.48;
+          if (s.knightY >= DECK_Y) {
+            s.knightY = DECK_Y;
+            s.knightVy = 0;
+          }
+        }
+
+        // Compact sparkles in-place (zero allocation when idle)
+        if (s.sparkles.length > 0) {
+          let writeIdx = 0;
+          for (let i = 0; i < s.sparkles.length; i++) {
+            const sp = s.sparkles[i];
+            sp.x += sp.vx;
+            sp.y += sp.vy;
+            sp.vy += 0.12;
+            sp.life -= 1;
+            if (sp.life > 0) {
+              s.sparkles[writeIdx++] = sp;
+            }
+          }
+          s.sparkles.length = writeIdx;
+        }
+
+        paintScene();
+      }
+
+      rafId = window.requestAnimationFrame(loop);
+    };
+
+    const syncLoop = () => {
+      if (inView && !document.hidden && !reduced) {
+        if (!rafId) {
+          lastStep = 0;
+          rafId = window.requestAnimationFrame(loop);
+        }
+      } else {
+        stopLoop();
+      }
+    };
+
+    const io =
+      el && typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            ([entry]) => {
+              inView = entry?.isIntersecting ?? false;
+              syncLoop();
+            },
+            { threshold: 0.1 },
+          )
+        : null;
+    if (el && io) {
+      io.observe(el);
+    } else {
+      inView = true;
+      syncLoop();
+    }
+
+    const onMotionChange = (e: MediaQueryListEvent) => {
+      reduced = e.matches;
+      syncLoop();
+    };
+
+    document.addEventListener('visibilitychange', syncLoop);
+    mq.addEventListener('change', onMotionChange);
+
+    return () => {
+      stopLoop();
+      io?.disconnect();
+      document.removeEventListener('visibilitychange', syncLoop);
+      mq.removeEventListener('change', onMotionChange);
+    };
   }, [paintScene]);
 
   const triggerPlayAction = (clickRatioX?: number) => {
@@ -840,21 +934,65 @@ const VINYL_TRACKS: VinylTrack[] = [
   },
 ];
 
-function playWarmChord(ctx: AudioContext, freqs: number[], durationSec: number) {
+interface ActiveVoice {
+  stopImmediately: () => void;
+}
+
+function playWarmChord(
+  ctx: AudioContext,
+  bus: GainNode,
+  freqs: number[],
+  durationSec: number,
+  activeVoices: Set<ActiveVoice>,
+) {
   const now = ctx.currentTime;
+  const endTime = now + durationSec;
+
   const filter = ctx.createBiquadFilter();
   filter.type = 'lowpass';
   filter.frequency.setValueAtTime(920, now);
   filter.Q.setValueAtTime(0.7, now);
 
-  const master = ctx.createGain();
-  master.gain.setValueAtTime(0.0001, now);
-  master.gain.exponentialRampToValueAtTime(0.075, now + 0.14);
-  master.gain.exponentialRampToValueAtTime(0.045, now + durationSec * 0.65);
-  master.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+  const chordGain = ctx.createGain();
+  chordGain.gain.setValueAtTime(0.0001, now);
+  chordGain.gain.exponentialRampToValueAtTime(0.075, now + 0.14);
+  chordGain.gain.exponentialRampToValueAtTime(0.045, now + durationSec * 0.65);
+  chordGain.gain.exponentialRampToValueAtTime(0.0001, endTime);
+  chordGain.gain.linearRampToValueAtTime(0, endTime + 0.02);
 
-  filter.connect(master);
-  master.connect(ctx.destination);
+  filter.connect(chordGain);
+  chordGain.connect(bus);
+
+  const nodes: AudioNode[] = [filter, chordGain];
+  const oscs: OscillatorNode[] = [];
+  let cleaned = false;
+
+  const cleanup = () => {
+    if (cleaned) return;
+    cleaned = true;
+    activeVoices.delete(voice);
+    for (const node of nodes) {
+      try {
+        node.disconnect();
+      } catch {
+        // Ignore already-disconnected nodes
+      }
+    }
+  };
+
+  const voice: ActiveVoice = {
+    stopImmediately: () => {
+      for (const osc of oscs) {
+        try {
+          osc.stop();
+        } catch {
+          // Ignore already-stopped oscillators
+        }
+      }
+      cleanup();
+    },
+  };
+  activeVoices.add(voice);
 
   freqs.forEach((hz, idx) => {
     const osc = ctx.createOscillator();
@@ -868,9 +1006,15 @@ function playWarmChord(ctx: AudioContext, freqs: number[], durationSec: number) 
 
     osc.connect(voiceGain);
     voiceGain.connect(filter);
+    nodes.push(osc, voiceGain);
+    oscs.push(osc);
+
+    if (idx === freqs.length - 1) {
+      osc.onended = cleanup;
+    }
 
     osc.start(now + idx * 0.025);
-    osc.stop(now + durationSec + 0.05);
+    osc.stop(endTime + 0.03);
   });
 }
 
@@ -880,62 +1024,163 @@ export function MiniVinylPlayerCard() {
   const [isPlaying, setIsPlaying] = useState(false);
 
   const audioCtxRef = useRef<AudioContext | null>(null);
+  const masterBusRef = useRef<GainNode | null>(null);
+  const activeVoicesRef = useRef<Set<ActiveVoice>>(new Set());
   const timerRef = useRef<number | null>(null);
+  const fadeTimerRef = useRef<number | null>(null);
   const chordStepRef = useRef(0);
 
   const track = VINYL_TRACKS[trackIndex];
 
-  const stopAudioLoop = useCallback(() => {
+  const clearTimers = useCallback(() => {
     if (timerRef.current !== null) {
       window.clearInterval(timerRef.current);
       timerRef.current = null;
     }
+    if (fadeTimerRef.current !== null) {
+      window.clearTimeout(fadeTimerRef.current);
+      fadeTimerRef.current = null;
+    }
+  }, []);
+
+  const silenceVoices = useCallback(
+    (suspendAfter: boolean) => {
+      clearTimers();
+      const ctx = audioCtxRef.current;
+      const bus = masterBusRef.current;
+
+      if (!ctx || ctx.state === 'closed') {
+        activeVoicesRef.current.forEach((v) => v.stopImmediately());
+        activeVoicesRef.current.clear();
+        return;
+      }
+
+      if (bus) {
+        const now = ctx.currentTime;
+        bus.gain.cancelScheduledValues(now);
+        bus.gain.setValueAtTime(Math.max(0.0001, bus.gain.value), now);
+        bus.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
+      }
+
+      fadeTimerRef.current = window.setTimeout(() => {
+        fadeTimerRef.current = null;
+        activeVoicesRef.current.forEach((v) => v.stopImmediately());
+        activeVoicesRef.current.clear();
+        if (suspendAfter && audioCtxRef.current && audioCtxRef.current.state === 'running') {
+          void audioCtxRef.current.suspend().catch(() => {});
+        }
+      }, 42);
+    },
+    [clearTimers],
+  );
+
+  // Stop gracefully when navigating away so transitions never clip audio
+  useEffect(() => {
+    const onTransitionStart = () => setIsPlaying(false);
+    window.addEventListener('app:transition-start', onTransitionStart);
+    return () => window.removeEventListener('app:transition-start', onTransitionStart);
   }, []);
 
   useEffect(() => {
-    stopAudioLoop();
-    if (!isPlaying) return;
+    if (!isPlaying) {
+      silenceVoices(true);
+      return;
+    }
 
     const AudioCtor =
       window.AudioContext ||
       (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtor) return;
 
-    if (!audioCtxRef.current) {
-      audioCtxRef.current = new AudioCtor();
+    let cancelled = false;
+
+    if (!audioCtxRef.current || audioCtxRef.current.state === 'closed') {
+      const created = new AudioCtor();
+      const bus = created.createGain();
+      bus.gain.setValueAtTime(1, created.currentTime);
+      bus.connect(created.destination);
+      audioCtxRef.current = created;
+      masterBusRef.current = bus;
     }
+
     const ctx = audioCtxRef.current;
-    if (ctx.state === 'suspended') {
-      void ctx.resume();
-    }
+    const bus = masterBusRef.current;
+    if (!ctx || !bus) return;
 
     const barSec = (60 / track.bpm) * 2.8;
     chordStepRef.current = 0;
 
     const triggerNext = () => {
-      if (document.hidden) return;
+      if (cancelled || document.hidden || ctx.state !== 'running') return;
       const chord = track.chords[chordStepRef.current % track.chords.length];
       chordStepRef.current += 1;
-      playWarmChord(ctx, chord, barSec * 0.96);
+      playWarmChord(ctx, bus, chord, barSec * 0.96, activeVoicesRef.current);
     };
 
-    triggerNext();
-    timerRef.current = window.setInterval(triggerNext, Math.round(barSec * 1000));
+    const startScheduler = async () => {
+      clearTimers();
+      // Silence any lingering voices from a previous track before switching
+      activeVoicesRef.current.forEach((v) => v.stopImmediately());
+      activeVoicesRef.current.clear();
+
+      if (ctx.state === 'suspended') {
+        try {
+          await ctx.resume();
+        } catch {
+          return;
+        }
+      }
+      if (cancelled || document.hidden || ctx.state !== 'running') return;
+
+      const now = ctx.currentTime;
+      bus.gain.cancelScheduledValues(now);
+      bus.gain.setValueAtTime(0.0001, now);
+      bus.gain.exponentialRampToValueAtTime(1, now + 0.04);
+
+      triggerNext();
+      timerRef.current = window.setInterval(triggerNext, Math.round(barSec * 1000));
+    };
+
+    const onVisibilityChange = () => {
+      if (cancelled) return;
+      if (document.hidden) {
+        silenceVoices(true);
+      } else {
+        void startScheduler();
+      }
+    };
+
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    void startScheduler();
 
     return () => {
-      stopAudioLoop();
+      cancelled = true;
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      clearTimers();
+      activeVoicesRef.current.forEach((v) => v.stopImmediately());
+      activeVoicesRef.current.clear();
     };
-  }, [isPlaying, track, stopAudioLoop]);
+  }, [isPlaying, track, clearTimers, silenceVoices]);
 
   useEffect(() => {
     return () => {
-      stopAudioLoop();
-      if (audioCtxRef.current) {
-        void audioCtxRef.current.close();
-        audioCtxRef.current = null;
+      clearTimers();
+      activeVoicesRef.current.forEach((v) => v.stopImmediately());
+      activeVoicesRef.current.clear();
+      if (masterBusRef.current) {
+        try {
+          masterBusRef.current.disconnect();
+        } catch {
+          // Ignore disconnect errors on teardown
+        }
+        masterBusRef.current = null;
       }
+      if (audioCtxRef.current && audioCtxRef.current.state !== 'closed') {
+        void audioCtxRef.current.close().catch(() => {});
+      }
+      audioCtxRef.current = null;
     };
-  }, [stopAudioLoop]);
+  }, [clearTimers]);
 
   const cycleTrack = (delta: number) => {
     setTrackIndex((prev) => (prev + delta + VINYL_TRACKS.length) % VINYL_TRACKS.length);

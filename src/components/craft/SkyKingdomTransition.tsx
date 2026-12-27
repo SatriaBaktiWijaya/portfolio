@@ -561,22 +561,40 @@ export function SkyKingdomTransition() {
     return () => observer.disconnect();
   }, []);
 
-  // Measure container width & height
+  // Measure container width & height (+ re-sync cleanly after page transitions / preloader)
   useEffect(() => {
     const el = rootRef.current;
     if (!el) return;
+    let rafA = 0;
+    let rafB = 0;
     const measure = () => {
       const w = el.clientWidth;
       const h = el.clientHeight;
+      if (w <= 0 || h <= 0) return;
       setSize((prev) => (prev.w === w && prev.h === h ? prev : { w, h }));
+    };
+    const schedulePostSettle = () => {
+      measure();
+      cancelAnimationFrame(rafA);
+      cancelAnimationFrame(rafB);
+      rafA = requestAnimationFrame(() => {
+        measure();
+        rafB = requestAnimationFrame(measure);
+      });
     };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     window.addEventListener('resize', measure, { passive: true });
+    window.addEventListener('app:page-mounted', schedulePostSettle);
+    window.addEventListener('app:preloader-done', schedulePostSettle);
     return () => {
+      cancelAnimationFrame(rafA);
+      cancelAnimationFrame(rafB);
       ro.disconnect();
       window.removeEventListener('resize', measure);
+      window.removeEventListener('app:page-mounted', schedulePostSettle);
+      window.removeEventListener('app:preloader-done', schedulePostSettle);
     };
   }, []);
 
@@ -900,6 +918,14 @@ export function SkyKingdomTransition() {
       rafId = requestAnimationFrame(applyParallax);
     };
 
+    const onPostSettle = () => {
+      if (reduced) return;
+      const rect = root.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      inView = rect.bottom >= -220 && rect.top <= vh + 220;
+      if (inView) schedule();
+    };
+
     const onReducedChange = (e: MediaQueryListEvent) => {
       reduced = e.matches;
       if (reduced) {
@@ -926,6 +952,8 @@ export function SkyKingdomTransition() {
 
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule, { passive: true });
+    window.addEventListener('app:page-mounted', onPostSettle);
+    window.addEventListener('app:preloader-done', onPostSettle);
     mq.addEventListener('change', onReducedChange);
 
     if (reduced) {
@@ -938,6 +966,8 @@ export function SkyKingdomTransition() {
       io.disconnect();
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
+      window.removeEventListener('app:page-mounted', onPostSettle);
+      window.removeEventListener('app:preloader-done', onPostSettle);
       mq.removeEventListener('change', onReducedChange);
       if (rafId) cancelAnimationFrame(rafId);
     };

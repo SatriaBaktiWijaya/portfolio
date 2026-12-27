@@ -35,6 +35,7 @@ function CollaboratorAvatar({ name, github }: { name: string; github?: string })
       width={32}
       height={32}
       loading="lazy"
+      decoding="async"
       onError={() => setFailed(true)}
       className="h-8 w-8 shrink-0 rounded-full object-cover border border-[var(--line-faded)] bg-slate-100"
     />
@@ -43,38 +44,41 @@ function CollaboratorAvatar({ name, github }: { name: string; github?: string })
 
 export function ProjectDetailPage() {
   const { slug } = useParams();
-  const { pick } = useLang();
+  const { lang, pick } = useLang();
   const project = getProjectBySlug(slug);
 
   const [lightbox, setLightbox] = useState<{
     images: ProjectGalleryImage[];
     index: number;
   } | null>(null);
+  const isLightboxOpen = lightbox !== null;
 
   useEffect(() => {
     setLightbox(null);
   }, [slug]);
 
   useEffect(() => {
-    if (!lightbox) return;
+    if (!isLightboxOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setLightbox(null);
-      } else if (e.key === 'ArrowRight' && lightbox.images.length > 1) {
+      } else if (e.key === 'ArrowRight') {
         setLightbox((prev) =>
-          prev ? { ...prev, index: (prev.index + 1) % prev.images.length } : null,
+          prev && prev.images.length > 1
+            ? { ...prev, index: (prev.index + 1) % prev.images.length }
+            : prev,
         );
-      } else if (e.key === 'ArrowLeft' && lightbox.images.length > 1) {
+      } else if (e.key === 'ArrowLeft') {
         setLightbox((prev) =>
-          prev
+          prev && prev.images.length > 1
             ? { ...prev, index: (prev.index - 1 + prev.images.length) % prev.images.length }
-            : null,
+            : prev,
         );
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [lightbox]);
+  }, [isLightboxOpen]);
 
   if (!project) {
     return (
@@ -103,10 +107,7 @@ export function ProjectDetailPage() {
 
   const currentIdx = PROJECTS.findIndex((p) => p.slug === project.slug);
   const nextProject = PROJECTS[(currentIdx + 1) % PROJECTS.length];
-  const highlightList = pick({
-    en: project.highlights.en.join('\n'),
-    id: project.highlights.id.join('\n'),
-  }).split('\n');
+  const highlightList = project.highlights[lang];
 
   const activeLightboxImage = lightbox ? lightbox.images[lightbox.index] : null;
 
@@ -193,12 +194,7 @@ export function ProjectDetailPage() {
             {project.additional && project.additional.length > 0 && (
               <div className="space-y-9 border-t border-[var(--line-faded)] pt-9">
                 {project.additional.map((extra) => {
-                  const extraPoints = extra.points
-                    ? pick({
-                        en: extra.points.en.join('\n'),
-                        id: extra.points.id.join('\n'),
-                      }).split('\n')
-                    : [];
+                  const extraPoints = extra.points ? extra.points[lang] : [];
                   const extraImages = extra.images ?? [];
 
                   return (
@@ -257,6 +253,7 @@ export function ProjectDetailPage() {
                                   src={img.src}
                                   alt={pick(img.alt)}
                                   loading="lazy"
+                                  decoding="async"
                                   className={`w-full transition-transform duration-300 ease-out group-hover:scale-[1.015] ${
                                     extraImages.length === 1
                                       ? 'h-auto object-contain bg-white'

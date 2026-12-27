@@ -26,7 +26,7 @@ export function HomePage() {
       <SkyKingdomTransition />
 
       {/* Selected Work Showcase: Clean pure-white margins so 16:10 project cards keep 100% focus */}
-      <section id="work" data-biome="castle" className="relative scroll-mt-24 overflow-x-clip w-full bg-[var(--bg-page)] pt-2 sm:pt-4 lg:pt-6">
+      <section id="work" className="relative scroll-mt-24 overflow-x-clip w-full bg-[var(--bg-page)] pt-2 sm:pt-4 lg:pt-6">
         <div className="mx-auto w-full max-w-[1380px] px-4 sm:px-10 lg:px-14">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5 mb-4 sm:mb-5">
             <h2 className="font-display italic font-medium text-[2.65rem] sm:text-5xl lg:text-6xl leading-[1.02] tracking-tight text-[var(--ink)]">
@@ -43,7 +43,6 @@ export function HomePage() {
                 <Link
                   to={`/work/${project.slug}`}
                   data-project-slug={project.slug}
-                  data-perch="card"
                   className="work-card group relative block overflow-hidden rounded-[20px] border border-black/8 aspect-[16/10] touch-manipulation active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                   style={{ backgroundColor: project.accentTint }}
                 >
@@ -64,6 +63,7 @@ export function HomePage() {
                       width={1600}
                       height={1000}
                       loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover"
                     />
                   ) : (
@@ -123,7 +123,6 @@ export function HomePage() {
       {/* Floating Sky Island: Live GitHub Contributions & Sky-Kingdom Outpost */}
       <section
         id="github"
-        data-biome="camp"
         aria-label={pick({ en: 'GitHub commits and contributions', id: 'Commit dan kontribusi GitHub' })}
         className="relative scroll-mt-24 overflow-x-clip w-full bg-[var(--bg-page)] pt-12 sm:pt-18 lg:pt-20 pb-2 sm:pb-4"
       >

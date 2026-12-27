@@ -106,9 +106,13 @@ export function BeyondSnowLayer() {
       const detail = (ev as CustomEvent<SnowBurstDetail>).detail;
       if (!detail) return;
       const rect = container.getBoundingClientRect();
-      const baseX = detail.clientX - rect.left;
-      const baseY = detail.clientY - rect.top;
-      const spread = Math.max(40, detail.width * 0.86);
+      const rawScaleX = container.clientWidth > 0 ? rect.width / container.clientWidth : 1;
+      const rawScaleY = container.clientHeight > 0 ? rect.height / container.clientHeight : 1;
+      const scaleX = rawScaleX > 0.01 ? rawScaleX : 1;
+      const scaleY = rawScaleY > 0.01 ? rawScaleY : 1;
+      const baseX = (detail.clientX - rect.left) / scaleX;
+      const baseY = (detail.clientY - rect.top) / scaleY;
+      const spread = Math.max(40, (detail.width / scaleX) * 0.86);
 
       for (let i = 0; i < detail.count; i++) {
         const x = baseX + (Math.random() - 0.5) * spread;
@@ -241,6 +245,8 @@ export function BeyondSnowLayer() {
     io.observe(container);
 
     window.addEventListener(SNOW_BURST_EVENT, onBurst);
+    window.addEventListener('app:page-mounted', resize);
+    window.addEventListener('app:preloader-done', resize);
     mq.addEventListener('change', onReducedChange);
 
     return () => {
@@ -248,6 +254,8 @@ export function BeyondSnowLayer() {
       ro.disconnect();
       io.disconnect();
       window.removeEventListener(SNOW_BURST_EVENT, onBurst);
+      window.removeEventListener('app:page-mounted', resize);
+      window.removeEventListener('app:preloader-done', resize);
       mq.removeEventListener('change', onReducedChange);
     };
   }, []);

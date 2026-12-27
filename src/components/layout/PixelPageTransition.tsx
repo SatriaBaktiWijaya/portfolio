@@ -33,6 +33,9 @@ const backdropPatternCache = new WeakMap<
 >();
 
 const SKY_THRESHOLDS = [0.22, 0.34, 0.45, 0.55, 0.65, 0.76];
+const DRIFT_OVERSCAN_PX = 176;
+const DRIFT_TRAVEL_PX = 132;
+const DRIFT_DURATION_MS = 2400;
 
 function hash2d(x: number, y: number, seed: number): number {
   let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(seed, 982451653)) | 0;
@@ -100,9 +103,9 @@ function getCheckerPattern(
 /**
  * Animated 4-color Azure pixel-dithered sky frame rendered strictly behind the
  * simultaneous outgoing & incoming viewport cards during route transitions.
- * Matches Andreas.vision's crisp blocky coarse+fine checkerboard sky aesthetic
- * in our 4-color Azure palette (#0099ff, #57c1ff, #bce6ff, #ffffff).
- * Zero CPU when idle: unmounts completely while `active` is false.
+ * Paints ONCE synchronously on frame 0 with horizontal overscan and glides smoothly
+ * on the GPU compositor thread via WAAPI (zero per-frame JS redraws or main-thread
+ * stutter while the incoming route mounts). Zero CPU when idle.
  */
 export function PixelTransitionBackdrop({ active }: { active: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -117,8 +120,6 @@ export function PixelTransitionBackdrop({ active }: { active: boolean }) {
     const pal = readSkyPalette();
     const CELL = 22;
     const SEED = 12;
-    const DRIFT_SECONDS = 40;
-    const FRAME_MS = 1000 / 24;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const pSize = Math.max(2, Math.round(CELL / 10));
@@ -132,29 +133,25 @@ export function PixelTransitionBackdrop({ active }: { active: boolean }) {
       pal.bgPage,
     ];
 
-    let width = 0;
-    let height = 0;
+    const paintOnce = () => {
+      const vw = Math.max(1, window.innerWidth);
+      const vh = Math.max(1, window.innerHeight);
+      const canvasW = vw + (reducedMotion ? 0 : DRIFT_OVERSCAN_PX);
+      canvas.width = canvasW;
+      canvas.height = vh;
+      canvas.style.width = `${canvasW}px`;
+      canvas.style.height = `${vh}px`;
 
-    const resize = () => {
-      width = window.innerWidth;
-      height = window.innerHeight;
-      canvas.width = width;
-      canvas.height = height;
-    };
-    resize();
-
-    const paint = (shift: number) => {
-      if (width === 0 || height === 0) return;
-      const freq = 2.4 / Math.max(width, 320);
+      const freq = 2.4 / Math.max(vw, 320);
       const block = CELL * 3;
       const paths = toneStyles.map(() => new Path2D());
 
-      for (let y = 0; y < height; y += CELL) {
-        const ch = Math.min(CELL, height - y);
+      for (let y = 0; y < vh; y += CELL) {
+        const ch = Math.min(CELL, vh - y);
         const py = y + ch / 2;
-        for (let x = 0; x < width; x += CELL) {
-          const cw = Math.min(CELL, width - x);
-          const sx = x + cw / 2 + shift;
+        for (let x = 0; x < canvasW; x += CELL) {
+          const cw = Math.min(CELL, canvasW - x);
+          const sx = x + cw / 2;
           const coarse = valueNoise(sx * freq * 1.3, py * freq * 1.3, SEED + 7) > 0.6;
           const qx = coarse ? Math.floor(sx / block) * block + block / 2 : sx;
           const qy = coarse ? Math.floor(py / block) * block + block / 2 : py;
@@ -174,38 +171,30 @@ export function PixelTransitionBackdrop({ active }: { active: boolean }) {
       }
     };
 
-    // Paint frame 0 synchronously before browser paints the shrinking outgoing card
-    const startTime = performance.now();
-    paint(0);
+    paintOnce();
+
+    let driftAnim: Animation | null = null;
+    if (!reducedMotion) {
+      driftAnim = canvas.animate(
+        [
+          { transform: 'translate3d(0px, 0, 0)' },
+          { transform: `translate3d(-${DRIFT_TRAVEL_PX}px, 0, 0)` },
+        ],
+        {
+          duration: DRIFT_DURATION_MS,
+          easing: 'linear',
+          fill: 'forwards',
+        },
+      );
+    }
 
     const onResize = () => {
-      resize();
-      const elapsedSec = (performance.now() - startTime) / 1000;
-      const speedPxPerSec = width / DRIFT_SECONDS;
-      paint(reducedMotion ? 0 : elapsedSec * speedPxPerSec);
+      paintOnce();
     };
     window.addEventListener('resize', onResize, { passive: true });
 
-    if (reducedMotion) {
-      return () => {
-        window.removeEventListener('resize', onResize);
-      };
-    }
-
-    let rafId = 0;
-    let lastDraw = startTime;
-
-    const tick = (now: number) => {
-      rafId = window.requestAnimationFrame(tick);
-      if (now - lastDraw < FRAME_MS) return;
-      lastDraw = now;
-      const speedPxPerSec = width / DRIFT_SECONDS;
-      paint(((now - startTime) / 1000) * speedPxPerSec);
-    };
-    rafId = window.requestAnimationFrame(tick);
-
     return () => {
-      window.cancelAnimationFrame(rafId);
+      driftAnim?.cancel();
       window.removeEventListener('resize', onResize);
     };
   }, [active]);
@@ -215,11 +204,11 @@ export function PixelTransitionBackdrop({ active }: { active: boolean }) {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[45] bg-[var(--sky-deep)]"
+      className="pointer-events-none fixed inset-0 z-[45] overflow-hidden bg-[var(--sky-deep)]"
     >
       <canvas
         ref={canvasRef}
-        className="block h-full w-full"
+        className="block max-w-none will-change-transform"
         style={{ imageRendering: 'pixelated' }}
       />
     </div>

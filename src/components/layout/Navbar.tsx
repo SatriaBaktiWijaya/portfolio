@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { useLang } from '@/context/LangContext';
@@ -7,6 +7,14 @@ import { useContactModal } from '@/components/layout/ContactModal';
 import { SatriaKnightMark } from '@/components/craft/SatriaKnightMark';
 import { LaunchArrow } from '@/components/craft/LaunchArrow';
 import { Magnet } from '@/components/reactbits/Magnet';
+
+function triggerSmoothScroll(target: 'top' | string, offset?: number) {
+  window.dispatchEvent(
+    new CustomEvent('app:smooth-scroll', {
+      detail: { target, offset },
+    }),
+  );
+}
 
 export function Navbar() {
   const { pick } = useLang();
@@ -23,6 +31,8 @@ export function Navbar() {
       : false,
   );
   const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const suppressFoldRef = useRef(false);
+  const suppressFoldUntilRef = useRef(0);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -31,7 +41,8 @@ export function Navbar() {
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
-  // Fold smoothly into helmet (left) + arrow (right) while scrolling; unfold again when scrolling stops
+  // Fold smoothly into helmet (left) + arrow (right) while user scrolls; unfold cleanly when idle.
+  // Suppressed during route transitions, preloader, and programmatic nav scrolls so Navbar never jitters.
   useEffect(() => {
     if (reducedMotion) {
       setIsScrolling(false);
@@ -39,7 +50,45 @@ export function Navbar() {
     }
 
     let idleTimer = 0;
+    const cancelFold = (cooldownMs = 0) => {
+      window.clearTimeout(idleTimer);
+      setIsScrolling(false);
+      if (cooldownMs > 0) {
+        suppressFoldUntilRef.current = Math.max(
+          suppressFoldUntilRef.current,
+          performance.now() + cooldownMs,
+        );
+      }
+    };
+
+    const onTransitionStart = () => {
+      suppressFoldRef.current = true;
+      cancelFold();
+    };
+
+    const onPageMounted = () => {
+      suppressFoldRef.current = false;
+      cancelFold(320);
+    };
+
+    const onPreloaderStart = () => {
+      suppressFoldRef.current = true;
+      cancelFold();
+    };
+
+    const onPreloaderDone = () => {
+      suppressFoldRef.current = false;
+      cancelFold(280);
+    };
+
+    const onSmoothScroll = () => {
+      cancelFold(960);
+    };
+
     const onScroll = () => {
+      if (suppressFoldRef.current || performance.now() < suppressFoldUntilRef.current) {
+        return;
+      }
       if (window.scrollY > 40) {
         setIsScrolling((prev) => (prev ? prev : true));
       } else {
@@ -52,9 +101,19 @@ export function Navbar() {
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('app:transition-start', onTransitionStart);
+    window.addEventListener('app:page-mounted', onPageMounted);
+    window.addEventListener('app:preloader-start', onPreloaderStart);
+    window.addEventListener('app:preloader-done', onPreloaderDone);
+    window.addEventListener('app:smooth-scroll', onSmoothScroll);
     return () => {
       window.clearTimeout(idleTimer);
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('app:transition-start', onTransitionStart);
+      window.removeEventListener('app:page-mounted', onPageMounted);
+      window.removeEventListener('app:preloader-start', onPreloaderStart);
+      window.removeEventListener('app:preloader-done', onPreloaderDone);
+      window.removeEventListener('app:smooth-scroll', onSmoothScroll);
     };
   }, [reducedMotion]);
 
@@ -78,6 +137,58 @@ export function Navbar() {
     { to: '/#work', label: pick(PROFILE.nav.work), active: pathname === '/' && hash === '#work' },
     { to: '/about', label: pick(PROFILE.nav.about), active: pathname === '/about' },
   ];
+
+  const handleHomeClick = (e: MouseEvent<HTMLAnchorElement>) => {
+    // On touch screens, tapping the folded helmet unfolds the menu instead of jumping away
+    if (leftFolded && window.matchMedia('(hover: none)').matches) {
+      e.preventDefault();
+      setLeftHovered(true);
+      return;
+    }
+
+    if (pathname === '/') {
+      // Keep Navbar calmly unfolded during smooth glide back to top
+      suppressFoldUntilRef.current = Math.max(
+        suppressFoldUntilRef.current,
+        performance.now() + 960,
+      );
+      setIsScrolling(false);
+
+      if (!hash) {
+        e.preventDefault();
+        if (window.scrollY > 2) {
+          triggerSmoothScroll('top');
+        }
+      }
+      // If hash is set (e.g. /#work), let React Router update URL to "/" and SmoothScroll
+      // will smoothly scroll to top without teleporting.
+    }
+  };
+
+  const handleNavItemClick = (e: MouseEvent<HTMLAnchorElement>, to: string) => {
+    setMenuOpen(false);
+
+    if (to === '/#work' && pathname === '/') {
+      suppressFoldUntilRef.current = Math.max(
+        suppressFoldUntilRef.current,
+        performance.now() + 960,
+      );
+      setIsScrolling(false);
+
+      if (hash === '#work') {
+        e.preventDefault();
+        triggerSmoothScroll('work', -92);
+      }
+      return;
+    }
+
+    if (to === '/about' && pathname === '/about') {
+      e.preventDefault();
+      if (window.scrollY > 2) {
+        triggerSmoothScroll('top');
+      }
+    }
+  };
 
   const leftFolded = isScrolling && !menuOpen && !leftHovered && !reducedMotion;
   const rightFolded = isScrolling && !rightHovered && !reducedMotion;
@@ -111,13 +222,7 @@ export function Navbar() {
           <Link
             to="/"
             aria-label="Satria home"
-            onClick={(e) => {
-              // On touch screens, tapping the folded helmet unfolds the menu instead of jumping away
-              if (leftFolded && window.matchMedia('(hover: none)').matches) {
-                e.preventDefault();
-                setLeftHovered(true);
-              }
-            }}
+            onClick={handleHomeClick}
             onPointerEnter={(e) => {
               if (e.pointerType === 'mouse') setBrandHovered(true);
             }}
@@ -150,6 +255,7 @@ export function Navbar() {
                 <Link
                   key={item.to}
                   to={item.to}
+                  onClick={(e) => handleNavItemClick(e, item.to)}
                   tabIndex={leftFolded ? -1 : undefined}
                   aria-current={item.active ? 'page' : undefined}
                   className={`inline-flex h-9 items-center rounded-full px-3.5 text-[15px] font-medium transition-colors ${
@@ -232,6 +338,7 @@ export function Navbar() {
               <Link
                 key={item.to}
                 to={item.to}
+                onClick={(e) => handleNavItemClick(e, item.to)}
                 className="flex min-h-[44px] items-center rounded-xl px-4 text-base font-medium text-[var(--ink)] hover:bg-slate-100 transition-colors"
               >
                 {item.label}

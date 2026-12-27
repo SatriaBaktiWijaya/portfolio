@@ -1,11 +1,11 @@
 import { useEffect } from 'react';
 import { BrowserRouter, Route, Routes, useLocation, type Location } from 'react-router-dom';
 import { LangProvider, useLang } from '@/context/LangContext';
-import { InkProvider } from '@/context/InkContext';
 import { ContactModalProvider } from '@/components/layout/ContactModal';
 import { PageTransitionProvider } from '@/components/layout/PixelPageTransition';
 import { PageTransitionStage } from '@/components/layout/PageTransition';
 import { SmoothScroll } from '@/components/layout/SmoothScroll';
+import { InitialPreloader } from '@/components/layout/InitialPreloader';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { HighlighterBar } from '@/components/craft/HighlighterBar';
@@ -65,19 +65,18 @@ export function App() {
   return (
     <BrowserRouter>
       <LangProvider>
-        <InkProvider>
-          <ContactModalProvider>
-            <PageTransitionProvider>
-              <RouteDocumentTitle />
-              <SmoothScroll />
-              <div className="min-h-screen flex flex-col text-[var(--ink)]">
-                <Navbar />
-                <PageTransitionStage renderRoute={renderRouteCard} />
-                <HighlighterBar />
-              </div>
-            </PageTransitionProvider>
-          </ContactModalProvider>
-        </InkProvider>
+        <ContactModalProvider>
+          <PageTransitionProvider>
+            <RouteDocumentTitle />
+            <SmoothScroll />
+            <InitialPreloader />
+            <div className="min-h-screen flex flex-col text-[var(--ink)]">
+              <Navbar />
+              <PageTransitionStage renderRoute={renderRouteCard} />
+              <HighlighterBar />
+            </div>
+          </PageTransitionProvider>
+        </ContactModalProvider>
       </LangProvider>
     </BrowserRouter>
   );

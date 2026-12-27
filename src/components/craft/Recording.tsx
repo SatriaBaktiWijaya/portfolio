@@ -55,18 +55,35 @@ export function Recording({
 
     if (playMode === 'hover') {
       const host = video.closest('a, button') ?? video.parentElement;
+      let inView = true;
+
+      const onEnter = (e: Event) => {
+        if (e instanceof PointerEvent && e.pointerType !== 'mouse') return;
+        if (inView && !document.hidden) play();
+      };
+      const onFocus = () => {
+        if (inView && !document.hidden) play();
+      };
       const onVis = () => {
         if (document.hidden) pause();
       };
-      host?.addEventListener('pointerenter', play);
+
+      const io = new IntersectionObserver(([entry]) => {
+        inView = entry.isIntersecting;
+        if (!inView) pause();
+      });
+      io.observe(video);
+
+      host?.addEventListener('pointerenter', onEnter);
       host?.addEventListener('pointerleave', pause);
-      host?.addEventListener('focusin', play);
+      host?.addEventListener('focusin', onFocus);
       host?.addEventListener('focusout', pause);
       document.addEventListener('visibilitychange', onVis);
       return () => {
-        host?.removeEventListener('pointerenter', play);
+        io.disconnect();
+        host?.removeEventListener('pointerenter', onEnter);
         host?.removeEventListener('pointerleave', pause);
-        host?.removeEventListener('focusin', play);
+        host?.removeEventListener('focusin', onFocus);
         host?.removeEventListener('focusout', pause);
         document.removeEventListener('visibilitychange', onVis);
         pause();
@@ -113,6 +130,7 @@ export function Recording({
           aria-hidden="true"
           width={1280}
           height={800}
+          decoding="async"
           className="absolute inset-0 h-full w-full object-cover"
         />
       ) : null}
@@ -122,7 +140,7 @@ export function Recording({
         muted
         loop
         playsInline
-        preload={playMode === 'always' ? 'auto' : 'none'}
+        preload={playMode === 'always' ? 'auto' : playMode === 'viewport' ? 'metadata' : 'none'}
         aria-hidden="true"
         width={1280}
         height={800}

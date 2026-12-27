@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState, type MouseEvent } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { FileText, Mail, Moon, Sun } from 'lucide-react';
 import { useLang } from '@/context/LangContext';
 import { PROFILE } from '@/data/profile';
@@ -58,7 +58,37 @@ function WhatsAppIcon() {
 export function Footer() {
   const { pick } = useLang();
   const { openContact } = useContactModal();
+  const { pathname, hash } = useLocation();
   const [clock, setClock] = useState<LocalClockReading>(readPurwokertoClock);
+
+  const handleSamePageLink = (e: MouseEvent<HTMLAnchorElement>, to: string) => {
+    if (to === '/#work' && pathname === '/' && hash === '#work') {
+      e.preventDefault();
+      window.dispatchEvent(
+        new CustomEvent('app:smooth-scroll', { detail: { target: 'work', offset: -92 } }),
+      );
+      return;
+    }
+    if (to === '/#github' && pathname === '/' && hash === '#github') {
+      e.preventDefault();
+      window.dispatchEvent(
+        new CustomEvent('app:smooth-scroll', { detail: { target: 'github', offset: -92 } }),
+      );
+      return;
+    }
+    if (to === '/about' && pathname === '/about') {
+      e.preventDefault();
+      window.dispatchEvent(
+        new CustomEvent('app:smooth-scroll', { detail: { target: 'top', duration: 0.95 } }),
+      );
+    }
+  };
+
+  const handleBackToTop = () => {
+    window.dispatchEvent(
+      new CustomEvent('app:smooth-scroll', { detail: { target: 'top', duration: 0.95 } }),
+    );
+  };
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -184,6 +214,7 @@ export function Footer() {
               <li>
                 <Link
                   to="/#work"
+                  onClick={(e) => handleSamePageLink(e, '/#work')}
                   className="inline-flex items-center py-1 lg:py-0 hover:text-[#0077d4] touch-manipulation transition-colors"
                 >
                   {pick(PROFILE.nav.work)}
@@ -192,6 +223,7 @@ export function Footer() {
               <li>
                 <Link
                   to="/about"
+                  onClick={(e) => handleSamePageLink(e, '/about')}
                   className="inline-flex items-center py-1 lg:py-0 hover:text-[#0077d4] touch-manipulation transition-colors"
                 >
                   {pick(PROFILE.nav.about)}
@@ -200,6 +232,7 @@ export function Footer() {
               <li>
                 <Link
                   to="/#github"
+                  onClick={(e) => handleSamePageLink(e, '/#github')}
                   className="inline-flex items-center py-1 lg:py-0 hover:text-[#0077d4] touch-manipulation transition-colors"
                 >
                   GitHub
@@ -208,7 +241,7 @@ export function Footer() {
               <li>
                 <button
                   type="button"
-                  onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                  onClick={handleBackToTop}
                   className="inline-flex items-center py-1 lg:py-0 text-[var(--ink-muted)] hover:text-[var(--ink)] touch-manipulation transition-colors"
                 >
                   {pick({ en: 'Back to top', id: 'Ke atas' })}

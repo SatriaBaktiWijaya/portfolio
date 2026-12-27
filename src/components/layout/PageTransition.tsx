@@ -318,15 +318,21 @@ export function PageTransitionStage({ renderRoute }: PageTransitionStageProps) {
         });
       };
 
-      // flushSync commits normal document flow before synchronous window.scrollTo (zero jump frame)
+      // flushSync commits normal document flow before synchronous scroll handoff (zero jump frame)
       try {
         flushSync(commitSettle);
       } catch {
         commitSettle();
       }
 
-      window.scrollTo({ top: landingScrollY, behavior: 'auto' });
-      window.dispatchEvent(new Event('app:page-mounted'));
+      try {
+        window.scrollTo({ top: landingScrollY, behavior: 'instant' as ScrollBehavior });
+      } catch {
+        window.scrollTo(0, landingScrollY);
+      }
+      window.dispatchEvent(
+        new CustomEvent('app:page-mounted', { detail: { scrollY: landingScrollY } }),
+      );
     };
 
     const mountIncomingCard = async (): Promise<HTMLDivElement | null> => {

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, Copy, FileText, FolderKanban, Mail } from 'lucide-react';
 import { useLang } from '@/context/LangContext';
@@ -23,6 +23,7 @@ function ExperienceLogoTile({ logo, alt }: { logo: string; alt: string }) {
         width={28}
         height={28}
         loading="lazy"
+        decoding="async"
         className="h-full w-full object-contain"
       />
     </span>
@@ -141,21 +142,29 @@ function ExperienceCard({ item }: { item: ExperienceItem }) {
 }
 
 export function AboutPage() {
-  const { pick } = useLang();
+  const { lang, pick } = useLang();
   const { openContact } = useContactModal();
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   const handleCopyEmail = () => {
     void navigator.clipboard?.writeText(PROFILE.email).then(() => {
       setCopiedEmail(true);
-      window.setTimeout(() => setCopiedEmail(false), 1800);
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => {
+        setCopiedEmail(false);
+        copyTimerRef.current = null;
+      }, 1800);
     });
   };
 
-  const outsideItems = pick({
-    en: PROFILE.about.outsideBullets.en.join('\n'),
-    id: PROFILE.about.outsideBullets.id.join('\n'),
-  }).split('\n');
+  const outsideItems = PROFILE.about.outsideBullets[lang];
 
   return (
     <PageTransition>
