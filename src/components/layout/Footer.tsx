@@ -72,16 +72,16 @@ export function Footer() {
   return (
     <footer
       aria-label={pick({ en: 'Site footer', id: 'Footer situs' })}
-      className="relative overflow-hidden bg-white pt-12 sm:pt-16"
+      className="relative overflow-hidden bg-white pt-10 sm:pt-14 lg:pt-16"
     >
       {/* Top 3-Column Editorial Band (compact so entire footer fits gracefully within 100vh) */}
-      <div className="relative z-10 mx-auto max-w-[1200px] px-6 sm:px-10 pb-6 sm:pb-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="relative z-10 mx-auto max-w-[1200px] px-5 sm:px-10 pb-5 sm:pb-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
           {/* Column 1: Signature Serif Name + Magnetic Social Pills */}
           <div className="lg:col-span-6">
             <h2
               className="font-display italic font-normal leading-[0.98] tracking-[-0.02em] text-[var(--ink)]"
-              style={{ fontSize: 'clamp(2.5rem, 4.4vw, 3.65rem)' }}
+              style={{ fontSize: 'clamp(2.25rem, 4.4vw, 3.65rem)' }}
             >
               Satria
               <br />
@@ -90,7 +90,7 @@ export function Footer() {
 
             <ul
               aria-label={pick({ en: 'Elsewhere', id: 'Tautan lain' })}
-              className="mt-5 flex flex-wrap items-center gap-2"
+              className="mt-4 sm:mt-5 flex flex-wrap items-center gap-2"
             >
               <li>
                 <Magnet magnetStrength={6}>
@@ -98,7 +98,7 @@ export function Footer() {
                     href={PROFILE.linkedin}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#f3f5f8] px-2.5 text-xs font-medium text-[var(--ink)] hover:bg-[#e7ecf3] transition-colors"
+                    className="inline-flex min-h-[36px] sm:min-h-0 sm:h-8 items-center gap-1.5 rounded-lg bg-[#f3f5f8] px-3 sm:px-2.5 text-xs font-medium text-[var(--ink)] hover:bg-[#e7ecf3] active:scale-[0.97] touch-manipulation select-none transition-[background-color,transform]"
                   >
                     <LinkedInIcon />
                     <span>LinkedIn</span>
@@ -112,7 +112,7 @@ export function Footer() {
                     href={PROFILE.github}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#f3f5f8] px-2.5 text-xs font-medium text-[var(--ink)] hover:bg-[#e7ecf3] transition-colors"
+                    className="inline-flex min-h-[36px] sm:min-h-0 sm:h-8 items-center gap-1.5 rounded-lg bg-[#f3f5f8] px-3 sm:px-2.5 text-xs font-medium text-[var(--ink)] hover:bg-[#e7ecf3] active:scale-[0.97] touch-manipulation select-none transition-[background-color,transform]"
                   >
                     <GitHubIcon />
                     <span>GitHub</span>
@@ -126,7 +126,7 @@ export function Footer() {
                     href={PROFILE.whatsapp}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#f3f5f8] px-2.5 text-xs font-medium text-[var(--ink)] hover:bg-[#e7ecf3] transition-colors"
+                    className="inline-flex min-h-[36px] sm:min-h-0 sm:h-8 items-center gap-1.5 rounded-lg bg-[#f3f5f8] px-3 sm:px-2.5 text-xs font-medium text-[var(--ink)] hover:bg-[#e7ecf3] active:scale-[0.97] touch-manipulation select-none transition-[background-color,transform]"
                   >
                     <WhatsAppIcon />
                     <span>WhatsApp</span>
@@ -139,7 +139,7 @@ export function Footer() {
                   <button
                     type="button"
                     onClick={openContact}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#f3f5f8] px-2.5 text-xs font-medium text-[var(--ink)] hover:bg-[#e7ecf3] transition-colors"
+                    className="inline-flex min-h-[36px] sm:min-h-0 sm:h-8 items-center gap-1.5 rounded-lg bg-[#f3f5f8] px-3 sm:px-2.5 text-xs font-medium text-[var(--ink)] hover:bg-[#e7ecf3] active:scale-[0.97] touch-manipulation select-none transition-[background-color,transform]"
                   >
                     <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span>Email</span>
@@ -154,7 +154,7 @@ export function Footer() {
                       href={PROFILE.cvUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#f3f5f8] px-2.5 text-xs font-medium text-[var(--ink)] hover:bg-[#e7ecf3] transition-colors"
+                      className="inline-flex min-h-[36px] sm:min-h-0 sm:h-8 items-center gap-1.5 rounded-lg bg-[#f3f5f8] px-3 sm:px-2.5 text-xs font-medium text-[var(--ink)] hover:bg-[#e7ecf3] active:scale-[0.97] touch-manipulation select-none transition-[background-color,transform]"
                     >
                       <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <span>CV</span>
@@ -163,7 +163,7 @@ export function Footer() {
                 </li>
               )}
 
-              <li className="inline-flex h-8 items-center gap-1.5 pl-1.5 text-xs text-[var(--ink-muted)]">
+              <li className="inline-flex min-h-[32px] sm:h-8 items-center gap-1.5 pl-0.5 sm:pl-1.5 text-xs text-[var(--ink-muted)]">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
                 <span className="font-medium text-[var(--ink)]">
                   {pick({ en: 'Available', id: 'Tersedia' })}
@@ -175,24 +175,33 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Column 2: Clean Vertical Site Links */}
+          {/* Column 2: Clean Site Links (compact horizontal wrap on mobile, vertical stack on desktop) */}
           <nav
             aria-label={pick({ en: 'Footer navigation', id: 'Navigasi footer' })}
             className="lg:col-span-2 lg:pt-1"
           >
-            <ul className="space-y-2 text-[14px] font-medium text-[var(--ink)]">
+            <ul className="flex flex-wrap items-center gap-x-5 gap-y-1.5 lg:block lg:space-y-2 text-[14px] font-medium text-[var(--ink)]">
               <li>
-                <Link to="/#work" className="hover:text-[#0077d4] transition-colors">
+                <Link
+                  to="/#work"
+                  className="inline-flex items-center py-1 lg:py-0 hover:text-[#0077d4] touch-manipulation transition-colors"
+                >
                   {pick(PROFILE.nav.work)}
                 </Link>
               </li>
               <li>
-                <Link to="/about" className="hover:text-[#0077d4] transition-colors">
+                <Link
+                  to="/about"
+                  className="inline-flex items-center py-1 lg:py-0 hover:text-[#0077d4] touch-manipulation transition-colors"
+                >
                   {pick(PROFILE.nav.about)}
                 </Link>
               </li>
               <li>
-                <Link to="/#github" className="hover:text-[#0077d4] transition-colors">
+                <Link
+                  to="/#github"
+                  className="inline-flex items-center py-1 lg:py-0 hover:text-[#0077d4] touch-manipulation transition-colors"
+                >
                   GitHub
                 </Link>
               </li>
@@ -200,7 +209,7 @@ export function Footer() {
                 <button
                   type="button"
                   onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                  className="text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors"
+                  className="inline-flex items-center py-1 lg:py-0 text-[var(--ink-muted)] hover:text-[var(--ink)] touch-manipulation transition-colors"
                 >
                   {pick({ en: 'Back to top', id: 'Ke atas' })}
                 </button>
@@ -212,7 +221,7 @@ export function Footer() {
           <div className="lg:col-span-4 lg:pt-1 lg:flex lg:justify-end">
             <div
               aria-label={pick({ en: 'Local time in Purwokerto', id: 'Waktu lokal Purwokerto' })}
-              className="inline-flex items-center gap-3 rounded-full border border-[var(--line-faded)] bg-[#f6f8fb] px-3.5 py-2 text-[13px] font-medium text-[var(--ink)] tabular-nums"
+              className="inline-flex max-w-full flex-wrap items-center gap-x-2.5 gap-y-1 sm:gap-3 rounded-full border border-[var(--line-faded)] bg-[#f6f8fb] px-3.5 py-2 text-[13px] font-medium text-[var(--ink)] tabular-nums"
             >
               <span className="inline-flex items-center justify-center text-[#0077d4]" aria-hidden="true">
                 {clock.isDay ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}

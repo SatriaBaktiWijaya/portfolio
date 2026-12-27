@@ -19,7 +19,7 @@ function ToolTile({
 
   return (
     <div
-      className={`group/tile relative flex items-center gap-2.5 rounded-2xl border bg-white px-3 py-2.5 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+      className={`group/tile relative min-w-0 flex items-center gap-2 sm:gap-2.5 rounded-2xl border bg-white px-2.5 sm:px-3 py-2.5 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
         isAntigravity
           ? 'border-[#bce6ff] shadow-[0_2px_10px_rgba(0,153,255,0.08)] hover:-translate-y-1.5 hover:border-[#0099ff] hover:shadow-[0_14px_26px_rgba(0,153,255,0.16)]'
           : 'border-[var(--line-faded)] shadow-[0_1px_2px_rgba(11,13,16,0.03)] hover:-translate-y-0.5 hover:border-[#57c1ff] hover:shadow-[0_8px_18px_rgba(0,153,255,0.09)]'
@@ -70,9 +70,9 @@ export function SkillsToolkitSection() {
     : groups;
 
   return (
-    <section className="mt-16 sm:mt-20" aria-labelledby="skills-toolkit-heading">
+    <section className="mt-14 sm:mt-20" aria-labelledby="skills-toolkit-heading">
       {/* Header + Interactive Category Filter Pills */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5 sm:mb-6">
         <h2
           id="skills-toolkit-heading"
           className="font-display italic font-medium text-4xl sm:text-5xl leading-[1.05] tracking-tight text-[var(--ink)]"
@@ -83,7 +83,7 @@ export function SkillsToolkitSection() {
         <div
           role="tablist"
           aria-label={pick({ en: 'Filter skills by category', id: 'Filter keahlian' })}
-          className="inline-flex flex-wrap items-center gap-1 rounded-full border border-[var(--line-faded)] bg-[#f6f8fb] p-1 self-start md:self-auto"
+          className="flex max-w-full items-center gap-1 overflow-x-auto no-scrollbar rounded-full border border-[var(--line-faded)] bg-[#f6f8fb] p-1 self-start md:self-auto"
         >
           {[
             { id: 'all', label: pick({ en: 'All', id: 'Semua' }) },
@@ -97,7 +97,7 @@ export function SkillsToolkitSection() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setActiveFilter(tab.id)}
-                className={`relative rounded-full px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                className={`relative shrink-0 whitespace-nowrap rounded-full px-2.5 sm:px-3 min-h-[34px] sm:min-h-[32px] py-1.5 text-xs font-medium touch-manipulation select-none transition-colors cursor-pointer ${
                   active ? 'text-white' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
                 }`}
               >
@@ -117,32 +117,32 @@ export function SkillsToolkitSection() {
 
       {/* Symmetrical 2x2 Studio Bento Grid (or Full-Width Focus View when filtered) */}
       <div
-        className={`grid grid-cols-1 gap-5 ${
+        className={`grid grid-cols-1 gap-4 sm:gap-5 ${
           isSingleFocus ? '' : 'md:grid-cols-2'
         }`}
       >
         {visibleGroups.map((group, gIdx) => (
           <FadeContent key={group.id} delay={(gIdx % 2) * 0.08} y={20} className="h-full">
-            <SpotlightCard className="h-full rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-5 sm:p-6 transition-colors hover:border-[var(--line-strong)]">
+            <SpotlightCard className="h-full rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-4 sm:p-6 transition-colors hover:border-[var(--line-strong)]">
             <div>
               {/* Compact Category Bar */}
-              <div className="flex items-center justify-between gap-2 mb-4">
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex h-5 items-center justify-center rounded-md bg-[#e8f6ff] border border-[#bce6ff] px-1.5 text-[10px] font-semibold text-[#0077d4] tabular-nums">
+              <div className="flex items-center justify-between gap-2 mb-3.5 sm:mb-4">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="inline-flex h-5 shrink-0 items-center justify-center rounded-md bg-[#e8f6ff] border border-[#bce6ff] px-1.5 text-[10px] font-semibold text-[#0077d4] tabular-nums">
                     {group.index}
                   </span>
-                  <h3 className="text-sm font-semibold tracking-tight text-[var(--ink)]">
+                  <h3 className="truncate text-sm font-semibold tracking-tight text-[var(--ink)]">
                     {pick(group.group)}
                   </h3>
                 </div>
-                <span className="text-[11px] font-medium text-[var(--ink-faint)] tabular-nums">
+                <span className="text-[11px] font-medium text-[var(--ink-faint)] tabular-nums shrink-0">
                   {String(group.items.length).padStart(2, '0')}
                 </span>
               </div>
 
               {/* Tactile Elevated Tool Tiles */}
               <div
-                className={`grid gap-2.5 ${
+                className={`grid gap-2 sm:gap-2.5 ${
                   isSingleFocus
                     ? 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4'
                     : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-2 lg:grid-cols-3'

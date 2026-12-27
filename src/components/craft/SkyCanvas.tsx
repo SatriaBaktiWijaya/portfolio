@@ -125,13 +125,29 @@ function buildSkyGeometry(
   const dots: CloudDot[] = [];
   const freq = 2.4 / Math.max(width, 320);
 
-  // Compute organic clear zone around centered hero content (shrinks inward during dissolve)
+  // Compute organic clear zone around centered hero content (shrinks inward during dissolve).
+  // Narrow mobile viewports wrap the headline & subtitle tall, so use a softer superellipse
+  // with extra corner clearance so zero dither pixels intrude on multi-line mobile copy.
+  const isCompact = width < 640;
   const cx = clearBox ? clearBox.x + clearBox.w / 2 : width / 2;
   const cy = clearBox ? clearBox.y + clearBox.h / 2 : height / 2;
-  const baseRx = clearBox ? Math.max(clearBox.w / 2 + cell * 0.8, width * 0.22) : width * 0.25;
-  const baseRy = clearBox ? Math.max(clearBox.h / 2 + cell * 0.6, height * 0.18) : height * 0.2;
+  const baseRx = clearBox
+    ? isCompact
+      ? Math.max(clearBox.w / 2 + cell * 2.0, width * 0.48)
+      : Math.max(clearBox.w / 2 + cell * 1.4, width * 0.24)
+    : width * 0.25;
+  const baseRy = clearBox
+    ? isCompact
+      ? Math.max(clearBox.h / 2 + cell * 3.4, height * 0.28)
+      : Math.max(clearBox.h / 2 + cell * 2.5, height * 0.24)
+    : height * 0.2;
   const rx = Math.max(cell * 1.2, baseRx * clearScale);
   const ry = Math.max(cell * 1.2, baseRy * clearScale);
+  const clearNorm = (xPos: number, yPos: number) => {
+    const dx = Math.abs((xPos - cx) / rx);
+    const dy = Math.abs((yPos - cy) / ry);
+    return isCompact ? (dx ** 3.4 + dy ** 3.4) ** (1 / 3.4) : Math.hypot(dx, dy);
+  };
 
   for (let y = 0; y < height; y += cell) {
     for (let x = 0; x < width; x += cell) {
@@ -140,11 +156,10 @@ function buildSkyGeometry(
       const px = x + w / 2;
       const py = y + h / 2;
 
-      // Elliptical normalized distance from hero copy center, perturbed by noise for pixel-organic clearing
-      const jitter = (hash2d(Math.round(px / cell), Math.round(py / cell), seed + 19) - 0.5) * 0.28;
-      const dx = (px - cx) / rx;
-      const dy = (py - cy) / ry;
-      const ellipseDist = Math.hypot(dx, dy) + jitter;
+      // Normalized distance from hero copy center, perturbed by noise for pixel-organic clearing
+      const jitterAmp = isCompact ? 0.2 : 0.26;
+      const jitter = (hash2d(Math.round(px / cell), Math.round(py / cell), seed + 19) - 0.5) * jitterAmp;
+      const ellipseDist = clearNorm(px, py) + jitter;
 
       if (clearBox && ellipseDist < 1.0) {
         continue;
@@ -199,10 +214,8 @@ function buildSkyGeometry(
         const xPos = Math.round(baseX + col * dotStep);
         const yPos = Math.round(baseY - row * dotStep);
         if (xPos < 0 || xPos > width - dotSize || yPos < 0 || yPos > height - dotSize) continue;
-        if (clearBox) {
-          const dx = (xPos - cx) / rx;
-          const dy = (yPos - cy) / ry;
-          if (Math.hypot(dx, dy) < 1.05) continue;
+        if (clearBox && clearNorm(xPos, yPos) < 1.05) {
+          continue;
         }
         dots.push({ x: xPos, y: yPos, size: dotSize, order: 0.72 + rand() * 0.28 });
       }
@@ -226,9 +239,14 @@ export function SkyCanvas({
 }: SkyCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const puffsCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const mountTimeRef = useRef<number | null>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [clearBox, setClearBox] = useState<SkyClearBox | null>(null);
   const [inkRevision, setInkRevision] = useState(0);
+
+  if (mountTimeRef.current === null && typeof performance !== 'undefined') {
+    mountTimeRef.current = performance.now();
+  }
 
   // Watch data-ink attribute changes on <html> for instant theme repaint
   useEffect(() => {
@@ -242,37 +260,77 @@ export function SkyCanvas({
     return () => observer.disconnect();
   }, []);
 
-  // Measure canvas & optional clear target box
+  // Measure canvas & optional clear target box in unscaled CSS layout coordinates.
+  // Dividing by (scaleX, scaleY) keeps the white clear-zone dead-center even when
+  // HomePage mounts inside a scaled (0.8x) page-transition card, and re-measuring on
+  // `app:page-mounted` guarantees exact coordinates once scale returns to 1.0.
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
+    let rafId = 0;
+    let settleTimer = 0;
+
     const measure = () => {
       const w = canvas.clientWidth;
       const h = canvas.clientHeight;
+      if (w === 0 || h === 0) return;
+
       setSize((prev) => (prev.w === w && prev.h === h ? prev : { w, h }));
 
       if (clearTargetRef?.current) {
         const cRect = canvas.getBoundingClientRect();
         const tRect = clearTargetRef.current.getBoundingClientRect();
-        setClearBox({
-          x: tRect.left - cRect.left,
-          y: tRect.top - cRect.top,
-          w: tRect.width,
-          h: tRect.height,
-        });
+        const scaleX = cRect.width > 0 ? cRect.width / w : 1;
+        const scaleY = cRect.height > 0 ? cRect.height / h : 1;
+        const nextBox: SkyClearBox = {
+          x: (tRect.left - cRect.left) / scaleX,
+          y: (tRect.top - cRect.top) / scaleY,
+          w: tRect.width / scaleX,
+          h: tRect.height / scaleY,
+        };
+
+        setClearBox((prev) =>
+          prev &&
+          Math.abs(prev.x - nextBox.x) < 0.5 &&
+          Math.abs(prev.y - nextBox.y) < 0.5 &&
+          Math.abs(prev.w - nextBox.w) < 0.5 &&
+          Math.abs(prev.h - nextBox.h) < 0.5
+            ? prev
+            : nextBox,
+        );
       }
+    };
+
+    const schedulePostSettleMeasure = () => {
+      measure();
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        measure();
+      });
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(measure, 60);
     };
 
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(canvas);
     if (clearTargetRef?.current) ro.observe(clearTargetRef.current);
-    window.addEventListener('resize', measure);
+    window.addEventListener('resize', measure, { passive: true });
+    window.addEventListener('app:page-mounted', schedulePostSettleMeasure);
+
+    let fontsCancelled = false;
+    document.fonts?.ready.then(() => {
+      if (!fontsCancelled) measure();
+    });
 
     return () => {
+      fontsCancelled = true;
+      cancelAnimationFrame(rafId);
+      window.clearTimeout(settleTimer);
       ro.disconnect();
       window.removeEventListener('resize', measure);
+      window.removeEventListener('app:page-mounted', schedulePostSettleMeasure);
     };
   }, [clearTargetRef]);
 
@@ -336,7 +394,7 @@ export function SkyCanvas({
         ctx.fillStyle = toneStyles[t];
         ctx.fill(paths[t]);
       }
-      // Small pixel cloud puffs now render on their own seamless GPU-drifting layer (zero flicker!)
+      // Small pixel cloud puffs render on their own seamless GPU-drifting layer (zero flicker!)
     };
 
     const getSteppedDissolve = () => {
@@ -354,7 +412,8 @@ export function SkyCanvas({
       }
 
       if (puffsCanvasRef.current) {
-        puffsCanvasRef.current.style.opacity = dStep > 0.7 ? '0' : String(Math.max(0, 1 - dStep * 1.4).toFixed(2));
+        puffsCanvasRef.current.style.opacity =
+          dStep > 0.7 ? '0' : String(Math.max(0, 1 - dStep * 1.4).toFixed(2));
       }
       const clearScale = Math.max(0.22, 1 - dStep * 0.85);
       const geom = buildSkyGeometry(size.w, size.h, cell, seed, 0, clearBox, edgeOnly, clearScale);
@@ -376,21 +435,39 @@ export function SkyCanvas({
       return () => window.removeEventListener('scroll', onScroll);
     }
 
-    let isVisible = true;
-    const io = new IntersectionObserver(([entry]) => {
-      isVisible = entry.isIntersecting;
-      if (isVisible && !rafId) {
-        rafId = requestAnimationFrame(tick);
-      }
-    });
-    io.observe(canvas);
-
-    const startTime = performance.now();
-    let lastDraw = -Infinity;
-    let lastDissolve = -1;
-    let rafId = 0;
+    const startTime = mountTimeRef.current ?? performance.now();
     const frameInterval = 1000 / Math.max(1, fps); // Retro stepped pixel cloud cadence
     const speedPxPerSec = size.w / Math.max(drift, 1);
+
+    const renderAt = (now: number) => {
+      const dStep = getSteppedDissolve();
+      if (dStep >= 1) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (puffsCanvasRef.current) puffsCanvasRef.current.style.opacity = '0';
+        return dStep;
+      }
+
+      if (puffsCanvasRef.current) {
+        puffsCanvasRef.current.style.opacity =
+          dStep > 0.7 ? '0' : String(Math.max(0, 1 - dStep * 1.4).toFixed(2));
+      }
+
+      const elapsed = Math.max(0, now - startTime);
+      const rawProgress = revealMs > 0 ? Math.min(1, elapsed / revealMs) : 1;
+      const steppedProgress = rawProgress >= 1 ? 1 : Math.ceil(rawProgress * 6) / 6;
+      const shift = (elapsed / 1000) * speedPxPerSec;
+      const clearScale = Math.max(0.22, 1 - dStep * 0.85);
+
+      const geom = buildSkyGeometry(size.w, size.h, cell, seed, shift, clearBox, edgeOnly, clearScale);
+      drawFrame(geom, steppedProgress, 1 - dStep);
+      return dStep;
+    };
+
+    // Paint initial frame synchronously so Hero clouds are already crisp when rising in a transition
+    let lastDraw = performance.now();
+    let lastDissolve = renderAt(lastDraw);
+    let isVisible = true;
+    let rafId = 0;
 
     const tick = (now: number) => {
       rafId = 0;
@@ -402,27 +479,17 @@ export function SkyCanvas({
 
       if (!dissolveChanged && now - lastDraw < frameInterval) return;
       lastDraw = now;
-      lastDissolve = dStep;
-
-      if (dStep >= 1) {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        if (puffsCanvasRef.current) puffsCanvasRef.current.style.opacity = '0';
-        return;
-      }
-
-      if (puffsCanvasRef.current) {
-        puffsCanvasRef.current.style.opacity = dStep > 0.7 ? '0' : String(Math.max(0, 1 - dStep * 1.4).toFixed(2));
-      }
-
-      const elapsed = now - startTime;
-      const rawProgress = revealMs > 0 ? Math.min(1, elapsed / revealMs) : 1;
-      const steppedProgress = rawProgress >= 1 ? 1 : Math.ceil(rawProgress * 6) / 6;
-      const shift = (elapsed / 1000) * speedPxPerSec;
-      const clearScale = Math.max(0.22, 1 - dStep * 0.85);
-
-      const geom = buildSkyGeometry(size.w, size.h, cell, seed, shift, clearBox, edgeOnly, clearScale);
-      drawFrame(geom, steppedProgress, 1 - dStep);
+      lastDissolve = renderAt(now);
     };
+
+    const io = new IntersectionObserver(([entry]) => {
+      isVisible = entry.isIntersecting;
+      if (isVisible && !rafId) {
+        lastDraw = -Infinity;
+        rafId = requestAnimationFrame(tick);
+      }
+    });
+    io.observe(canvas);
 
     rafId = requestAnimationFrame(tick);
 
@@ -466,7 +533,10 @@ export function SkyCanvas({
   const glidePuffs = drift > 0 && !paused && !reducedMotionGlobal;
 
   return (
-    <div className={`relative h-full w-full overflow-hidden pointer-events-none ${className}`} aria-hidden="true">
+    <div
+      className={`relative h-full w-full overflow-hidden pointer-events-none ${className}`}
+      aria-hidden="true"
+    >
       <canvas
         ref={canvasRef}
         className="block h-full w-full pointer-events-none"

@@ -1,10 +1,10 @@
 import { useEffect } from 'react';
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
-import { AnimatePresence } from 'motion/react';
+import { BrowserRouter, Route, Routes, useLocation, type Location } from 'react-router-dom';
 import { LangProvider, useLang } from '@/context/LangContext';
 import { InkProvider } from '@/context/InkContext';
 import { ContactModalProvider } from '@/components/layout/ContactModal';
-import { PageTransitionProvider, usePageTransitionState } from '@/components/layout/PixelPageTransition';
+import { PageTransitionProvider } from '@/components/layout/PixelPageTransition';
+import { PageTransitionStage } from '@/components/layout/PageTransition';
 import { SmoothScroll } from '@/components/layout/SmoothScroll';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
@@ -45,29 +45,17 @@ function RouteDocumentTitle() {
   return null;
 }
 
-function AnimatedRoutes() {
-  const location = useLocation();
-
+function renderRouteCard(routeLocation: Location) {
   return (
-    <AnimatePresence mode="wait">
-      <Routes location={location} key={location.pathname}>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/work/:slug" element={<ProjectDetailPage />} />
-        <Route path="/about" element={<AboutPage />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
-    </AnimatePresence>
-  );
-}
-
-function FooterShell() {
-  const { transitioning } = usePageTransitionState();
-  return (
-    <div
-      className={`relative z-10 transition-opacity duration-200 ${
-        transitioning ? 'opacity-0 pointer-events-none' : 'opacity-100'
-      }`}
-    >
+    <div className="min-h-screen flex flex-col flex-1 bg-[var(--bg-page)]">
+      <main className="relative flex-1">
+        <Routes location={routeLocation}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/work/:slug" element={<ProjectDetailPage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </main>
       <Footer />
     </div>
   );
@@ -84,10 +72,7 @@ export function App() {
               <SmoothScroll />
               <div className="min-h-screen flex flex-col text-[var(--ink)]">
                 <Navbar />
-                <main className="relative z-10 flex-1">
-                  <AnimatedRoutes />
-                </main>
-                <FooterShell />
+                <PageTransitionStage renderRoute={renderRouteCard} />
                 <HighlighterBar />
               </div>
             </PageTransitionProvider>

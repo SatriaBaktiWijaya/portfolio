@@ -172,10 +172,12 @@ function CertificateDeckCard({
   };
 
   return (
-    <SpotlightCard className="group aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-5 sm:p-6 transition-colors hover:border-[var(--line-strong)]">
+    <SpotlightCard className="group aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-4 sm:p-6 transition-colors hover:border-[var(--line-strong)]">
       <div
         ref={cardRef}
-        onPointerEnter={() => setPaused(true)}
+        onPointerEnter={(e) => {
+          if (e.pointerType === 'mouse') setPaused(true);
+        }}
         onPointerLeave={() => setPaused(false)}
         onFocus={() => setPaused(true)}
         onBlur={(e) => {
@@ -190,12 +192,12 @@ function CertificateDeckCard({
         {pick(active.badge)}
       </span>
 
-      {/* Zoom trigger on hover */}
+      {/* Zoom trigger (always subtly visible on touch devices, hover-revealed on desktop) */}
       <button
         type="button"
         onClick={openLightbox}
         aria-label={pick({ en: 'Inspect certificate larger', id: 'Perbesar sertifikat' })}
-        className="absolute right-3.5 top-3.5 z-30 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-[var(--ink-muted)] border border-[var(--line-faded)] opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:text-[var(--ink)] transition-opacity shadow-xs"
+        className="absolute right-3 top-3 sm:right-3.5 sm:top-3.5 z-30 inline-flex h-9 w-9 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-white/92 text-[var(--ink-muted)] border border-[var(--line-faded)] opacity-85 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 hover:text-[var(--ink)] active:scale-95 touch-manipulation transition-[opacity,color,transform] shadow-xs"
       >
         <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
       </button>
@@ -209,7 +211,7 @@ function CertificateDeckCard({
             en: `Switch certificate (${frontIndex + 1} of ${count})`,
             id: `Ganti sertifikat (${frontIndex + 1} dari ${count})`,
           })}
-          className="relative w-[84%] aspect-[4/3] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus-ring)] rounded-xl"
+          className="relative w-[84%] aspect-[4/3] touch-manipulation select-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus-ring)] rounded-xl"
         >
           {layers.map(({ cert, offset }) => {
             const isFront = offset === 0;
@@ -299,14 +301,14 @@ function PhotoDeckCard({
   layers.sort((a, b) => b.offset - a.offset);
 
   return (
-    <SpotlightCard className="group aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-5 sm:p-6 transition-colors hover:border-[var(--line-strong)]">
+    <SpotlightCard className="group aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-4 sm:p-6 transition-colors hover:border-[var(--line-strong)]">
       <div className="flex h-full w-full flex-col items-center justify-between">
-      {/* Subtle zoom trigger on hover */}
+      {/* Subtle zoom trigger (visible on touch, hover-revealed on desktop) */}
       <button
         type="button"
         onClick={() => onInspect({ photos, index: frontIndex, caption })}
         aria-label={pick({ en: 'View photo larger', id: 'Perbesar foto' })}
-        className="absolute right-3.5 top-3.5 z-30 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-[var(--ink-muted)] border border-[var(--line-faded)] opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:text-[var(--ink)] transition-opacity shadow-xs"
+        className="absolute right-3 top-3 sm:right-3.5 sm:top-3.5 z-30 inline-flex h-9 w-9 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-white/92 text-[var(--ink-muted)] border border-[var(--line-faded)] opacity-85 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 hover:text-[var(--ink)] active:scale-95 touch-manipulation transition-[opacity,color,transform] shadow-xs"
       >
         <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
       </button>
@@ -324,7 +326,7 @@ function PhotoDeckCard({
                 })
               : pick({ en: 'Open photo', id: 'Buka foto' })
           }
-          className="relative w-[62%] h-[84%] max-w-[200px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus-ring)] rounded-[18px]"
+          className="relative w-[62%] h-[84%] max-w-[200px] touch-manipulation select-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus-ring)] rounded-[18px]"
         >
           {layers.map(({ photo, offset }) => {
             const isFront = offset === 0;
@@ -423,12 +425,12 @@ export function AboutBentoGrid() {
   return (
     <>
       <section aria-label={pick({ en: 'Life and snapshots', id: 'Galeri dan cerita singkat' })}>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
           {/* Card 1: Portrait + Azure Pixel Sky Backdrop + Postage Stamp + Tilted Sticky Note */}
           <FadeContent delay={0} y={20}>
-            <SpotlightCard className="aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-6 transition-colors hover:border-[var(--line-strong)]">
+            <SpotlightCard className="aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-5 sm:p-6 transition-colors hover:border-[var(--line-strong)]">
             <div className="flex h-full w-full items-center justify-center">
-              <TiltGlareCard maxTilt={3.2} className="w-[74%] aspect-square rounded-[20px]">
+              <TiltGlareCard maxTilt={3.2} className="w-[76%] sm:w-[74%] aspect-square rounded-[20px]">
                 <div className="relative h-full w-full rounded-[20px] bg-[#57c1ff] shadow-[0_10px_24px_rgba(0,153,255,0.16)] overflow-visible">
               {/* Crisp 4-color Azure pixel sky clouds behind transparent portrait cutout */}
               <div className="absolute inset-0 overflow-hidden rounded-[20px]" aria-hidden="true">
@@ -462,9 +464,9 @@ export function AboutBentoGrid() {
               {/* Pixel Azure postage stamp */}
               <PixelSkyStamp />
 
-              {/* Tilted warm sticky note overlapping bottom-left shoulder without covering face */}
-              <div className="absolute -bottom-6 -left-6 z-20 w-[52%] -rotate-[4deg] rounded-[4px] bg-[#fef1b3] px-3 py-2 shadow-[0_8px_20px_rgba(11,13,16,0.12)] border border-[#ead98a]/70">
-                <p className="font-display italic font-medium text-[14px] sm:text-[15px] leading-[1.18] text-[#2b2412]">
+              {/* Tilted warm sticky note overlapping bottom-left shoulder without covering face or clipping */}
+              <div className="absolute -bottom-4 -left-4 sm:-bottom-5 sm:-left-5 z-20 w-[58%] sm:w-[56%] max-w-[162px] -rotate-[4deg] rounded-[4px] bg-[#fef1b3] px-2.5 py-2 sm:px-3 sm:py-2 shadow-[0_8px_20px_rgba(11,13,16,0.12)] border border-[#ead98a]/70">
+                <p className="font-display italic font-medium text-[13px] sm:text-[14px] leading-[1.2] text-[#2b2412]">
                   {pick({
                     en: 'Builder, CS student & always down to ship ;)',
                     id: 'Web dev, mahasiswa RPL & siap nge-ship ;)',
@@ -541,13 +543,21 @@ export function AboutBentoGrid() {
 
           {/* Card 8: Knight Helmet Brand Mark Story */}
           <FadeContent delay={0.07} y={22}>
-            <SpotlightCard className="aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-6 transition-colors hover:border-[var(--line-strong)]">
-              <div
+            <SpotlightCard className="aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-5 sm:p-6 transition-colors hover:border-[var(--line-strong)]">
+              <button
+                type="button"
                 onPointerEnter={(e) => {
                   if (e.pointerType === 'mouse') setHelmetHovered(true);
                 }}
-                onPointerLeave={() => setHelmetHovered(false)}
-                className="flex h-full w-full flex-col items-center justify-between"
+                onPointerLeave={(e) => {
+                  if (e.pointerType === 'mouse') setHelmetHovered(false);
+                }}
+                onClick={() => setHelmetHovered((prev) => !prev)}
+                aria-label={pick({
+                  en: 'Toggle knight helmet mark pose',
+                  id: 'Ubah arah logo helm ksatria',
+                })}
+                className="flex h-full w-full flex-col items-center justify-between touch-manipulation select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] rounded-[18px]"
               >
                 <div className="flex-1 flex items-center justify-center">
                   <div className="text-[#0099ff]">
@@ -557,21 +567,21 @@ export function AboutBentoGrid() {
 
                 <p className="text-center text-xs text-[var(--ink-faint)]">
                   {pick({
-                    en: 'Knight mark · hover me',
-                    id: 'Logo ksatria · coba hover',
+                    en: 'Knight mark · hover or tap',
+                    id: 'Logo ksatria · hover / tap',
                   })}
                 </p>
-              </div>
+              </button>
             </SpotlightCard>
           </FadeContent>
 
           {/* Card 9: Quick Snapshot / Currently Card */}
           <FadeContent delay={0.14} y={22}>
-            <SpotlightCard className="aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-5 sm:p-6 transition-colors hover:border-[var(--line-strong)]">
+            <SpotlightCard className="aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-4 sm:p-5 lg:p-6 transition-colors hover:border-[var(--line-strong)]">
             <div className="flex h-full w-full flex-col items-center justify-center">
             <div className="w-full h-full rounded-[18px] bg-white border border-[var(--line-faded)] shadow-[0_8px_24px_rgba(11,13,16,0.05)] overflow-hidden flex flex-col justify-between">
               {/* Mini 4-color Azure pixel horizon bar */}
-              <div className="h-5 w-full overflow-hidden" aria-hidden="true">
+              <div className="h-4 sm:h-5 w-full overflow-hidden shrink-0" aria-hidden="true">
                 <svg
                   viewBox="0 0 120 10"
                   preserveAspectRatio="none"
@@ -587,13 +597,13 @@ export function AboutBentoGrid() {
                 </svg>
               </div>
 
-              <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between">
+              <div className="p-4 sm:p-3.5 md:p-4 lg:p-5 flex-1 flex flex-col justify-between min-h-0">
                 <div>
                   <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#0077d4]">
                     <span className="h-1.5 w-1.5 rounded-full bg-[#0099ff]" aria-hidden="true" />
                     {pick({ en: 'Right now', id: 'Saat ini' })}
                   </span>
-                  <dl className="mt-3 space-y-2.5 text-xs">
+                  <dl className="mt-2.5 space-y-2 sm:space-y-2.5 text-xs">
                     <div>
                       <dt className="text-[var(--ink-faint)]">
                         {pick({ en: 'Studying', id: 'Kuliah' })}
@@ -633,7 +643,7 @@ export function AboutBentoGrid() {
                 <button
                   type="button"
                   onClick={openContact}
-                  className="launch-arrow-group mt-3 inline-flex w-full min-h-[38px] items-center justify-between rounded-full bg-[#0b0d10] px-4 py-1.5 text-xs font-medium text-white hover:bg-neutral-800 transition-colors"
+                  className="launch-arrow-group mt-2.5 inline-flex w-full min-h-[42px] sm:min-h-[38px] items-center justify-between rounded-full bg-[#0b0d10] px-4 py-1.5 text-xs font-medium text-white hover:bg-neutral-800 active:scale-[0.98] touch-manipulation select-none transition-[background-color,transform]"
                 >
                   <span>{pick({ en: 'Say hi', id: 'Sapa saya' })}</span>
                   <LaunchArrow className="h-3.5 w-3.5" />
@@ -663,7 +673,7 @@ export function AboutBentoGrid() {
               type="button"
               onClick={() => setLightbox(null)}
               aria-label={pick({ en: 'Close preview', id: 'Tutup pratinjau' })}
-              className="absolute right-4 top-4 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full bg-black/65 text-white hover:bg-black/85 transition-colors"
+              className="absolute right-4 top-4 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full bg-black/65 text-white hover:bg-black/85 active:scale-95 touch-manipulation transition-[background-color,transform]"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -672,7 +682,7 @@ export function AboutBentoGrid() {
               <img
                 src={activePhoto.src}
                 alt={pick(activePhoto.alt)}
-                className="max-h-[74vh] w-full object-contain"
+                className="max-h-[70dvh] w-full object-contain"
               />
 
               {lightbox.photos.length > 1 && (
@@ -690,7 +700,7 @@ export function AboutBentoGrid() {
                       )
                     }
                     aria-label={pick({ en: 'Previous photo', id: 'Foto sebelumnya' })}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80 transition-colors"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80 active:scale-95 touch-manipulation transition-[background-color,transform]"
                   >
                     <ChevronLeft className="h-5 w-5" aria-hidden="true" />
                   </button>
@@ -702,7 +712,7 @@ export function AboutBentoGrid() {
                       )
                     }
                     aria-label={pick({ en: 'Next photo', id: 'Foto berikutnya' })}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80 transition-colors"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80 active:scale-95 touch-manipulation transition-[background-color,transform]"
                   >
                     <ChevronRight className="h-5 w-5" aria-hidden="true" />
                   </button>

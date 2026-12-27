@@ -26,25 +26,25 @@ export function HomePage() {
       <SkyKingdomTransition />
 
       {/* Selected Work Showcase: Clean pure-white margins so 16:10 project cards keep 100% focus */}
-      <section id="work" data-biome="castle" className="relative scroll-mt-24 w-full bg-[var(--bg-page)] pt-2 sm:pt-4 lg:pt-6">
-        <div className="mx-auto w-full max-w-[1380px] px-6 sm:px-10 lg:px-14">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
-            <h2 className="font-display italic font-medium text-6xl leading-[1.02] tracking-tight text-[var(--ink)]">
+      <section id="work" data-biome="castle" className="relative scroll-mt-24 overflow-x-clip w-full bg-[var(--bg-page)] pt-2 sm:pt-4 lg:pt-6">
+        <div className="mx-auto w-full max-w-[1380px] px-4 sm:px-10 lg:px-14">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5 mb-4 sm:mb-5">
+            <h2 className="font-display italic font-medium text-[2.65rem] sm:text-5xl lg:text-6xl leading-[1.02] tracking-tight text-[var(--ink)]">
               <BlurText text={pick({ en: 'Selected Work', id: 'Karya Pilihan' })} />
             </h2>
-            <span className="text-xs font-medium tracking-wider text-[var(--ink-faint)] tabular-nums">
+            <span className="text-xs font-medium tracking-wider text-[var(--ink-faint)] tabular-nums shrink-0">
               {String(PROJECTS.length).padStart(2, '0')} {pick({ en: 'PROJECTS', id: 'PROYEK' })}
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
             {PROJECTS.map((project) => (
               <TiltGlareCard key={project.slug} className="rounded-[20px]">
                 <Link
                   to={`/work/${project.slug}`}
                   data-project-slug={project.slug}
                   data-perch="card"
-                  className="work-card group relative block overflow-hidden rounded-[20px] border border-black/8 aspect-[16/10] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                  className="work-card group relative block overflow-hidden rounded-[20px] border border-black/8 aspect-[16/10] touch-manipulation active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                   style={{ backgroundColor: project.accentTint }}
                 >
                 {/* Uncropped 16:10 Video Surface matching exact 1600x1000 render ratio */}
@@ -85,7 +85,7 @@ export function HomePage() {
                 {/* Hover Scrim + Staggered Motion Overlay Inside Card (always legible on touch screens) */}
                 <div
                   aria-hidden="true"
-                  className="work-card-scrim pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-black/80 via-black/26 to-transparent"
+                  className="work-card-scrim pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-black/85 via-black/35 to-transparent"
                 />
 
                 <span
@@ -95,7 +95,7 @@ export function HomePage() {
                   <ArrowUpRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 </span>
 
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 p-4 sm:p-6">
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 p-3.5 sm:p-6">
                   <div className="work-card-reveal work-card-reveal-1 flex flex-wrap gap-1 sm:gap-1.5">
                     {project.cardTags.map((tag) => (
                       <span
@@ -106,10 +106,10 @@ export function HomePage() {
                       </span>
                     ))}
                   </div>
-                  <h3 className="work-card-reveal work-card-reveal-2 mt-2 sm:mt-2.5 text-lg sm:text-2xl font-semibold leading-[1.15] tracking-[-0.02em] text-white">
+                  <h3 className="work-card-reveal work-card-reveal-2 mt-1.5 sm:mt-2.5 text-[17px] sm:text-2xl font-semibold leading-[1.15] tracking-[-0.02em] text-white">
                     {pick(project.cardHeadline)}
                   </h3>
-                  <p className="work-card-reveal work-card-reveal-3 mt-0.5 sm:mt-1 text-[11px] sm:text-xs text-white/85">
+                  <p className="work-card-reveal work-card-reveal-3 mt-0.5 sm:mt-1 text-xs text-white/85 line-clamp-1">
                     {pick(project.cardSubline)}
                   </p>
                 </div>
@@ -125,7 +125,7 @@ export function HomePage() {
         id="github"
         data-biome="camp"
         aria-label={pick({ en: 'GitHub commits and contributions', id: 'Commit dan kontribusi GitHub' })}
-        className="relative scroll-mt-24 overflow-x-clip w-full bg-[var(--bg-page)] pt-14 sm:pt-18 lg:pt-20 pb-2 sm:pb-4"
+        className="relative scroll-mt-24 overflow-x-clip w-full bg-[var(--bg-page)] pt-12 sm:pt-18 lg:pt-20 pb-2 sm:pb-4"
       >
         <div className="mx-auto max-w-[1360px] px-4 sm:px-8">
           <GitHubActivityCard />

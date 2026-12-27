@@ -83,7 +83,7 @@ export function Navbar() {
   const rightFolded = isScrolling && !rightHovered && !reducedMotion;
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 pointer-events-none px-4 sm:px-8 pt-4 sm:pt-6">
+    <header className="fixed inset-x-0 top-0 z-[60] pointer-events-none px-4 sm:px-8 pt-4 sm:pt-6">
       <div className="mx-auto max-w-[1360px] flex items-center justify-between gap-3">
         {/* Left floating white pill navigation: folds smoothly into just the Knight Helmet circle on scroll */}
         <nav

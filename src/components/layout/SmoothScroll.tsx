@@ -126,15 +126,22 @@ export function SmoothScroll() {
     return true;
   };
 
-  // Run immediately when the incoming route mounts after AnimatePresence mode="wait"
+  // Pause Lenis during page transition so wheel momentum cannot bleed across cards;
+  // resume and synchronize immediately when the incoming page settles at scale(1).
   useEffect(() => {
     let rafA = 0;
     let rafB = 0;
 
+    const onTransitionStart = () => {
+      cancelAnimationFrame(rafA);
+      cancelAnimationFrame(rafB);
+      lenisRef.current?.stop();
+    };
+
     const onPageMounted = () => {
       cancelAnimationFrame(rafA);
       cancelAnimationFrame(rafB);
-      // Apply immediately on mount, then re-verify one frame later after layout/images settle
+      lenisRef.current?.start();
       applyScrollPosition(true);
       rafA = requestAnimationFrame(() => {
         lenisRef.current?.resize();
@@ -145,10 +152,12 @@ export function SmoothScroll() {
       });
     };
 
+    window.addEventListener('app:transition-start', onTransitionStart);
     window.addEventListener('app:page-mounted', onPageMounted);
     return () => {
       cancelAnimationFrame(rafA);
       cancelAnimationFrame(rafB);
+      window.removeEventListener('app:transition-start', onTransitionStart);
       window.removeEventListener('app:page-mounted', onPageMounted);
     };
   }, []);
@@ -169,8 +178,8 @@ export function SmoothScroll() {
       routeChanged,
     };
 
-    // If pathname changed, wait for app:page-mounted from PageTransition so we don't
-    // jump the outgoing page during its 220ms exit animation.
+    // If pathname changed, wait for app:page-mounted from PageTransitionStage so we don't
+    // disturb the outgoing page during the dual-card pixel-frame transition.
     if (routeChanged) return;
 
     const rafId = requestAnimationFrame(() => {

@@ -58,10 +58,10 @@ function ExperienceCard({ item }: { item: ExperienceItem }) {
   const isInternal = item.href?.startsWith('/');
 
   const inner = item.roles && item.roles.length > 0 ? (
-    <div className="flex items-start gap-3.5 w-full">
+    <div className="flex items-start gap-3 sm:gap-3.5 w-full">
       <ExperienceLogoTile logo={item.logo} alt={item.logoAlt} />
       <div className="min-w-0 flex-1">
-        <div className="flex items-baseline justify-between gap-2">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
           <p className="truncate text-sm font-semibold text-[var(--ink)]">{item.org}</p>
           <span className="shrink-0 text-[11px] font-medium text-[#0077d4] bg-[#e8f6ff] border border-[#bce6ff] rounded-full px-2 py-0.5">
             {pick({ en: `${item.roles.length} roles`, id: `${item.roles.length} peran` })}
@@ -78,9 +78,9 @@ function ExperienceCard({ item }: { item: ExperienceItem }) {
                   idx === 0 ? 'bg-[#0099ff] ring-2 ring-[#bce6ff]' : 'bg-slate-300'
                 }`}
               />
-              <div className="flex items-baseline justify-between gap-2">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
                 <p className="text-[13px] font-medium text-[var(--ink)]">{pick(step.role)}</p>
-                <span className="shrink-0 text-xs font-medium text-[var(--ink-faint)]">
+                <span className="shrink-0 text-xs font-medium text-[var(--ink-faint)] tabular-nums">
                   {pick(step.period)}
                 </span>
               </div>
@@ -93,16 +93,16 @@ function ExperienceCard({ item }: { item: ExperienceItem }) {
       </div>
     </div>
   ) : (
-    <div className="flex items-start gap-3.5 w-full">
+    <div className="flex items-start gap-3 sm:gap-3.5 w-full">
       <ExperienceLogoTile logo={item.logo} alt={item.logoAlt} />
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">
-          <p className="text-sm leading-snug">
+          <p className="min-w-0 text-sm leading-snug">
             <span className="font-semibold text-[var(--ink)]">{item.org}</span>
             {item.role && <span className="text-[var(--ink-faint)]"> / {pick(item.role)}</span>}
           </p>
           {item.period && (
-            <span className="shrink-0 text-xs font-medium text-[var(--ink-faint)] pt-0.5">
+            <span className="shrink-0 text-xs font-medium text-[var(--ink-faint)] pt-0.5 tabular-nums">
               {pick(item.period)}
             </span>
           )}
@@ -160,52 +160,48 @@ export function AboutPage() {
   return (
     <PageTransition>
       <ClickSpark sparkColor="#0099ff" sparkCount={8} sparkRadius={20}>
-        <div className="mx-auto max-w-[1120px] px-4 sm:px-8 pt-28 sm:pt-32 pb-20 sm:pb-24">
+        <div className="overflow-x-clip mx-auto max-w-[1120px] px-4 sm:px-8 pt-24 sm:pt-32 pb-16 sm:pb-24">
           {/* Section 1: Friendly Bio (Left) + Scannable Experience Cards with Official Logos (Right) */}
-          <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          {/* Rendered immediately visible (opacity: 1) so the rising /about card is crisp during page transitions */}
+          <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-start">
             {/* Left: Friendly Intro */}
             <div className="lg:col-span-6 lg:sticky lg:top-28">
               <h1
                 className="font-display italic font-medium leading-[1.06] tracking-tight text-[var(--ink)]"
-                style={{ fontSize: 'clamp(2.35rem, 4.3vw, 3.35rem)' }}
+                style={{ fontSize: 'clamp(2.2rem, 4.3vw, 3.35rem)' }}
               >
-                <BlurText text={pick(PROFILE.about.title)} />
+                {pick(PROFILE.about.title)}
               </h1>
 
-              <FadeContent delay={0.08} y={14}>
-                <p className="mt-5 text-[15px] sm:text-base leading-relaxed text-[var(--ink-muted)] max-w-[46ch]">
-                  {pick(PROFILE.about.introLead)}
-                </p>
-              </FadeContent>
+              <p className="mt-4 sm:mt-5 text-[15px] sm:text-base leading-relaxed text-[var(--ink-muted)] max-w-[46ch]">
+                {pick(PROFILE.about.introLead)}
+              </p>
 
-              <FadeContent delay={0.14} y={14}>
-                <div className="mt-5">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-faint)]">
-                    {pick(PROFILE.about.outsideTitle)}
-                  </p>
-                  <ul className="mt-2 space-y-1.5 text-sm sm:text-[15px] text-[var(--ink-muted)]">
-                    {outsideItems.map((line) => (
-                      <li key={line} className="flex items-start gap-2.5">
-                        <span
-                          aria-hidden="true"
-                          className="mt-[8px] h-1.5 w-1.5 shrink-0 rounded-[2px] bg-[#0099ff]"
-                        />
-                        <span>{line}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </FadeContent>
+              <div className="mt-5">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-faint)]">
+                  {pick(PROFILE.about.outsideTitle)}
+                </p>
+                <ul className="mt-2 space-y-1.5 text-sm sm:text-[15px] text-[var(--ink-muted)]">
+                  {outsideItems.map((line) => (
+                    <li key={line} className="flex items-start gap-2.5">
+                      <span
+                        aria-hidden="true"
+                        className="mt-[8px] h-1.5 w-1.5 shrink-0 rounded-[2px] bg-[#0099ff]"
+                      />
+                      <span>{line}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
 
               {/* Clean Square Icon Action Bar */}
-              <FadeContent delay={0.2} y={14}>
-                <div className="mt-6 flex flex-wrap items-center gap-2.5">
+              <div className="mt-6 flex flex-wrap items-center gap-2 sm:gap-2.5">
                   <Magnet magnetStrength={6}>
                     <button
                       type="button"
                       onClick={handleCopyEmail}
                       title={pick({ en: 'Copy email address', id: 'Salin alamat email' })}
-                      className="inline-flex h-10 items-center gap-2 rounded-xl border border-[var(--line-faded)] bg-[#f6f8fb] px-3.5 text-xs font-medium text-[var(--ink)] hover:border-[var(--line-strong)] hover:bg-white transition-colors"
+                      className="inline-flex h-10 items-center gap-2 rounded-xl border border-[var(--line-faded)] bg-[#f6f8fb] px-3.5 text-xs font-medium text-[var(--ink)] hover:border-[var(--line-strong)] hover:bg-white active:scale-[0.97] touch-manipulation select-none transition-[border-color,background-color,transform]"
                     >
                       {copiedEmail ? (
                         <>
@@ -230,7 +226,7 @@ export function AboutPage() {
                       rel="noreferrer"
                       aria-label="WhatsApp"
                       title={`WhatsApp · ${PROFILE.whatsappDisplay}`}
-                      className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--line-faded)] bg-[#f6f8fb] text-[var(--ink-muted)] hover:border-emerald-400/70 hover:bg-white hover:text-emerald-600 transition-colors"
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--line-faded)] bg-[#f6f8fb] text-[var(--ink-muted)] hover:border-emerald-400/70 hover:bg-white hover:text-emerald-600 active:scale-[0.97] touch-manipulation select-none transition-[border-color,background-color,color,transform]"
                     >
                       <WhatsAppGlyph />
                     </a>
@@ -241,7 +237,7 @@ export function AboutPage() {
                       href={`mailto:${PROFILE.email}`}
                       aria-label={pick({ en: 'Send email', id: 'Kirim email' })}
                       title={PROFILE.email}
-                      className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--line-faded)] bg-[#f6f8fb] text-[var(--ink-muted)] hover:border-[var(--line-strong)] hover:bg-white hover:text-[var(--ink)] transition-colors"
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--line-faded)] bg-[#f6f8fb] text-[var(--ink-muted)] hover:border-[var(--line-strong)] hover:bg-white hover:text-[var(--ink)] active:scale-[0.97] touch-manipulation select-none transition-[border-color,background-color,color,transform]"
                     >
                       <Mail className="h-[17px] w-[17px]" aria-hidden="true" />
                     </a>
@@ -254,7 +250,7 @@ export function AboutPage() {
                       rel="noreferrer"
                       aria-label="LinkedIn"
                       title="LinkedIn · Satria Bakti Wijaya"
-                      className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--line-faded)] bg-[#f6f8fb] text-[var(--ink-muted)] hover:border-[var(--line-strong)] hover:bg-white hover:text-[#0a66c2] transition-colors"
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--line-faded)] bg-[#f6f8fb] text-[var(--ink-muted)] hover:border-[var(--line-strong)] hover:bg-white hover:text-[#0a66c2] active:scale-[0.97] touch-manipulation select-none transition-[border-color,background-color,color,transform]"
                     >
                       <LinkedInGlyph />
                     </a>
@@ -267,7 +263,7 @@ export function AboutPage() {
                       rel="noreferrer"
                       aria-label="GitHub"
                       title="github.com/SatriaBaktiWijaya"
-                      className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--line-faded)] bg-[#f6f8fb] text-[var(--ink-muted)] hover:border-[var(--line-strong)] hover:bg-white hover:text-[var(--ink)] transition-colors"
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--line-faded)] bg-[#f6f8fb] text-[var(--ink-muted)] hover:border-[var(--line-strong)] hover:bg-white hover:text-[var(--ink)] active:scale-[0.97] touch-manipulation select-none transition-[border-color,background-color,color,transform]"
                     >
                       <GitHubGlyph />
                     </a>
@@ -279,7 +275,7 @@ export function AboutPage() {
                         href={PROFILE.cvUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[var(--line-faded)] bg-[#f6f8fb] px-3.5 text-xs font-medium text-[var(--ink-muted)] hover:border-[var(--line-strong)] hover:bg-white hover:text-[var(--ink)] transition-colors"
+                        className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[var(--line-faded)] bg-[#f6f8fb] px-3.5 text-xs font-medium text-[var(--ink-muted)] hover:border-[var(--line-strong)] hover:bg-white hover:text-[var(--ink)] active:scale-[0.97] touch-manipulation select-none transition-[border-color,background-color,color,transform]"
                       >
                         <FileText className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>CV</span>
@@ -292,35 +288,30 @@ export function AboutPage() {
                       to="/#work"
                       aria-label={pick({ en: 'Browse selected work', id: 'Lihat karya pilihan' })}
                       title={pick({ en: 'Selected Work', id: 'Karya Pilihan' })}
-                      className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[var(--line-faded)] bg-[#f6f8fb] px-3.5 text-xs font-medium text-[var(--ink-muted)] hover:border-[var(--line-strong)] hover:bg-white hover:text-[var(--ink)] transition-colors"
+                      className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[var(--line-faded)] bg-[#f6f8fb] px-3.5 text-xs font-medium text-[var(--ink-muted)] hover:border-[var(--line-strong)] hover:bg-white hover:text-[var(--ink)] active:scale-[0.97] touch-manipulation select-none transition-[border-color,background-color,color,transform]"
                     >
                       <FolderKanban className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>{pick({ en: 'See work', id: 'Lihat karya' })}</span>
                     </Link>
                   </Magnet>
-                </div>
-              </FadeContent>
+              </div>
             </div>
 
-            {/* Right: Immediately Scannable Experience List with Official Logos + Scroll Cascade */}
+            {/* Right: Immediately Scannable Experience List with Official Logos */}
             <div className="lg:col-span-6">
-              <FadeContent y={12} blur={false}>
-                <div className="flex items-center justify-between mb-3.5">
-                  <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-faint)]">
-                    {pick({ en: 'Experience & Journey', id: 'Pengalaman & Perjalanan' })}
-                  </h2>
-                  <span className="text-xs text-[var(--ink-faint)] tabular-nums">
-                    {String(PROFILE.about.experience.length).padStart(2, '0')}
-                  </span>
-                </div>
-              </FadeContent>
+              <div className="flex items-center justify-between mb-3.5">
+                <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-faint)]">
+                  {pick({ en: 'Experience & Journey', id: 'Pengalaman & Perjalanan' })}
+                </h2>
+                <span className="text-xs text-[var(--ink-faint)] tabular-nums">
+                  {String(PROFILE.about.experience.length).padStart(2, '0')}
+                </span>
+              </div>
 
               <ul className="space-y-2.5">
-                {PROFILE.about.experience.map((item, idx) => (
+                {PROFILE.about.experience.map((item) => (
                   <li key={item.id}>
-                    <FadeContent delay={idx * 0.06} y={16}>
-                      <ExperienceCard item={item} />
-                    </FadeContent>
+                    <ExperienceCard item={item} />
                   </li>
                 ))}
               </ul>
@@ -337,7 +328,7 @@ export function AboutPage() {
 
           {/* Section 4: Friendly Bottom CTA */}
           <FadeContent y={22}>
-            <SpotlightCard className="mt-14 sm:mt-16 rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-6 sm:p-8">
+            <SpotlightCard className="mt-12 sm:mt-16 rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-5 sm:p-8">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
                 <div>
                   <h2 className="font-display italic font-medium text-3xl sm:text-4xl text-[var(--ink)] leading-tight">
@@ -349,11 +340,11 @@ export function AboutPage() {
                     {pick(PROFILE.availability)}
                   </p>
                 </div>
-                <Magnet magnetStrength={5} className="shrink-0">
+                <Magnet magnetStrength={5} className="w-full sm:w-auto shrink-0">
                   <button
                     type="button"
                     onClick={openContact}
-                    className="launch-arrow-group inline-flex min-h-[44px] items-center justify-center gap-2.5 rounded-full bg-[#0b0d10] px-5 py-2.5 text-sm font-medium text-white hover:bg-neutral-800 transition-colors shrink-0"
+                    className="launch-arrow-group inline-flex w-full sm:w-auto min-h-[44px] items-center justify-center gap-2.5 rounded-full bg-[#0b0d10] px-5 py-2.5 text-sm font-medium text-white hover:bg-neutral-800 active:scale-[0.98] touch-manipulation select-none transition-[background-color,transform] shrink-0"
                   >
                     <span>{pick(PROFILE.nav.cta)}</span>
                     <LaunchArrow className="h-4 w-4" />

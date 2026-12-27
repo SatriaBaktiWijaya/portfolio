@@ -24,6 +24,70 @@ interface RectBox {
   h: number;
 }
 
+interface HeroBirdSpec {
+  id: string;
+  width: number;
+  height: number;
+  color: string;
+  opacityClass: string;
+  top: string;
+  restLeft: string;
+  glideDuration: string;
+  glideDelay: string;
+  bobDuration: string;
+  bobDelay: string;
+  flapDuration: string;
+  flapDelay: string;
+}
+
+const HERO_BIRDS: readonly HeroBirdSpec[] = [
+  {
+    id: 'lead',
+    width: 15,
+    height: 12,
+    color: 'var(--sky-deep)',
+    opacityClass: 'opacity-75',
+    top: '10px',
+    restLeft: '16%',
+    glideDuration: '44s',
+    glideDelay: '-8s',
+    bobDuration: '4.6s',
+    bobDelay: '0s',
+    flapDuration: '1.05s',
+    flapDelay: '0s',
+  },
+  {
+    id: 'wingmate',
+    width: 10,
+    height: 8,
+    color: 'var(--sky-mid)',
+    opacityClass: 'opacity-65',
+    top: '30px',
+    restLeft: '23%',
+    glideDuration: '48s',
+    glideDelay: '-12.5s',
+    bobDuration: '5.3s',
+    bobDelay: '-1.4s',
+    flapDuration: '0.94s',
+    flapDelay: '-0.38s',
+  },
+  {
+    id: 'scout',
+    width: 15,
+    height: 12,
+    color: 'var(--sky-mid)',
+    opacityClass: 'opacity-60',
+    top: '18px',
+    restLeft: '76%',
+    glideDuration: '54s',
+    glideDelay: '-40s',
+    bobDuration: '5.8s',
+    bobDelay: '-2.6s',
+    flapDuration: '1.16s',
+    flapDelay: '-0.62s',
+  },
+];
+
 export function ScrollHero() {
   const { lang, pick } = useLang();
 
@@ -33,6 +97,7 @@ export function ScrollHero() {
   const h1BoxRef = useRef<HTMLHeadingElement | null>(null);
   const slotRef = useRef<HTMLSpanElement | null>(null);
   const portraitLayerRef = useRef<HTMLDivElement | null>(null);
+  const birdsLayerRef = useRef<HTMLDivElement | null>(null);
   const mindBloomRef = useRef<MindBloomHandle | null>(null);
 
   const beforeWordRefs = useRef<Array<HTMLSpanElement | null>>([]);
@@ -71,11 +136,18 @@ export function ScrollHero() {
     if (reducedMotion) {
       skyDissolveRef.current = 0;
       portraitRevealRef.current = 1;
+      if (birdsLayerRef.current) {
+        birdsLayerRef.current.style.opacity = '1';
+      }
       setPortraitVisible(true);
       return;
     }
 
+    let disposed = false;
     let rafId = 0;
+    let postMountRafA = 0;
+    let postMountRafB = 0;
+    let postMountTimer = 0;
     let boxesCache: { center: RectBox; slot: RectBox } | null = null;
 
     const measureBoxes = (): { center: RectBox; slot: RectBox } | null => {
@@ -84,23 +156,36 @@ export function ScrollHero() {
       const slot = slotRef.current;
       if (!sticky || !h1 || !slot) return null;
 
+      const layoutW = sticky.offsetWidth;
+      const layoutH = sticky.offsetHeight;
+      if (layoutW <= 0 || layoutH <= 0) return null;
+
       const sRect = sticky.getBoundingClientRect();
       const hRect = h1.getBoundingClientRect();
       const slRect = slot.getBoundingClientRect();
+      if (sRect.width <= 0 || sRect.height <= 0) return null;
 
-      const centerSize = sRect.width < 640 ? 176 : 224;
+      // Normalize by active CSS transform scale so measurements stay accurate
+      // even if queried transiently during a scaled route transition frame.
+      const scaleX = sRect.width / layoutW;
+      const scaleY = sRect.height / layoutH;
+
+      const centerSize = layoutW < 640 ? 176 : 224;
+      const hRelTop = (hRect.top - sRect.top) / scaleY;
+      const hRelHeight = hRect.height / scaleY;
+
       const center: RectBox = {
-        x: (sRect.width - centerSize) / 2,
-        y: hRect.top - sRect.top + (hRect.height - centerSize) / 2,
+        x: (layoutW - centerSize) / 2,
+        y: hRelTop + (hRelHeight - centerSize) / 2,
         w: centerSize,
         h: centerSize,
       };
 
       const slotBox: RectBox = {
-        x: slRect.left - sRect.left,
-        y: slRect.top - sRect.top,
-        w: slRect.width,
-        h: slRect.height,
+        x: (slRect.left - sRect.left) / scaleX,
+        y: (slRect.top - sRect.top) / scaleY,
+        w: slRect.width / scaleX,
+        h: slRect.height / scaleY,
       };
 
       return { center, slot: slotBox };
@@ -117,7 +202,11 @@ export function ScrollHero() {
       const p = clamp01(-rect.top / maxScroll);
 
       // 1. Sky radial dissolve (0 -> 1 across p in [0.01, 0.44]) + Freefall mind layer
-      skyDissolveRef.current = clamp01((p - 0.01) / 0.43);
+      const skyDissolve = clamp01((p - 0.01) / 0.43);
+      skyDissolveRef.current = skyDissolve;
+      if (birdsLayerRef.current) {
+        birdsLayerRef.current.style.opacity = String(clamp01(1 - skyDissolve * 1.45).toFixed(3));
+      }
       mindBloomRef.current?.updateScroll(p);
 
       // 2. Before headline staggered word exit (p in [0.03, 0.34])
@@ -181,24 +270,64 @@ export function ScrollHero() {
       scheduleUpdate();
     };
 
+    const handlePageMounted = () => {
+      cancelAnimationFrame(postMountRafA);
+      cancelAnimationFrame(postMountRafB);
+      window.clearTimeout(postMountTimer);
+
+      boxesCache = null;
+      applyProgress();
+
+      // Re-measure after PageTransition releases fixed staging & resets transform: none
+      postMountRafA = requestAnimationFrame(() => {
+        if (disposed) return;
+        boxesCache = null;
+        applyProgress();
+        postMountRafB = requestAnimationFrame(() => {
+          if (disposed) return;
+          boxesCache = null;
+          applyProgress();
+        });
+      });
+
+      postMountTimer = window.setTimeout(() => {
+        if (disposed) return;
+        boxesCache = null;
+        applyProgress();
+      }, 120);
+    };
+
     // Wait a tick for fonts/layout, then measure and sync initial frame
     const initTimer = window.setTimeout(() => {
+      if (disposed) return;
       boxesCache = measureBoxes();
       applyProgress();
     }, 30);
 
+    document.fonts?.ready?.then(() => {
+      if (disposed) return;
+      boxesCache = null;
+      scheduleUpdate();
+    });
+
     window.addEventListener('scroll', scheduleUpdate, { passive: true });
     window.addEventListener('resize', handleResize);
+    window.addEventListener('app:page-mounted', handlePageMounted);
 
     const ro = new ResizeObserver(handleResize);
     if (stickyRef.current) ro.observe(stickyRef.current);
     if (h1BoxRef.current) ro.observe(h1BoxRef.current);
 
     return () => {
+      disposed = true;
       window.clearTimeout(initTimer);
+      window.clearTimeout(postMountTimer);
       cancelAnimationFrame(rafId);
+      cancelAnimationFrame(postMountRafA);
+      cancelAnimationFrame(postMountRafB);
       window.removeEventListener('scroll', scheduleUpdate);
       window.removeEventListener('resize', handleResize);
+      window.removeEventListener('app:page-mounted', handlePageMounted);
       ro.disconnect();
     };
   }, [
@@ -239,50 +368,73 @@ export function ScrollHero() {
         {/* Freefall Mind-Bloom Layer (present from start, rises past you as you scroll) */}
         <MindBloomLayer ref={mindBloomRef} active={mindOpen} reducedMotion={reducedMotion} />
 
-        {/* Calm minimalist Castle-style pixel silhouette birds resting quietly in the upper sky */}
+        {/* Calm minimalist Castle-style pixel V-silhouette birds gliding smoothly across the upper sky */}
         <div
+          ref={birdsLayerRef}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-[15%] sm:top-[16%] z-[6] mx-auto max-w-[1100px] px-8"
+          className="pointer-events-none absolute inset-x-0 top-[13%] sm:top-[14%] h-20 z-[6] overflow-hidden"
         >
-          <svg
-            viewBox="0 0 5 3"
-            width={15}
-            height={9}
-            shapeRendering="crispEdges"
-            className="absolute left-[14%] top-0 opacity-75"
-          >
-            <rect x="0" y="0" width="1" height="1" fill="var(--sky-deep)" />
-            <rect x="1" y="1" width="1" height="1" fill="var(--sky-deep)" />
-            <rect x="2" y="2" width="1" height="1" fill="var(--sky-deep)" />
-            <rect x="3" y="1" width="1" height="1" fill="var(--sky-deep)" />
-            <rect x="4" y="0" width="1" height="1" fill="var(--sky-deep)" />
-          </svg>
-          <svg
-            viewBox="0 0 5 3"
-            width={12}
-            height={7}
-            shapeRendering="crispEdges"
-            className="absolute left-[18.5%] top-3 opacity-60"
-          >
-            <rect x="0" y="0" width="1" height="1" fill="var(--sky-mid)" />
-            <rect x="1" y="1" width="1" height="1" fill="var(--sky-mid)" />
-            <rect x="2" y="2" width="1" height="1" fill="var(--sky-mid)" />
-            <rect x="3" y="1" width="1" height="1" fill="var(--sky-mid)" />
-            <rect x="4" y="0" width="1" height="1" fill="var(--sky-mid)" />
-          </svg>
-          <svg
-            viewBox="0 0 5 3"
-            width={15}
-            height={9}
-            shapeRendering="crispEdges"
-            className="hidden sm:block absolute right-[16%] top-2 opacity-65"
-          >
-            <rect x="0" y="0" width="1" height="1" fill="var(--sky-mid)" />
-            <rect x="1" y="1" width="1" height="1" fill="var(--sky-mid)" />
-            <rect x="2" y="2" width="1" height="1" fill="var(--sky-mid)" />
-            <rect x="3" y="1" width="1" height="1" fill="var(--sky-mid)" />
-            <rect x="4" y="0" width="1" height="1" fill="var(--sky-mid)" />
-          </svg>
+          {HERO_BIRDS.map((bird) => (
+            <div
+              key={bird.id}
+              className={reducedMotion ? 'absolute' : 'hero-bird-glide absolute left-0'}
+              style={
+                reducedMotion
+                  ? { top: bird.top, left: bird.restLeft }
+                  : {
+                      top: bird.top,
+                      animationDuration: bird.glideDuration,
+                      animationDelay: bird.glideDelay,
+                    }
+              }
+            >
+              <div
+                className={reducedMotion ? undefined : 'hero-bird-bob'}
+                style={
+                  reducedMotion
+                    ? undefined
+                    : { animationDuration: bird.bobDuration, animationDelay: bird.bobDelay }
+                }
+              >
+                <svg
+                  viewBox="0 0 5 4"
+                  width={bird.width}
+                  height={bird.height}
+                  shapeRendering="crispEdges"
+                  className={bird.opacityClass}
+                >
+                  <rect x="2" y="2" width="1" height="1" fill={bird.color} />
+                  <g
+                    className={reducedMotion ? undefined : 'hero-bird-wings-up'}
+                    style={
+                      reducedMotion
+                        ? undefined
+                        : { animationDuration: bird.flapDuration, animationDelay: bird.flapDelay }
+                    }
+                  >
+                    <rect x="0" y="0" width="1" height="1" fill={bird.color} />
+                    <rect x="1" y="1" width="1" height="1" fill={bird.color} />
+                    <rect x="3" y="1" width="1" height="1" fill={bird.color} />
+                    <rect x="4" y="0" width="1" height="1" fill={bird.color} />
+                  </g>
+                  {!reducedMotion && (
+                    <g
+                      className="hero-bird-wings-down"
+                      style={{
+                        animationDuration: bird.flapDuration,
+                        animationDelay: bird.flapDelay,
+                      }}
+                    >
+                      <rect x="1" y="2" width="1" height="1" fill={bird.color} />
+                      <rect x="3" y="2" width="1" height="1" fill={bird.color} />
+                      <rect x="0" y="3" width="1" height="1" fill={bird.color} />
+                      <rect x="4" y="3" width="1" height="1" fill={bird.color} />
+                    </g>
+                  )}
+                </svg>
+              </div>
+            </div>
+          ))}
         </div>
 
         {/* Morphing Floating ASCII Portrait Layer (Frame 3 center -> Frame 5 inline dock) */}

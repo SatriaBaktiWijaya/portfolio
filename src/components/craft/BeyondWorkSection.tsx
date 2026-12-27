@@ -104,15 +104,15 @@ function BeyondMistTransition() {
       ctx.clearRect(0, 0, w, h);
 
       const pal = readSkyPalette();
-      // Keep top ~18% pure white for crisp headline & seamless join with #github,
-      // then build aerial sky density organically downward into ForestHorizonTransition.
+      // Keep the upper ~58% pure white so the centered heading, paragraph, and CTA
+      // sit with crisp contrast on both desktop and mobile, then build ordered Bayer
+      // sky density organically down into ForestHorizonTransition's solid --sky-pale.
       const bands: ReadonlyArray<{ start: number; end: number; ratio: number; alpha: number }> = [
-        { start: 0.14, end: 0.30, ratio: 0.125, alpha: 0.28 },
-        { start: 0.30, end: 0.46, ratio: 0.25, alpha: 0.42 },
-        { start: 0.46, end: 0.62, ratio: 0.375, alpha: 0.62 },
-        { start: 0.62, end: 0.75, ratio: 0.5, alpha: 0.82 },
-        { start: 0.75, end: 0.86, ratio: 0.75, alpha: 0.95 },
-        { start: 0.86, end: 1.0, ratio: 1.0, alpha: 1.0 },
+        { start: 0.58, end: 0.67, ratio: 0.125, alpha: 0.42 },
+        { start: 0.67, end: 0.76, ratio: 0.25, alpha: 0.62 },
+        { start: 0.76, end: 0.84, ratio: 0.5, alpha: 0.82 },
+        { start: 0.84, end: 0.91, ratio: 0.75, alpha: 0.95 },
+        { start: 0.91, end: 1.0, ratio: 1.0, alpha: 1.0 },
       ];
 
       for (const b of bands) {
@@ -222,7 +222,13 @@ export function BeyondWorkSection() {
       stageW = stage.clientWidth || 1000;
       stageH = stage.clientHeight || 720;
       const isDesktop = stageW >= 768;
-      const baseCardScale = isDesktop ? (stageW < 1024 ? 0.82 : 1) : 0.62;
+      const baseCardScale = isDesktop
+        ? stageW < 1024
+          ? 0.82
+          : 1
+        : stageW < 420
+          ? 0.54
+          : 0.6;
       for (let i = 0; i < CARD_COUNT; i++) {
         const el = cardRefs.current[i];
         if (!el) continue;
@@ -237,12 +243,13 @@ export function BeyondWorkSection() {
       const h = stageH;
       const isDesktop = w >= 768;
 
-      // Orbit geometry: surrounds centered copy on desktop; compact horizontal 3D ring on mobile
+      // Orbit geometry: surrounds upper-center copy on desktop with clean vertical clearance
+      // below the "More about me" CTA button; compact horizontal 3D ring on mobile
       const cx = w / 2;
-      const cy = isDesktop ? h * 0.5 : h * 0.52;
-      const rx = isDesktop ? Math.min(w * 0.41, 495) : w * 0.39;
-      const ry = isDesktop ? h * 0.3 : h * 0.22;
-      const baseCardScale = isDesktop ? (w < 1024 ? 0.82 : 1) : 0.62;
+      const cy = isDesktop ? h * 0.585 : h * 0.49;
+      const rx = isDesktop ? Math.min(w * 0.41, 495) : w * 0.36;
+      const ry = isDesktop ? h * 0.24 : h * 0.2;
+      const baseCardScale = isDesktop ? (w < 1024 ? 0.82 : 1) : w < 420 ? 0.54 : 0.6;
 
       // Update orbit angle (drag -> target glide -> smooth momentum -> calm idle drift)
       if (!dragRef.current.active) {
@@ -346,13 +353,13 @@ export function BeyondWorkSection() {
           parallaxY -
           boost * 10;
 
-        // Back half sits cleanly behind center copy (z=15); front half sweeps above (z=17..28)
+        // Back half sits behind copy (z=2..10); front half sweeps cleanly below CTA (z=17..24)
         const z =
           boost > 0.35
             ? 29
             : depth < 0.46
               ? Math.round(2 + depth * 18)
-              : Math.round(17 + (depth - 0.46) * 20);
+              : Math.round(17 + (depth - 0.46) * 13);
 
         // Soft atmospheric depth-of-field via opacity & scale (composite-only, zero blur repaint)
         const baseOpacity =
@@ -430,7 +437,7 @@ export function BeyondWorkSection() {
 
   const handleStagePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const stage = stageRef.current;
-    if (stage) {
+    if (stage && e.pointerType === 'mouse') {
       const rect = stage.getBoundingClientRect();
       const nx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
       const ny = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
@@ -440,7 +447,7 @@ export function BeyondWorkSection() {
 
     // Detect pointer hovering over the "More about me" CTA zone even when a front card sweeps across it
     const ctaEl = ctaWrapRef.current;
-    if (ctaEl && !dragRef.current.active) {
+    if (ctaEl && e.pointerType === 'mouse' && !dragRef.current.active) {
       const cr = ctaEl.getBoundingClientRect();
       const pad = 16;
       const overCta =
@@ -534,22 +541,28 @@ export function BeyondWorkSection() {
       <BeyondMistTransition />
 
       <div className="relative z-10 mx-auto w-full max-w-[1320px] px-4 sm:px-8">
-        <div className="relative flex flex-col items-center md:justify-center md:min-h-[550px] lg:min-h-[590px]">
-        {/* Centered Editorial Copy + Inline Brand-Badge Hyperlinks (z-15: above back arc, clear of front arc) */}
-        <div className="pointer-events-none relative z-[15] mx-auto max-w-[500px] text-center md:-mt-10 lg:-mt-14 px-4 py-3">
+        <div className="relative flex flex-col items-center md:justify-start md:pt-6 lg:pt-8 md:min-h-[640px] lg:min-h-[690px]">
+        {/* Centered Editorial Copy + Inline Brand-Badge Hyperlinks (z-26: always clearly visible & clickable above orbit arc) */}
+        <div className="pointer-events-none relative z-[26] mx-auto max-w-[500px] text-center px-2 sm:px-4 py-3">
+          {/* Organic pure-white radial clear-zone guaranteeing effortless text readability over orbiting back cards & sky mist */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-x-10 -top-8 -bottom-4 sm:-inset-x-20 sm:-top-10 sm:-bottom-4 -z-10"
+            style={{
+              background:
+                'radial-gradient(ellipse 50% 50% at 50% 48%, rgba(255,255,255,0.98) 48%, rgba(255,255,255,0.84) 72%, rgba(255,255,255,0) 100%)',
+            }}
+          />
+
           <h2
             className="font-display italic font-medium leading-[0.98] tracking-[-0.025em] text-[var(--ink)] flex flex-col items-center"
-            style={{ fontSize: 'clamp(3.25rem, 6.8vw, 5.5rem)' }}
+            style={{ fontSize: 'clamp(2.85rem, 6.8vw, 5.5rem)' }}
           >
-            <span className="inline-block border-b border-[var(--ink)]/75 pb-0.5">
-              {pick({ en: 'Beyond', id: 'Di luar' })}
-            </span>
-            <span className="inline-block border-b border-[var(--ink)]/75 pb-1">
-              {pick({ en: 'work', id: 'proyek' })}
-            </span>
+            <span>{pick({ en: 'Beyond', id: 'Di luar' })}</span>
+            <span>{pick({ en: 'work', id: 'proyek' })}</span>
           </h2>
 
-          <p className="mt-6 text-base leading-[1.8] text-[var(--ink-muted)] text-pretty">
+          <p className="mt-4 sm:mt-5 text-[15px] sm:text-base leading-[1.75] sm:leading-[1.8] text-[var(--ink-muted)] text-pretty">
             {lang === 'id' ? (
               <>
                 Selalu bergerak, jarang diam. Aktif sebagai Co-Lead di{' '}
@@ -572,7 +585,8 @@ export function BeyondWorkSection() {
           {/* Unified CTA Pill (text + arrow are ONE single interactive link; hovering parts front cards & launches arrow) */}
           <div
             ref={ctaWrapRef}
-            onPointerEnter={() => {
+            onPointerEnter={(e) => {
+              if (e.pointerType !== 'mouse') return;
               ctaHoveredRef.current = true;
               hoveredIdxRef.current = -1;
             }}
@@ -588,12 +602,12 @@ export function BeyondWorkSection() {
                 ctaHoveredRef.current = false;
               }
             }}
-            className="pointer-events-auto mt-7 inline-flex"
+            className="pointer-events-auto mt-5 sm:mt-6 inline-flex"
           >
             <Magnet magnetStrength={4.5}>
               <Link
                 to="/about"
-                className="launch-arrow-group group inline-flex h-[46px] items-center rounded-full bg-[#0b0d10] pl-5 pr-[4px] text-base font-medium text-white shadow-[0_6px_18px_rgba(11,13,16,0.14)] transition-colors hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                className="launch-arrow-group group inline-flex h-[46px] items-center rounded-full bg-[#0b0d10] pl-5 pr-[4px] text-[15px] sm:text-base font-medium text-white shadow-[0_6px_18px_rgba(11,13,16,0.14)] transition-[background-color,transform] duration-150 hover:bg-neutral-800 active:scale-[0.98] touch-manipulation select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
               >
                 <span>{pick({ en: 'More about me', id: 'Lebih tentang saya' })}</span>
                 <span
@@ -615,7 +629,7 @@ export function BeyondWorkSection() {
           onPointerUp={handleStagePointerUp}
           onPointerCancel={handleStagePointerUp}
           onPointerLeave={handleStagePointerLeave}
-          className={`relative mt-4 h-[270px] w-full md:mt-0 md:h-auto md:absolute md:inset-0 select-none touch-pan-y ${
+          className={`relative mt-5 mb-2 h-[256px] sm:h-[276px] w-full md:mt-0 md:mb-0 md:h-auto md:absolute md:inset-0 select-none touch-pan-y ${
             dragging ? 'cursor-grabbing' : 'cursor-grab'
           }`}
         >
@@ -628,10 +642,10 @@ export function BeyondWorkSection() {
               type="button"
               data-perch="card"
               data-snow-card="true"
-              onMouseEnter={() => {
-                hoveredIdxRef.current = index;
+              onPointerEnter={(e) => {
+                if (e.pointerType === 'mouse') hoveredIdxRef.current = index;
               }}
-              onMouseLeave={() => {
+              onPointerLeave={() => {
                 if (hoveredIdxRef.current === index) hoveredIdxRef.current = -1;
               }}
               onFocus={() => {
@@ -642,7 +656,7 @@ export function BeyondWorkSection() {
               }}
               onClick={() => handleCardClick(index)}
               aria-label={`${slot.tag}: ${pick(slot.caption)}`}
-              className="group absolute left-0 top-0 overflow-hidden rounded-[22px] sm:rounded-[24px] border border-black/10 text-left shadow-[0_8px_18px_rgba(11,13,16,0.1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sky-deep)] will-change-transform"
+              className="group absolute left-0 top-0 overflow-hidden rounded-[20px] sm:rounded-[24px] border border-black/10 text-left shadow-[0_8px_18px_rgba(11,13,16,0.1)] touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sky-deep)] will-change-transform"
               style={{ background: slot.tint }}
             >
               {slot.src ? (
@@ -723,9 +737,9 @@ export function BeyondWorkSection() {
             <div
               className={`relative w-full overflow-hidden ${
                 selectedSlot.video
-                  ? 'aspect-[9/16] max-h-[68vh] bg-black'
+                  ? 'aspect-[9/16] max-h-[62dvh] bg-black'
                   : selectedSlot.height > selectedSlot.width
-                    ? 'aspect-[3/4] max-h-[66vh]'
+                    ? 'aspect-[3/4] max-h-[60dvh]'
                     : 'aspect-[4/3]'
               }`}
               style={{ background: selectedSlot.video ? '#0b0d10' : selectedSlot.tint }}
@@ -767,18 +781,18 @@ export function BeyondWorkSection() {
                 type="button"
                 onClick={() => setSelectedIdx(null)}
                 aria-label={pick({ en: 'Close preview', id: 'Tutup pratinjau' })}
-                className="absolute top-4 right-4 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-[#0b0d10] shadow-md hover:bg-white transition-colors"
+                className="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-[#0b0d10] shadow-md hover:bg-white active:scale-95 touch-manipulation transition-[background-color,transform]"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 
-            <div className="flex items-center justify-between gap-4 p-5 sm:p-6">
+            <div className="flex items-center justify-between gap-3 sm:gap-4 p-4 sm:p-6">
               <div className="min-w-0">
                 <span className="text-xs uppercase tracking-wider text-[var(--ink-faint)] tabular-nums">
                   {selectedSlot.label} / {String(CARD_COUNT).padStart(2, '0')} · {selectedSlot.tag}
                 </span>
-                <p className="mt-1 text-base text-[var(--ink)] leading-relaxed">
+                <p className="mt-1 text-sm sm:text-base text-[var(--ink)] leading-relaxed">
                   {pick(selectedSlot.caption)}
                 </p>
               </div>
@@ -790,7 +804,7 @@ export function BeyondWorkSection() {
                     setSelectedIdx((selectedIdx - 1 + CARD_COUNT) % CARD_COUNT)
                   }
                   aria-label={pick({ en: 'Previous photo', id: 'Foto sebelumnya' })}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--line-strong)] bg-white text-[var(--ink)] hover:bg-[var(--bg-subtle)] transition-colors"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--line-strong)] bg-white text-[var(--ink)] hover:bg-[var(--bg-subtle)] active:scale-95 touch-manipulation transition-[background-color,transform]"
                 >
                   <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -798,7 +812,7 @@ export function BeyondWorkSection() {
                   type="button"
                   onClick={() => setSelectedIdx((selectedIdx + 1) % CARD_COUNT)}
                   aria-label={pick({ en: 'Next photo', id: 'Foto berikutnya' })}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--line-strong)] bg-white text-[var(--ink)] hover:bg-[var(--bg-subtle)] transition-colors"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--line-strong)] bg-white text-[var(--ink)] hover:bg-[var(--bg-subtle)] active:scale-95 touch-manipulation transition-[background-color,transform]"
                 >
                   <ChevronRight className="h-4 w-4" aria-hidden="true" />
                 </button>

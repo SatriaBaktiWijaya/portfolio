@@ -620,3 +620,122 @@
   background-color: #bce6ff;
   color: #0b0d10;
 }
+
+/* Hero Upper Sky: Calm gliding Castle-style pixel V-silhouette birds */
+@keyframes hero-bird-glide {
+  0% {
+    transform: translate3d(-48px, 0, 0);
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  95% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(calc(100vw + 48px), 0, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes hero-bird-bob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -3px, 0);
+  }
+}
+
+@keyframes hero-bird-flap-up {
+  0% {
+    opacity: 1;
+  }
+  56% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes hero-bird-flap-down {
+  0% {
+    opacity: 0;
+  }
+  56% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.hero-bird-glide {
+  animation: hero-bird-glide 46s linear infinite;
+  will-change: transform, opacity;
+}
+
+.hero-bird-bob {
+  animation: hero-bird-bob 4.8s ease-in-out infinite;
+}
+
+.hero-bird-wings-up {
+  opacity: 1;
+  animation: hero-bird-flap-up 1.05s steps(1, end) infinite;
+}
+
+.hero-bird-wings-down {
+  opacity: 0;
+  animation: hero-bird-flap-down 1.05s steps(1, end) infinite;
+}
+
+/* How I Build: Scroll-linked inline Azure highlight phrase with multi-line clone wrapping */
+.how-hl {
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  background-image: linear-gradient(90deg, #e2f4ff 0%, #e2f4ff 100%);
+  background-repeat: no-repeat;
+  background-position: left center;
+  transition: box-shadow 200ms ease;
+}
+
+.how-hl-icon {
+  transition: transform 280ms var(--ease-out-expo);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .how-hl:hover {
+    background-image: linear-gradient(90deg, #cdeaff 0%, #cdeaff 100%);
+    box-shadow: inset 0 0 0 1px rgba(87, 193, 255, 0.85);
+  }
+
+  .how-hl:hover .how-hl-icon-tilt {
+    transform: translate3d(0, -1px, 0) scale(1.1) rotate(-6deg);
+  }
+
+  .how-hl:hover .how-hl-icon-spin {
+    transform: rotate(180deg) scale(1.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-bird-glide,
+  .hero-bird-bob,
+  .hero-bird-wings-up,
+  .hero-bird-wings-down {
+    animation: none;
+  }
+
+  .how-hl,
+  .how-hl-icon {
+    transition: none;
+  }
+
+  .how-hl:hover .how-hl-icon-tilt,
+  .how-hl:hover .how-hl-icon-spin {
+    transform: none;
+  }
+}
