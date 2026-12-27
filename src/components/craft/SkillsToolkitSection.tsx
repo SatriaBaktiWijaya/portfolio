@@ -5,6 +5,7 @@ import { PROFILE, type ToolkitItem } from '@/data/profile';
 import { TechIcon } from '@/components/craft/TechIcon';
 import { SpotlightCard } from '@/components/reactbits/SpotlightCard';
 import { BlurText } from '@/components/reactbits/BlurText';
+import { FadeContent } from '@/components/reactbits/FadeContent';
 
 function ToolTile({
   item,
@@ -120,11 +121,9 @@ export function SkillsToolkitSection() {
           isSingleFocus ? '' : 'md:grid-cols-2'
         }`}
       >
-        {visibleGroups.map((group) => (
-          <SpotlightCard
-            key={group.id}
-            className="rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-5 sm:p-6 transition-colors hover:border-[var(--line-strong)]"
-          >
+        {visibleGroups.map((group, gIdx) => (
+          <FadeContent key={group.id} delay={(gIdx % 2) * 0.08} y={20} className="h-full">
+            <SpotlightCard className="h-full rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-5 sm:p-6 transition-colors hover:border-[var(--line-strong)]">
             <div>
               {/* Compact Category Bar */}
               <div className="flex items-center justify-between gap-2 mb-4">
@@ -158,7 +157,8 @@ export function SkillsToolkitSection() {
                 ))}
               </div>
             </div>
-          </SpotlightCard>
+            </SpotlightCard>
+          </FadeContent>
         ))}
       </div>
     </section>

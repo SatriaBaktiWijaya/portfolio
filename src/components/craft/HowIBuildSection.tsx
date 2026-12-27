@@ -61,7 +61,7 @@ export function HowIBuildSection() {
     <section
       id="craft"
       data-biome="sea"
-      className="relative scroll-mt-24 w-full bg-[var(--bg-page)] pt-8 sm:pt-12 lg:pt-14 pb-8 sm:pb-12"
+      className="relative scroll-mt-24 w-full bg-[var(--bg-page)] pt-1 sm:pt-3 lg:pt-4 pb-16 sm:pb-20 lg:pb-24"
     >
       <div className="relative z-10 mx-auto max-w-[920px] px-5 sm:px-8">
         <h2 className="font-display italic font-medium text-5xl sm:text-6xl leading-[1.02] tracking-tight text-[var(--ink)]">

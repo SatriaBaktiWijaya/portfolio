@@ -4,6 +4,7 @@ import { AnimatePresence } from 'motion/react';
 import { LangProvider, useLang } from '@/context/LangContext';
 import { InkProvider } from '@/context/InkContext';
 import { ContactModalProvider } from '@/components/layout/ContactModal';
+import { PageTransitionProvider, usePageTransitionState } from '@/components/layout/PixelPageTransition';
 import { SmoothScroll } from '@/components/layout/SmoothScroll';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
@@ -59,22 +60,37 @@ function AnimatedRoutes() {
   );
 }
 
+function FooterShell() {
+  const { transitioning } = usePageTransitionState();
+  return (
+    <div
+      className={`relative z-10 transition-opacity duration-200 ${
+        transitioning ? 'opacity-0 pointer-events-none' : 'opacity-100'
+      }`}
+    >
+      <Footer />
+    </div>
+  );
+}
+
 export function App() {
   return (
     <BrowserRouter>
       <LangProvider>
         <InkProvider>
           <ContactModalProvider>
-            <RouteDocumentTitle />
-            <SmoothScroll />
-            <div className="min-h-screen flex flex-col bg-[var(--bg-page)] text-[var(--ink)]">
-              <Navbar />
-              <main className="flex-1">
-                <AnimatedRoutes />
-              </main>
-              <Footer />
-              <HighlighterBar />
-            </div>
+            <PageTransitionProvider>
+              <RouteDocumentTitle />
+              <SmoothScroll />
+              <div className="min-h-screen flex flex-col text-[var(--ink)]">
+                <Navbar />
+                <main className="relative z-10 flex-1">
+                  <AnimatedRoutes />
+                </main>
+                <FooterShell />
+                <HighlighterBar />
+              </div>
+            </PageTransitionProvider>
           </ContactModalProvider>
         </InkProvider>
       </LangProvider>

@@ -6,6 +6,7 @@ import { SatriaKnightMark } from '@/components/craft/SatriaKnightMark';
 import { LaunchArrow } from '@/components/craft/LaunchArrow';
 import { SpotlightCard } from '@/components/reactbits/SpotlightCard';
 import { TiltGlareCard } from '@/components/reactbits/TiltGlareCard';
+import { FadeContent } from '@/components/reactbits/FadeContent';
 import {
   ImpactNumbersCard,
   MiniVinylPlayerCard,
@@ -424,7 +425,8 @@ export function AboutBentoGrid() {
       <section aria-label={pick({ en: 'Life and snapshots', id: 'Galeri dan cerita singkat' })}>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
           {/* Card 1: Portrait + Azure Pixel Sky Backdrop + Postage Stamp + Tilted Sticky Note */}
-          <SpotlightCard className="aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-6 transition-colors hover:border-[var(--line-strong)]">
+          <FadeContent delay={0} y={20}>
+            <SpotlightCard className="aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-6 transition-colors hover:border-[var(--line-strong)]">
             <div className="flex h-full w-full items-center justify-center">
               <TiltGlareCard maxTilt={3.2} className="w-[74%] aspect-square rounded-[20px]">
                 <div className="relative h-full w-full rounded-[20px] bg-[#57c1ff] shadow-[0_10px_24px_rgba(0,153,255,0.16)] overflow-visible">
@@ -473,83 +475,99 @@ export function AboutBentoGrid() {
               </TiltGlareCard>
             </div>
           </SpotlightCard>
+          </FadeContent>
 
           {/* Card 2: Auto-switching 3-Certificate Deck (NASA, Krenova ETAPE, LKS Juara 1) */}
-          <CertificateDeckCard
-            certificates={FEATURED_CERTIFICATES}
-            onInspect={setLightbox}
-          />
+          <FadeContent delay={0.07} y={20}>
+            <CertificateDeckCard
+              certificates={FEATURED_CERTIFICATES}
+              onInspect={setLightbox}
+            />
+          </FadeContent>
 
           {/* Card 3: Community & Stage Deck */}
-          <PhotoDeckCard
-            photos={[
-              {
-                src: '/media/beyond-02.webp',
-                alt: {
-                  en: 'Building developer sessions with the GDGoC TUP crew',
-                  id: 'Sesi komunitas bersama tim GDGoC Telkom University Purwokerto',
+          <FadeContent delay={0.14} y={20}>
+            <PhotoDeckCard
+              photos={[
+                {
+                  src: '/media/beyond-02.webp',
+                  alt: {
+                    en: 'Building developer sessions with the GDGoC TUP crew',
+                    id: 'Sesi komunitas bersama tim GDGoC Telkom University Purwokerto',
+                  },
                 },
-              },
-              {
-                src: '/media/beyond-01.webp',
-                alt: {
-                  en: 'Presenting a live software project on stage at campus',
-                  id: 'Mempresentasikan proyek langsung di depan peserta pameran kampus',
+                {
+                  src: '/media/beyond-01.webp',
+                  alt: {
+                    en: 'Presenting a live software project on stage at campus',
+                    id: 'Mempresentasikan proyek langsung di depan peserta pameran kampus',
+                  },
                 },
-              },
-              {
-                src: '/media/beyond-03.webp',
-                alt: {
-                  en: 'Innovation to Impact exhibition booth with lecturers and ETAPE demo',
-                  id: 'Booth pameran Innovation to Impact bersama dosen dan demo ETAPE',
+                {
+                  src: '/media/beyond-03.webp',
+                  alt: {
+                    en: 'Innovation to Impact exhibition booth with lecturers and ETAPE demo',
+                    id: 'Booth pameran Innovation to Impact bersama dosen dan demo ETAPE',
+                  },
                 },
-              },
-            ]}
-            caption={{
-              en: 'GDGoC TUP & campus demo days',
-              id: 'GDGoC TUP & demo kampus',
-            }}
-            onInspect={setLightbox}
-          />
+              ]}
+              caption={{
+                en: 'GDGoC TUP & campus demo days',
+                id: 'GDGoC TUP & demo kampus',
+              }}
+              onInspect={setLightbox}
+            />
+          </FadeContent>
 
           {/* Card 4: Live Purwokerto Map + WIB Clock */}
-          <PurwokertoMapCard />
+          <FadeContent delay={0} y={22}>
+            <PurwokertoMapCard />
+          </FadeContent>
 
           {/* Card 5: Impact "By the Numbers" */}
-          <ImpactNumbersCard />
+          <FadeContent delay={0.07} y={22}>
+            <ImpactNumbersCard />
+          </FadeContent>
 
           {/* Card 6: Pocket Kingdom — Mini Interactive 4-Color Azure Pixel Toy */}
-          <PocketKingdomCard />
+          <FadeContent delay={0.14} y={22}>
+            <PocketKingdomCard />
+          </FadeContent>
 
           {/* Card 7: On Repeat / Interactive Mini Vinyl Player */}
-          <MiniVinylPlayerCard />
+          <FadeContent delay={0} y={22}>
+            <MiniVinylPlayerCard />
+          </FadeContent>
 
           {/* Card 8: Knight Helmet Brand Mark Story */}
-          <SpotlightCard className="aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-6 transition-colors hover:border-[var(--line-strong)]">
-            <div
-              onPointerEnter={(e) => {
-                if (e.pointerType === 'mouse') setHelmetHovered(true);
-              }}
-              onPointerLeave={() => setHelmetHovered(false)}
-              className="flex h-full w-full flex-col items-center justify-between"
-            >
-              <div className="flex-1 flex items-center justify-center">
-                <div className="text-[#0099ff]">
-                  <SatriaKnightMark size={118} lookForward={helmetHovered} />
+          <FadeContent delay={0.07} y={22}>
+            <SpotlightCard className="aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-6 transition-colors hover:border-[var(--line-strong)]">
+              <div
+                onPointerEnter={(e) => {
+                  if (e.pointerType === 'mouse') setHelmetHovered(true);
+                }}
+                onPointerLeave={() => setHelmetHovered(false)}
+                className="flex h-full w-full flex-col items-center justify-between"
+              >
+                <div className="flex-1 flex items-center justify-center">
+                  <div className="text-[#0099ff]">
+                    <SatriaKnightMark size={118} lookForward={helmetHovered} />
+                  </div>
                 </div>
-              </div>
 
-              <p className="text-center text-xs text-[var(--ink-faint)]">
-                {pick({
-                  en: 'Knight mark · hover me',
-                  id: 'Logo ksatria · coba hover',
-                })}
-              </p>
-            </div>
-          </SpotlightCard>
+                <p className="text-center text-xs text-[var(--ink-faint)]">
+                  {pick({
+                    en: 'Knight mark · hover me',
+                    id: 'Logo ksatria · coba hover',
+                  })}
+                </p>
+              </div>
+            </SpotlightCard>
+          </FadeContent>
 
           {/* Card 9: Quick Snapshot / Currently Card */}
-          <SpotlightCard className="aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-5 sm:p-6 transition-colors hover:border-[var(--line-strong)]">
+          <FadeContent delay={0.14} y={22}>
+            <SpotlightCard className="aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-5 sm:p-6 transition-colors hover:border-[var(--line-strong)]">
             <div className="flex h-full w-full flex-col items-center justify-center">
             <div className="w-full h-full rounded-[18px] bg-white border border-[var(--line-faded)] shadow-[0_8px_24px_rgba(11,13,16,0.05)] overflow-hidden flex flex-col justify-between">
               {/* Mini 4-color Azure pixel horizon bar */}
@@ -624,6 +642,7 @@ export function AboutBentoGrid() {
             </div>
             </div>
           </SpotlightCard>
+          </FadeContent>
         </div>
       </section>
 

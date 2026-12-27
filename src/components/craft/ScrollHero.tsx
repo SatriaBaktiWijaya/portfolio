@@ -239,60 +239,51 @@ export function ScrollHero() {
         {/* Freefall Mind-Bloom Layer (present from start, rises past you as you scroll) */}
         <MindBloomLayer ref={mindBloomRef} active={mindOpen} reducedMotion={reducedMotion} />
 
-        {/* Grounded ambient Pixel Bird gliding quietly across upper sky margin */}
-        {!reducedMotion && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute top-[14%] left-0 right-0 z-[6] overflow-hidden"
+        {/* Calm minimalist Castle-style pixel silhouette birds resting quietly in the upper sky */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-[15%] sm:top-[16%] z-[6] mx-auto max-w-[1100px] px-8"
+        >
+          <svg
+            viewBox="0 0 5 3"
+            width={15}
+            height={9}
+            shapeRendering="crispEdges"
+            className="absolute left-[14%] top-0 opacity-75"
           >
-            <style>{`
-              @keyframes hero-bird-glide {
-                0% { transform: translate3d(10vw, 0, 0); }
-                50% { transform: translate3d(78vw, -10px, 0); }
-                100% { transform: translate3d(10vw, 0, 0); }
-              }
-              @keyframes hero-bird-flap-a { 0%, 49.9% { opacity: 1; } 50%, 100% { opacity: 0; } }
-              @keyframes hero-bird-flap-b { 0%, 49.9% { opacity: 0; } 50%, 100% { opacity: 1; } }
-              .hero-bird-track { animation: hero-bird-glide 24s ease-in-out infinite; }
-              .hero-bird-a { animation: hero-bird-flap-a 380ms steps(1) infinite; }
-              .hero-bird-b { animation: hero-bird-flap-b 380ms steps(1) infinite; }
-            `}</style>
-            <div className="hero-bird-track inline-block opacity-75">
-              <svg viewBox="0 0 16 10" width={30} height={19} shapeRendering="crispEdges">
-                <g className="hero-bird-a">
-                  <rect x="5" y="0" width="2" height="1" fill="var(--ink)" />
-                  <rect x="4" y="1" width="1" height="1" fill="var(--ink)" />
-                  <rect x="5" y="1" width="2" height="1" fill="var(--sky-deep)" />
-                  <rect x="7" y="1" width="1" height="1" fill="var(--ink)" />
-                  <rect x="5" y="2" width="3" height="1" fill="var(--sky-mid)" />
-                  <rect x="12" y="3" width="2" height="1" fill="var(--ink)" />
-                  <rect x="1" y="5" width="2" height="1" fill="var(--ink)" />
-                  <rect x="6" y="5" width="6" height="1" fill="var(--sky-mid)" />
-                  <rect x="12" y="5" width="3" height="1" fill="var(--ink)" />
-                  <rect x="0" y="6" width="1" height="1" fill="var(--ink)" />
-                  <rect x="1" y="6" width="2" height="1" fill="var(--sky-deep)" />
-                  <rect x="3" y="6" width="12" height="1" fill="var(--sky-mid)" />
-                  <rect x="15" y="6" width="1" height="1" fill="var(--sky-deep)" />
-                  <rect x="3" y="7" width="10" height="1" fill="var(--sky-pale)" />
-                  <rect x="5" y="8" width="6" height="1" fill="var(--ink)" />
-                </g>
-                <g className="hero-bird-b">
-                  <rect x="12" y="2" width="2" height="1" fill="var(--ink)" />
-                  <rect x="1" y="4" width="2" height="1" fill="var(--ink)" />
-                  <rect x="6" y="4" width="6" height="1" fill="var(--ink)" />
-                  <rect x="12" y="4" width="3" height="1" fill="var(--ink)" />
-                  <rect x="0" y="5" width="1" height="1" fill="var(--ink)" />
-                  <rect x="1" y="5" width="2" height="1" fill="var(--sky-deep)" />
-                  <rect x="3" y="5" width="12" height="1" fill="var(--sky-mid)" />
-                  <rect x="15" y="5" width="1" height="1" fill="var(--sky-deep)" />
-                  <rect x="3" y="6" width="10" height="1" fill="var(--sky-pale)" />
-                  <rect x="4" y="7" width="5" height="1" fill="var(--sky-deep)" />
-                  <rect x="5" y="8" width="3" height="1" fill="var(--ink)" />
-                </g>
-              </svg>
-            </div>
-          </div>
-        )}
+            <rect x="0" y="0" width="1" height="1" fill="var(--sky-deep)" />
+            <rect x="1" y="1" width="1" height="1" fill="var(--sky-deep)" />
+            <rect x="2" y="2" width="1" height="1" fill="var(--sky-deep)" />
+            <rect x="3" y="1" width="1" height="1" fill="var(--sky-deep)" />
+            <rect x="4" y="0" width="1" height="1" fill="var(--sky-deep)" />
+          </svg>
+          <svg
+            viewBox="0 0 5 3"
+            width={12}
+            height={7}
+            shapeRendering="crispEdges"
+            className="absolute left-[18.5%] top-3 opacity-60"
+          >
+            <rect x="0" y="0" width="1" height="1" fill="var(--sky-mid)" />
+            <rect x="1" y="1" width="1" height="1" fill="var(--sky-mid)" />
+            <rect x="2" y="2" width="1" height="1" fill="var(--sky-mid)" />
+            <rect x="3" y="1" width="1" height="1" fill="var(--sky-mid)" />
+            <rect x="4" y="0" width="1" height="1" fill="var(--sky-mid)" />
+          </svg>
+          <svg
+            viewBox="0 0 5 3"
+            width={15}
+            height={9}
+            shapeRendering="crispEdges"
+            className="hidden sm:block absolute right-[16%] top-2 opacity-65"
+          >
+            <rect x="0" y="0" width="1" height="1" fill="var(--sky-mid)" />
+            <rect x="1" y="1" width="1" height="1" fill="var(--sky-mid)" />
+            <rect x="2" y="2" width="1" height="1" fill="var(--sky-mid)" />
+            <rect x="3" y="1" width="1" height="1" fill="var(--sky-mid)" />
+            <rect x="4" y="0" width="1" height="1" fill="var(--sky-mid)" />
+          </svg>
+        </div>
 
         {/* Morphing Floating ASCII Portrait Layer (Frame 3 center -> Frame 5 inline dock) */}
         {!reducedMotion && (

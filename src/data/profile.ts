@@ -84,6 +84,8 @@ export const PROFILE = {
     id: 'Saya Satria. Saya membangun aplikasi web yang cepat dan terukur, mulai dari antarmuka React interaktif hingga dashboard spasial dan sistem full-stack.',
   },
   email: 'satriabaktiwijaya35@gmail.com',
+  whatsapp: 'https://wa.me/6285158900265',
+  whatsappDisplay: '+62 851-5890-0265',
   github: 'https://github.com/SatriaBaktiWijaya',
   linkedin: 'https://www.linkedin.com/in/satria-bakti-wijaya-9a1b02317/',
   /** Optional: drop your latest PDF into public/ (e.g. '/CV_Satria.pdf') to auto-enable Resume buttons */
@@ -342,11 +344,10 @@ export const PROFILE = {
       href: 'https://www.linkedin.com/in/satria-bakti-wijaya-9a1b02317/',
     },
     {
-      id: 'cal',
-      label: { en: 'Call booking', id: 'Jadwalkan panggilan' },
-      handle: 'Optional Cal.com / WhatsApp link',
-      href: null, // TODO: Add your Cal.com or WhatsApp link
-      note: { en: 'Coming soon: add booking link', id: 'Segera: isi tautan jadwal' },
+      id: 'whatsapp',
+      label: { en: 'WhatsApp', id: 'WhatsApp' },
+      handle: '+62 851-5890-0265',
+      href: 'https://wa.me/6285158900265',
     },
   ] as ContactLink[],
 };
