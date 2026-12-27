@@ -54,17 +54,17 @@ export const PROFILE = {
     id: 'Web Developer',
   },
   heroTitle: {
-    en: 'Web Developer shipping with craft',
-    id: 'Web Developer yang berkarya nyata',
+    en: 'Web products, built with feeling',
+    id: 'Produk web, dibuat penuh rasa',
   },
   heroBefore: {
     en: {
-      line1: 'Web Developer',
-      line2: 'shipping with craft',
+      line1: 'Web products,',
+      line2: 'built with feeling',
     },
     id: {
-      line1: 'Web Developer',
-      line2: 'yang berkarya nyata',
+      line1: 'Produk web,',
+      line2: 'dibuat penuh rasa',
     },
   },
   heroAfter: {
@@ -80,8 +80,8 @@ export const PROFILE = {
     },
   },
   heroSubtitle: {
-    en: "I'm Satria. I build fast, thoughtful web applications from interactive React interfaces to spatial dashboards and full-stack systems.",
-    id: 'Saya Satria. Saya membangun aplikasi web yang cepat dan terukur, mulai dari antarmuka React interaktif hingga dashboard spasial dan sistem full-stack.',
+    en: "I'm Satria. I design and engineer thoughtful web experiences — from first sketch to shipped code.",
+    id: 'Saya Satria. Saya merancang dan membangun pengalaman web yang matang — dari sketsa awal hingga kode siap rilis.',
   },
   email: 'satriabaktiwijaya35@gmail.com',
   whatsapp: 'https://wa.me/6285158900265',
