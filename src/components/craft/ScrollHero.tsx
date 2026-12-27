@@ -116,54 +116,54 @@ export function ScrollHero() {
       const maxScroll = Math.max(1, runway.offsetHeight - sticky.offsetHeight);
       const p = clamp01(-rect.top / maxScroll);
 
-      // 1. Sky radial dissolve (0 -> 1 across p in [0.02, 0.58]) + Freefall mind layer
-      skyDissolveRef.current = clamp01((p - 0.02) / 0.56);
+      // 1. Sky radial dissolve (0 -> 1 across p in [0.01, 0.44]) + Freefall mind layer
+      skyDissolveRef.current = clamp01((p - 0.01) / 0.43);
       mindBloomRef.current?.updateScroll(p);
 
-      // 2. Before headline staggered word exit (p in [0.04, 0.42])
+      // 2. Before headline staggered word exit (p in [0.03, 0.34])
       for (let i = 0; i < totalBeforeWords; i++) {
         const el = beforeWordRefs.current[i];
         if (!el) continue;
-        const start = 0.04 + i * 0.045;
-        const u = clamp01((p - start) / 0.14);
+        const start = 0.03 + i * 0.036;
+        const u = clamp01((p - start) / 0.12);
         el.style.opacity = String(1 - u);
-        el.style.transform = `translate3d(0, ${(-12 * u).toFixed(2)}px, 0)`;
+        el.style.transform = `translate3d(0, ${(-14 * u).toFixed(2)}px, 0)`;
       }
 
-      // 4. After headline staggered word entry (p in [0.70, 0.96])
+      // 4. After headline staggered word entry (p in [0.56, 0.84])
       const afterTotal = afterLeadWords.length + afterTrailWords.length + afterLine2Words.length;
       for (let i = 0; i < afterTotal; i++) {
         const el = afterWordRefs.current[i];
         if (!el) continue;
-        const start = 0.70 + i * 0.036;
-        const u = easeOutCubic(clamp01((p - start) / 0.13));
+        const start = 0.56 + i * 0.032;
+        const u = easeOutCubic(clamp01((p - start) / 0.12));
         el.style.opacity = String(u);
-        el.style.transform = `translate3d(0, ${(12 * (1 - u)).toFixed(2)}px, 0)`;
+        el.style.transform = `translate3d(0, ${(14 * (1 - u)).toFixed(2)}px, 0)`;
       }
 
-      // 5. Center ASCII Portrait reveal (p in [0.22, 0.58]) -> hold -> dock into slot (p in [0.68, 0.94])
-      portraitRevealRef.current = clamp01((p - 0.22) / 0.36);
+      // 5. Center ASCII Portrait reveal (p in [0.16, 0.46]) -> snappy dock into slot (p in [0.54, 0.82])
+      portraitRevealRef.current = clamp01((p - 0.16) / 0.30);
 
-      const isVis = p >= 0.21;
+      const isVis = p >= 0.15;
       setPortraitVisible((prev) => (prev === isVis ? prev : isVis));
 
       const layer = portraitLayerRef.current;
       if (layer) {
         if (!boxesCache) boxesCache = measureBoxes();
         if (boxesCache) {
-          const morphT = easeOutCubic(clamp01((p - 0.68) / 0.26));
+          const morphT = easeOutCubic(clamp01((p - 0.54) / 0.28));
           const x = lerp(boxesCache.center.x, boxesCache.slot.x, morphT);
           const y = lerp(boxesCache.center.y, boxesCache.slot.y, morphT);
           const w = lerp(boxesCache.center.w, boxesCache.slot.w, morphT);
           const h = lerp(boxesCache.center.h, boxesCache.slot.h, morphT);
-          const fadeIn = clamp01((p - 0.21) / 0.09);
+          const fadeIn = clamp01((p - 0.15) / 0.08);
 
           layer.style.opacity = String(fadeIn);
           layer.style.width = `${w.toFixed(1)}px`;
           layer.style.height = `${h.toFixed(1)}px`;
           layer.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
-          layer.style.pointerEvents = p >= 0.24 ? 'auto' : 'none';
-          layer.style.visibility = p >= 0.21 ? 'visible' : 'hidden';
+          layer.style.pointerEvents = p >= 0.18 ? 'auto' : 'none';
+          layer.style.visibility = p >= 0.15 ? 'visible' : 'hidden';
         }
       }
     };
@@ -219,7 +219,7 @@ export function ScrollHero() {
       id="hero"
       data-biome="sky"
       aria-label="Hero"
-      className={reducedMotion ? 'relative min-h-[82vh] bg-white' : 'relative h-[260vh] sm:h-[280vh] bg-white'}
+      className={reducedMotion ? 'relative min-h-[82vh] bg-white' : 'relative h-[168vh] sm:h-[180vh] bg-white'}
     >
       <div
         ref={stickyRef}

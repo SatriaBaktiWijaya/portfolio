@@ -1,11 +1,11 @@
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { useLang } from '@/context/LangContext';
-import { PROFILE } from '@/data/profile';
 import { PROJECTS } from '@/data/projects';
 import { ScrollHero } from '@/components/craft/ScrollHero';
 import { GitHubActivityCard } from '@/components/craft/GitHubActivityCard';
 import { BeyondWorkSection } from '@/components/craft/BeyondWorkSection';
+import { HowIBuildSection } from '@/components/craft/HowIBuildSection';
 import { Recording } from '@/components/craft/Recording';
 import { SkyKingdomTransition } from '@/components/craft/SkyKingdomTransition';
 import { ForestHorizonTransition } from '@/components/craft/ForestHorizonTransition';
@@ -13,7 +13,6 @@ import { SeaHorizonTransition } from '@/components/craft/SeaHorizonTransition';
 import { BeyondSnowLayer } from '@/components/craft/BeyondSnowLayer';
 import { PageTransition } from '@/components/layout/PageTransition';
 import { TiltGlareCard } from '@/components/reactbits/TiltGlareCard';
-import { SpotlightCard } from '@/components/reactbits/SpotlightCard';
 import { BlurText } from '@/components/reactbits/BlurText';
 
 export function HomePage() {
@@ -140,40 +139,8 @@ export function HomePage() {
         <BeyondSnowLayer />
       </div>
 
-      {/* Craft Principles: Compact 2x2 Studio Grid */}
-      <section id="craft" data-biome="sea" className="relative scroll-mt-24 w-full bg-[var(--bg-page)] pt-4 sm:pt-6 lg:pt-8 pb-6 sm:pb-8">
-        <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
-            <h2 className="font-display italic font-medium text-5xl sm:text-6xl leading-[1.02] tracking-tight text-[var(--ink)]">
-              <BlurText text={pick({ en: 'How I Build', id: 'Prinsip Kerja' })} />
-            </h2>
-            <span className="text-xs font-medium tracking-wider text-[var(--ink-faint)] tabular-nums">
-              04 {pick({ en: 'PRINCIPLES', id: 'PRINSIP' })}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {PROFILE.principles.map((item) => (
-              <SpotlightCard
-                key={item.number}
-                className="rounded-[22px] border border-[var(--line-faded)] bg-[#f6f8fb] p-5 sm:p-6 transition-colors hover:border-[var(--line-strong)]"
-              >
-                <div className="flex items-center gap-2.5">
-                  <span className="inline-flex h-5 items-center justify-center rounded-md bg-[#e8f6ff] border border-[#bce6ff] px-1.5 text-[10px] font-semibold text-[#0077d4] tabular-nums">
-                    {item.number}
-                  </span>
-                  <h3 className="text-sm sm:text-[15px] font-semibold text-[var(--ink)]">
-                    {pick(item.title)}
-                  </h3>
-                </div>
-                <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-muted)]">
-                  {pick(item.description)}
-                </p>
-              </SpotlightCard>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* How I Build: Single Highlighted Editorial Manifesto with Micro-Animations */}
+      <HowIBuildSection />
 
       {/* Seamless 3-layer pixel-art sea, lighthouse & sailboat finale above Footer */}
       <SeaHorizonTransition />

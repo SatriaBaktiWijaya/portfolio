@@ -31,7 +31,7 @@ export const BAYER_4X4 = [
 export const UNIT = 6;
 export const DITHER = 3;
 export const WORLD_W = 1920;
-export const BLEED_Y = 48;
+export const BLEED_Y = 96;
 
 export function readSkyPalette(): SkyPalette {
   const styles = getComputedStyle(document.documentElement);

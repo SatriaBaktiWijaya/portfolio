@@ -551,10 +551,10 @@ export const MindBloomLayer = forwardRef<MindBloomHandle, MindBloomLayerProps>(
             linesWrapRef.current.style.opacity = lineAlpha.toFixed(3);
           }
           if (farLinesRef.current) {
-            farLinesRef.current.style.transform = `translate3d(0, ${(-220 * p).toFixed(1)}px, 0)`;
+            farLinesRef.current.style.transform = `translate3d(0, ${(-70 * p).toFixed(1)}px, 0)`;
           }
           if (nearLinesRef.current) {
-            nearLinesRef.current.style.transform = `translate3d(0, ${(-420 * p).toFixed(1)}px, 0)`;
+            nearLinesRef.current.style.transform = `translate3d(0, ${(-140 * p).toFixed(1)}px, 0)`;
           }
         },
       }),
@@ -565,7 +565,7 @@ export const MindBloomLayer = forwardRef<MindBloomHandle, MindBloomLayerProps>(
       <svg
         viewBox="0 0 1000 1400"
         preserveAspectRatio="none"
-        className="h-[155%] w-full"
+        className="h-full w-full block"
         aria-hidden="true"
       >
         {STEPPED_TRACKS.filter((t) => t.depth === depth).map((track, ti) => (
@@ -609,7 +609,7 @@ export const MindBloomLayer = forwardRef<MindBloomHandle, MindBloomLayerProps>(
         {/* Soft perimeter sky-dither halo wash (surfaces calmly on portrait hover) */}
         <div className="mind-bloom-wash absolute inset-0" />
 
-        {/* Stepped Broken Vertical Freefall Lines (0 opacity at top, fades in & rushes upward on scroll) */}
+        {/* Stepped Broken Vertical Freefall Rain Lines (fades in on scroll + continuously falls/glides smoothly) */}
         <div
           ref={linesWrapRef}
           className="absolute inset-0"
@@ -617,15 +617,21 @@ export const MindBloomLayer = forwardRef<MindBloomHandle, MindBloomLayerProps>(
         >
           <div
             ref={farLinesRef}
-            className="absolute inset-x-0 -top-[6%] h-[112%] will-change-transform"
+            className="absolute inset-x-0 -top-[5%] h-[135%] will-change-transform"
           >
-            {renderTrackLayer(0)}
+            <div className="hero-rain-track hero-rain-far h-[200%] w-full">
+              <div className="h-1/2 w-full">{renderTrackLayer(0)}</div>
+              <div className="h-1/2 w-full">{renderTrackLayer(0)}</div>
+            </div>
           </div>
           <div
             ref={nearLinesRef}
-            className="absolute inset-x-0 -top-[6%] h-[112%] will-change-transform"
+            className="absolute inset-x-0 -top-[5%] h-[135%] will-change-transform"
           >
-            {renderTrackLayer(1)}
+            <div className="hero-rain-track hero-rain-near h-[200%] w-full">
+              <div className="h-1/2 w-full">{renderTrackLayer(1)}</div>
+              <div className="h-1/2 w-full">{renderTrackLayer(1)}</div>
+            </div>
           </div>
         </div>
 

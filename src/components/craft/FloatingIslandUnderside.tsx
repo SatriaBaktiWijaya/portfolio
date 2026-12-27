@@ -43,36 +43,44 @@ export interface IslandFrame {
 }
 
 /**
- * Single source of truth for the floating island's pixel-snapped frame geometry,
- * shared by both FloatingIslandCanvas and IslandFloraOverlay so plants sit flush on the rim.
+ * Single source of truth for the floating island's sleek, organically bevelled
+ * pixel frame geometry — shared by FloatingIslandCanvas & IslandFloraOverlay.
  */
 export function computeIslandFrame(geom: StageGeometry): IslandFrame {
   const { w, h, platLeft, platTop, platW, platH } = geom;
   const isWide = w >= 760;
   const cx = snap(platLeft + platW / 2, UNIT);
-  const topY = snap(Math.max(UNIT * 2, platTop - UNIT * 2), UNIT);
-  const frontBaseY = snap(platTop + platH + 14, UNIT);
-  const plateauH = Math.max(UNIT * 12, frontBaseY - topY);
+  const topY = snap(Math.max(UNIT * 2, platTop - UNIT), UNIT);
+  const frontBaseY = snap(platTop + platH + 8, UNIT);
+  const plateauH = Math.max(UNIT * 10, frontBaseY - topY);
 
-  const halfWBack = platW * 0.48;
-  const halfWFront = platW * 0.54 + (isWide ? 24 : 12);
-  const islandLeft = snap(Math.max(UNIT * 2, cx - halfWFront - (isWide ? UNIT * 2 : 0)), UNIT);
-  const islandRight = snap(Math.min(w - UNIT * 2, cx + halfWFront + (isWide ? UNIT : 0)), UNIT);
+  // Tight, buoyant silhouette hug around the heatmap (avoids heavy boxy overhang)
+  const halfWBack = platW * 0.475;
+  const halfWFront = platW * 0.515 + (isWide ? 10 : 4);
+  const islandLeft = snap(Math.max(UNIT * 2, cx - halfWFront), UNIT);
+  const islandRight = snap(Math.min(w - UNIT * 2, cx + halfWFront), UNIT);
   const islandW = Math.max(UNIT * 16, islandRight - islandLeft);
 
   const cliffTopY = frontBaseY + UNIT * 2;
-  const maxCliffDrop = Math.max(UNIT * 12, snap(h - cliffTopY - UNIT * 9, UNIT));
-  const rimPad = isWide ? UNIT * 4 : UNIT * 2;
+  const maxCliffDrop = Math.max(UNIT * 10, snap(h - cliffTopY - UNIT * 6, UNIT));
+  const rimPad = isWide ? UNIT * 3 : UNIT * 2;
 
   const rowEdges = (y: number) => {
     const v = Math.max(0, Math.min(1, (y - topY) / plateauH));
     const perspHalf = halfWBack + (halfWFront - halfWBack) * v;
-    const leftTerrace = v > 0.45 ? (isWide ? UNIT * 2 : UNIT) : 0;
-    const rightTerrace = v > 0.62 ? (isWide ? UNIT : 0) : 0;
-    const chamfer = v < 0.08 ? (v < 0.04 ? UNIT * 2 : UNIT) : 0;
 
-    const lx = snap(Math.max(islandLeft, cx - perspHalf - leftTerrace + chamfer), UNIT);
-    const rx = snap(Math.min(islandRight, cx + perspHalf + rightTerrace - chamfer), UNIT);
+    // Multi-step organic corner rounding at top & bottom of deck so it never reads as a sharp box
+    let bevel = 0;
+    if (v < 0.14) {
+      const k = 1 - v / 0.14;
+      bevel = snap(k * k * UNIT * (isWide ? 5 : 3), UNIT);
+    } else if (v > 0.88) {
+      const k = (v - 0.88) / 0.12;
+      bevel = snap(k * k * UNIT * (isWide ? 3 : 2), UNIT);
+    }
+
+    const lx = snap(Math.max(islandLeft, cx - perspHalf + bevel), UNIT);
+    const rx = snap(Math.min(islandRight, cx + perspHalf - bevel), UNIT);
     return { lx, rx, v };
   };
 
@@ -102,13 +110,13 @@ interface PuffSpec {
 }
 
 /**
- * Draws an organic stair-stepped pixel cloud cluster with Hero-matched 4x4 Bayer rims.
+ * Draws a whisper-light stair-stepped pixel cloud cluster with Hero-matched 4x4 Bayer rims.
  */
 function drawCloudCluster(
   ctx: CanvasRenderingContext2D,
   puffs: readonly PuffSpec[],
   pal: SkyPalette,
-  mode: 'white' | 'pale' | 'ghost' = 'white',
+  mode: 'pale' | 'ghost' = 'ghost',
 ): void {
   const rimRatio = mode === 'ghost' ? 0.25 : 0.5;
   for (const p of puffs) {
@@ -138,7 +146,7 @@ function drawCloudCluster(
       if (mode === 'ghost') {
         fillBayerRect(ctx, cx - hw, cy + dy, hw * 2, UNIT, null, pal.pale, 0.5, DITHER);
       } else {
-        ctx.fillStyle = mode === 'pale' ? pal.pale : pal.bgPage;
+        ctx.fillStyle = pal.pale;
         ctx.fillRect(cx - hw, cy + dy, hw * 2, UNIT);
       }
     }
@@ -146,91 +154,29 @@ function drawCloudCluster(
 }
 
 /**
- * Draws a ghostly, atmospheric distant floating island shadow/silhouette
- * using pure Sky-Blue Bayer dithering so it creates rich depth without stealing focus.
- */
-function drawDistantIslandSilhouette(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  topY: number,
-  w: number,
-  depth: number,
-  pal: SkyPalette,
-  tier: 'far' | 'mid',
-  hasSpire = false,
-): void {
-  const sw = Math.max(UNIT * 6, snap(w, UNIT));
-  const x0 = snap(cx - sw / 2, UNIT);
-  const y0 = snap(topY, UNIT);
-  const rows = Math.max(3, Math.round(depth / UNIT));
-
-  // Optional tiny distant keep/tower silhouette hinting at other floating islands in the sky kingdom
-  if (hasSpire) {
-    const spireX = snap(cx - sw * 0.14, UNIT);
-    const spireW = UNIT * 2;
-    const spireH = UNIT * 3;
-    fillBayerRect(ctx, spireX, y0 - spireH, spireW, spireH, null, pal.pale, tier === 'mid' ? 0.75 : 0.5, DITHER);
-    fillBayerRect(ctx, spireX + DITHER, y0 - spireH - UNIT, UNIT, UNIT, null, pal.pale, 0.5, DITHER);
-    // Tiny secondary battlement beside spire
-    fillBayerRect(ctx, spireX + UNIT * 2, y0 - UNIT * 2, UNIT * 2, UNIT * 2, null, pal.pale, 0.5, DITHER);
-  }
-
-  // Flat distant plateau top edge
-  if (tier === 'mid') {
-    ctx.fillStyle = pal.pale;
-    ctx.fillRect(x0, y0, sw, UNIT);
-    fillBayerRect(ctx, x0 + UNIT, y0 + UNIT, Math.max(UNIT * 2, sw - UNIT * 2), UNIT, pal.pale, pal.mid, 0.25, DITHER);
-  } else {
-    fillBayerRect(ctx, x0, y0, sw, UNIT, null, pal.pale, 0.5, DITHER);
-  }
-
-  // Asymmetrical tapered rock shadow underneath
-  for (let r = tier === 'mid' ? 2 : 1; r < rows; r++) {
-    const t = r / rows;
-    const crag = r % 2 === 1 ? -UNIT : 0;
-    const rowW = Math.max(UNIT, snap(sw * (1 - t * 0.84) + crag, UNIT));
-    const driftX = Math.round((t * 0.18 - 0.06) * sw / UNIT) * UNIT;
-    const rx = snap(cx - rowW / 2 + driftX, UNIT);
-    const ry = y0 + r * UNIT;
-
-    if (tier === 'mid') {
-      const ratio = t > 0.6 ? 0.5 : 0.25;
-      fillBayerRect(ctx, rx, ry, rowW, UNIT, pal.pale, pal.mid, ratio, DITHER);
-    } else {
-      const ratio = t > 0.65 ? 0.25 : 0.5;
-      fillBayerRect(ctx, rx, ry, rowW, UNIT, null, pal.pale, ratio, DITHER);
-    }
-  }
-}
-
-/**
- * Hand-sculpted, asymmetrical floating cliff underside profile (normalized 0..1 across island width).
- * Quantized into chunky horizontal rock strata steps — no repetitive inverted triangles.
+ * Sleek, organically tapered floating island keel profile (Laputa-inspired).
+ * Edges taper smoothly inward from 0 at the flanks into one primary asymmetrical rock spire
+ * and a gentle secondary shelf — eliminating bulky rectangular slab edges.
  */
 const CLIFF_PROFILE_KEYS: ReadonlyArray<readonly [u: number, depth: number]> = [
-  [0.0, 0.14],
-  [0.04, 0.30],
-  [0.09, 0.44],
-  [0.14, 0.54],
-  [0.19, 0.54],
-  [0.23, 0.42],
-  [0.26, 0.48],
-  [0.30, 0.72],
-  [0.34, 0.90],
-  [0.37, 1.0],
-  [0.42, 1.0],
-  [0.46, 0.86],
-  [0.50, 0.70],
-  [0.54, 0.56],
-  [0.60, 0.52],
-  [0.65, 0.58],
-  [0.70, 0.70],
-  [0.75, 0.74],
-  [0.80, 0.66],
-  [0.85, 0.46],
-  [0.91, 0.32],
-  [0.96, 0.22],
-  [1.0, 0.12],
+  [0.0, 0.0],
+  [0.04, 0.0],
+  [0.09, 0.14],
+  [0.15, 0.28],
+  [0.22, 0.42],
+  [0.29, 0.58],
+  [0.36, 0.78],
+  [0.42, 0.96],
+  [0.46, 1.0],
+  [0.51, 0.84],
+  [0.57, 0.62],
+  [0.64, 0.50],
+  [0.71, 0.58],
+  [0.77, 0.48],
+  [0.84, 0.30],
+  [0.91, 0.14],
+  [0.96, 0.0],
+  [1.0, 0.0],
 ];
 
 export function sampleCliffDepthNorm(u: number): number {
@@ -244,11 +190,11 @@ export function sampleCliffDepthNorm(u: number): number {
       return d0 + (d1 - d0) * t;
     }
   }
-  return 0.14;
+  return 0;
 }
 
 /**
- * Draws a chunky, asymmetrical detached floating rock fragment with sunlit top ledge
+ * Draws a crisp, small detached floating rock pebble with sunlit pale ledge
  * and ordered Bayer shaded underside.
  */
 function drawDetachedRockChunk(
@@ -274,10 +220,6 @@ function drawDetachedRockChunk(
     if (r === 0) {
       ctx.fillStyle = pal.pale;
       ctx.fillRect(rx, ry, rowW, UNIT);
-      if (rowW >= UNIT * 3) {
-        ctx.fillStyle = pal.mid;
-        ctx.fillRect(rx + rowW - UNIT, ry, UNIT, UNIT);
-      }
       continue;
     }
 
@@ -285,7 +227,7 @@ function drawDetachedRockChunk(
     ctx.fillRect(rx, ry, rowW, UNIT);
 
     if (r < rows - 1 && rowW >= UNIT * 2) {
-      const shW = Math.max(UNIT, snap(rowW * (0.4 + t * 0.25), UNIT));
+      const shW = Math.max(UNIT, snap(rowW * (0.4 + t * 0.22), UNIT));
       fillBayerRect(ctx, rx + rowW - shW, ry, shW, UNIT, null, pal.deep, 0.5, DITHER);
       ctx.fillStyle = pal.pale;
       ctx.fillRect(rx, ry, DITHER, UNIT);
@@ -294,22 +236,18 @@ function drawDetachedRockChunk(
 }
 
 /**
- * Multi-depth 5-Plane Parallax Floating Sky Island Canvas:
- * - Plane 1 (skyWrapRef, speed +44): Full-bleed far distant floating island shadows & wispy clouds
- * - Plane 2 (midSkyWrapRef, speed +28): Full-bleed mid-far floating island silhouettes & airy clouds
- * - Plane 3 (farWrapRef, speed +18): Under-cliff Hero-style pixel cloud wisps drifting behind the cliff
- * - Plane 4 (mainCanvasRef, speed 0): 3D-perspective top plateau + contour Clean Zone + organic cliff
- * - Plane 5 (satWrapRef, speed -12): 3 buoyant detached floating rock fragments with gentle bobbing
+ * Clean, airy 3-Plane Parallax Floating Sky Island Canvas:
+ * - Plane 1 (farWrapRef, speed +56): Minimalist Hero-style wispy pixel clouds drifting calmly behind the keel
+ * - Plane 2 (mainCanvasRef, speed 0): Bevelled 3D plateau + sleek asymmetrically tapered cliff keel
+ * - Plane 3 (satWrapRef, speed -26): 2 buoyant floating pebbles with lively foreground parallax & bob
  */
 export function FloatingIslandCanvas({ stageRef, plateauRef }: FloatingIslandCanvasProps) {
   const skyBackdropRef = useRef<HTMLDivElement | null>(null);
   const skyWrapRef = useRef<HTMLDivElement | null>(null);
-  const midSkyWrapRef = useRef<HTMLDivElement | null>(null);
   const farWrapRef = useRef<HTMLDivElement | null>(null);
   const satWrapRef = useRef<HTMLDivElement | null>(null);
 
   const skyCanvasRef = useRef<HTMLCanvasElement | null>(null);
-  const midSkyCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const farCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const mainCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const satCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -327,7 +265,6 @@ export function FloatingIslandCanvas({ stageRef, plateauRef }: FloatingIslandCan
 
   const inkRevision = useInkRevision();
 
-  // Pause CSS ambient drift & bobbing animations when scrolled away from the floating island
   useEffect(() => {
     const stageEl = stageRef.current;
     if (!stageEl) return;
@@ -380,83 +317,51 @@ export function FloatingIslandCanvas({ stageRef, plateauRef }: FloatingIslandCan
     };
   }, [stageRef, plateauRef]);
 
-  // Real 5-plane aerial depth parallax (positive = slower/farther, negative = closer/buoyant)
+  // Pronounced, clean 3-plane parallax (slow wispy sky -> anchored island -> buoyant foreground pebbles)
   useDescendingParallax(stageRef, [
-    { ref: skyWrapRef, speed: 44 },
-    { ref: midSkyWrapRef, speed: 28 },
-    { ref: farWrapRef, speed: 18 },
-    { ref: satWrapRef, speed: -12 },
+    { ref: skyWrapRef, speed: 62 },
+    { ref: farWrapRef, speed: 34 },
+    { ref: satWrapRef, speed: -26 },
   ]);
 
-  // Full-bleed distant floating island shadows & clouds backdrop
+  // Calm minimalist high-sky wisps (zero noisy distant island clutter!)
   useEffect(() => {
     const skyCanvas = skyCanvasRef.current;
-    const midSkyCanvas = midSkyCanvasRef.current;
-    if (!skyCanvas || !midSkyCanvas || backdropSize.w === 0 || backdropSize.h === 0) return;
-
+    if (!skyCanvas || backdropSize.w === 0 || backdropSize.h === 0) return;
     const skyCtx = skyCanvas.getContext('2d');
-    const midCtx = midSkyCanvas.getContext('2d');
-    if (!skyCtx || !midCtx) return;
+    if (!skyCtx) return;
 
     const pal = readSkyPalette();
     const bw = backdropSize.w;
     const bh = backdropSize.h;
-    const isDesktop = bw >= 920;
-
     skyCanvas.width = bw;
     skyCanvas.height = bh;
-    midSkyCanvas.width = bw;
-    midSkyCanvas.height = bh;
-
     skyCtx.imageSmoothingEnabled = false;
-    midCtx.imageSmoothingEnabled = false;
-
     skyCtx.clearRect(0, 0, bw, bh);
-    midCtx.clearRect(0, 0, bw, bh);
 
-    if (isDesktop) {
-      // Plane 1 (Farthest & slowest): ghostly distant sky islands framing lower flanks cleanly
+    if (bw >= 920) {
       drawCloudCluster(
         skyCtx,
         [
-          { cx: bw * 0.11, cy: bh * 0.80, rx: 54, ry: 18 },
-          { cx: bw * 0.18, cy: bh * 0.78, rx: 36, ry: 12 },
+          { cx: bw * 0.09, cy: bh * 0.72, rx: 42, ry: 12 },
+          { cx: bw * 0.14, cy: bh * 0.70, rx: 30, ry: 12 },
         ],
         pal,
         'ghost',
       );
-
-      // Far-left floating island silhouette (with tiny spire echo of Sky Kingdom)
-      drawDistantIslandSilhouette(skyCtx, bw * 0.075, bh * 0.18, 96, 48, pal, 'far', true);
-      // Far-right floating island silhouette
-      drawDistantIslandSilhouette(skyCtx, bw * 0.925, bh * 0.22, 84, 42, pal, 'far', false);
-      // Far-right lower trailing island shadow
-      drawDistantIslandSilhouette(skyCtx, bw * 0.90, bh * 0.76, 72, 36, pal, 'far', false);
-
-      // Plane 2 (Mid-far): slightly clearer distant island silhouettes + pebbles & soft clouds
-      drawDistantIslandSilhouette(midCtx, bw * 0.085, bh * 0.50, 84, 42, pal, 'mid', false);
-      drawDistantIslandSilhouette(midCtx, bw * 0.045, bh * 0.60, 36, 18, pal, 'far', false);
-
-      drawDistantIslandSilhouette(midCtx, bw * 0.915, bh * 0.48, 96, 48, pal, 'mid', true);
-      drawDistantIslandSilhouette(midCtx, bw * 0.955, bh * 0.60, 36, 18, pal, 'far', false);
-
       drawCloudCluster(
-        midCtx,
+        skyCtx,
         [
-          { cx: bw * 0.79, cy: bh * 0.84, rx: 48, ry: 12 },
-          { cx: bw * 0.85, cy: bh * 0.82, rx: 42, ry: 18 },
+          { cx: bw * 0.88, cy: bh * 0.76, rx: 48, ry: 12 },
+          { cx: bw * 0.93, cy: bh * 0.74, rx: 30, ry: 12 },
         ],
         pal,
         'ghost',
       );
-    } else {
-      // Tablet / Mobile compact lower silhouettes (pure clean white sky above)
-      drawDistantIslandSilhouette(midCtx, bw * 0.14, bh * 0.86, 66, 30, pal, 'mid', false);
-      drawDistantIslandSilhouette(midCtx, bw * 0.88, bh * 0.82, 54, 24, pal, 'far', true);
     }
   }, [backdropSize, inkRevision]);
 
-  // Main floating island stage canvases
+  // Main sleek floating island canvases
   useEffect(() => {
     const farCanvas = farCanvasRef.current;
     const mainCanvas = mainCanvasRef.current;
@@ -481,11 +386,9 @@ export function FloatingIslandCanvas({ stageRef, plateauRef }: FloatingIslandCan
     const { w, h, platLeft, platW } = geom;
     const frame = computeIslandFrame(geom);
     const {
-      isWide,
       topY,
       frontBaseY,
       islandLeft,
-      islandRight,
       islandW,
       cliffTopY,
       maxCliffDrop,
@@ -508,47 +411,20 @@ export function FloatingIslandCanvas({ stageRef, plateauRef }: FloatingIslandCan
     mainCtx.clearRect(0, 0, w, h);
     satCtx.clearRect(0, 0, w, h);
 
-    // ------------------------------------------------------------------------
-    // LAYER 3 — Organic Hero-Style Pixel Cloud Wisps (strictly beneath & behind cliff)
-    // ------------------------------------------------------------------------
-    const leftCloudY = cliffTopY + Math.round(maxCliffDrop * 0.42);
-    const rightCloudY = cliffTopY + Math.round(maxCliffDrop * 0.56);
-
+    // Subtle single mist tuft tucked cleanly beneath the tapered keel
+    const cloudY = cliffTopY + Math.round(maxCliffDrop * 0.62);
     drawCloudCluster(
       farCtx,
       [
-        { cx: islandLeft + islandW * 0.08, cy: leftCloudY, rx: 54, ry: 18 },
-        { cx: islandLeft + islandW * 0.16, cy: leftCloudY - UNIT, rx: 42, ry: 18 },
-        { cx: islandLeft + islandW * 0.24, cy: leftCloudY + UNIT, rx: 36, ry: 12 },
-      ],
-      pal,
-      'pale',
-    );
-
-    drawCloudCluster(
-      farCtx,
-      [
-        { cx: islandLeft + islandW * 0.72, cy: rightCloudY + UNIT, rx: 48, ry: 18 },
-        { cx: islandLeft + islandW * 0.82, cy: rightCloudY, rx: 60, ry: 24 },
-        { cx: islandLeft + islandW * 0.91, cy: rightCloudY + UNIT, rx: 42, ry: 18 },
-      ],
-      pal,
-      'pale',
-    );
-
-    // Soft companion cloud bank peeking below the deep keel
-    drawCloudCluster(
-      farCtx,
-      [
-        { cx: islandLeft + islandW * 0.40, cy: cliffTopY + maxCliffDrop + UNIT, rx: 48, ry: 12 },
-        { cx: islandLeft + islandW * 0.49, cy: cliffTopY + maxCliffDrop, rx: 36, ry: 12 },
+        { cx: islandLeft + islandW * 0.24, cy: cloudY, rx: 42, ry: 12 },
+        { cx: islandLeft + islandW * 0.74, cy: cloudY + UNIT, rx: 48, ry: 12 },
       ],
       pal,
       'ghost',
     );
 
     // ------------------------------------------------------------------------
-    // LAYER 4A — Organic Asymmetrical 3D Top Plateau + Contour-Following Clean Zone
+    // LAYER 2A — Slender, Bevelled 3D Top Deck + Crisp Clean Zone
     // ------------------------------------------------------------------------
     const innerTopY = topY + UNIT * 2;
 
@@ -567,8 +443,8 @@ export function FloatingIslandCanvas({ stageRef, plateauRef }: FloatingIslandCan
       mainCtx.fillRect(lx, y, rowW, UNIT);
 
       mainCtx.fillStyle = pal.mid;
-      mainCtx.fillRect(lx, y, UNIT, UNIT);
-      mainCtx.fillRect(rx - UNIT, y, UNIT, UNIT);
+      mainCtx.fillRect(lx, y, DITHER, UNIT);
+      mainCtx.fillRect(rx - DITHER, y, DITHER, UNIT);
 
       if (y >= innerTopY && y < frontBaseY - UNIT) {
         const innerL = lx + rimPad;
@@ -581,39 +457,46 @@ export function FloatingIslandCanvas({ stageRef, plateauRef }: FloatingIslandCan
       }
     }
 
+    // Tapered front lip (bevelled cleanly inward by 2 units on both flanks)
+    const lipInset = UNIT * 3;
+    const lipX = islandLeft + lipInset;
+    const lipW = Math.max(UNIT * 10, islandW - lipInset * 2);
+
     mainCtx.fillStyle = pal.pale;
-    mainCtx.fillRect(islandLeft, frontBaseY, islandW, UNIT);
+    mainCtx.fillRect(lipX, frontBaseY, lipW, UNIT);
     mainCtx.fillStyle = pal.mid;
-    mainCtx.fillRect(islandLeft, frontBaseY + UNIT, islandW, UNIT);
+    mainCtx.fillRect(lipX + UNIT, frontBaseY + UNIT, Math.max(UNIT * 8, lipW - UNIT * 2), UNIT);
     mainCtx.fillStyle = pal.bgPage;
     mainCtx.fillRect(
-      snap(platLeft, UNIT),
+      snap(platLeft + UNIT * 2, UNIT),
       frontBaseY,
-      Math.max(UNIT * 4, snap(platW, UNIT)),
+      Math.max(UNIT * 4, snap(platW - UNIT * 4, UNIT)),
       DITHER,
     );
 
     // ------------------------------------------------------------------------
-    // LAYER 4B — One Organic, Asymmetrical Floating Cliff Underside
+    // LAYER 2B — Sleek, Tapered Asymmetrical Floating Cliff Underside
     // ------------------------------------------------------------------------
     const colCount = Math.max(8, Math.floor(islandW / UNIT));
     const colDepths: number[] = new Array(colCount);
 
     for (let i = 0; i < colCount; i++) {
       const u = i / Math.max(1, colCount - 1);
-      const d = snap(sampleCliffDepthNorm(u) * maxCliffDrop, UNIT);
-      colDepths[i] = Math.max(UNIT * 2, d);
+      const raw = sampleCliffDepthNorm(u);
+      colDepths[i] = raw <= 0.02 ? 0 : Math.max(UNIT * 2, snap(raw * maxCliffDrop, UNIT));
     }
 
     for (let i = 0; i < colCount; i++) {
-      const x = islandLeft + i * UNIT;
       const colH = colDepths[i];
+      if (colH <= 0) continue;
+
+      const x = islandLeft + i * UNIT;
       const prevH = i > 0 ? colDepths[i - 1] : 0;
       const nextH = i < colCount - 1 ? colDepths[i + 1] : 0;
       const u = i / Math.max(1, colCount - 1);
 
-      const band1H = Math.min(colH, snap(colH * 0.28, UNIT));
-      const band2H = Math.min(colH, snap(colH * 0.62, UNIT));
+      const band1H = Math.min(colH, snap(colH * 0.3, UNIT));
+      const band2H = Math.min(colH, snap(colH * 0.65, UNIT));
 
       mainCtx.fillStyle = pal.mid;
       mainCtx.fillRect(x, cliffTopY, UNIT, colH);
@@ -627,7 +510,7 @@ export function FloatingIslandCanvas({ stageRef, plateauRef }: FloatingIslandCan
           band2H - band1H,
           pal.mid,
           pal.deep,
-          u > 0.56 ? 0.5 : 0.25,
+          u > 0.54 ? 0.5 : 0.25,
           DITHER,
         );
       }
@@ -635,7 +518,7 @@ export function FloatingIslandCanvas({ stageRef, plateauRef }: FloatingIslandCan
       if (colH > band2H) {
         const lowerY = cliffTopY + band2H;
         const lowerH = colH - band2H;
-        if (u < 0.45 && lowerH > UNIT * 2) {
+        if (u < 0.48 && lowerH > UNIT * 2) {
           fillBayerRect(mainCtx, x, lowerY, UNIT, UNIT * 2, pal.mid, pal.deep, 0.5, DITHER);
           mainCtx.fillStyle = pal.deep;
           mainCtx.fillRect(x, lowerY + UNIT * 2, UNIT, lowerH - UNIT * 2);
@@ -646,7 +529,7 @@ export function FloatingIslandCanvas({ stageRef, plateauRef }: FloatingIslandCan
       }
 
       if (colH > nextH) {
-        const shadowStart = cliffTopY + Math.max(UNIT, nextH - UNIT * 2);
+        const shadowStart = cliffTopY + Math.max(UNIT, nextH - UNIT);
         const shadowH = cliffTopY + colH - shadowStart;
         if (shadowH > 0) {
           fillBayerRect(mainCtx, x, shadowStart, UNIT, shadowH, null, pal.deep, 0.75, DITHER);
@@ -655,52 +538,35 @@ export function FloatingIslandCanvas({ stageRef, plateauRef }: FloatingIslandCan
 
       if (colH > prevH) {
         const litStart = cliffTopY + Math.max(0, prevH);
-        const litH = Math.min(colH - Math.max(0, prevH), Math.max(UNIT, snap(colH * 0.55, UNIT)));
+        const litH = Math.min(colH - Math.max(0, prevH), Math.max(UNIT, snap(colH * 0.5, UNIT)));
         if (litH > 0) {
           mainCtx.fillStyle = pal.pale;
           mainCtx.fillRect(x, litStart, DITHER, litH);
         }
       }
-
-      if (colH >= UNIT * 7 && i % 2 === 0) {
-        const ledgeY = cliffTopY + snap(colH * 0.36, UNIT);
-        mainCtx.fillStyle = u < 0.5 ? pal.pale : pal.deep;
-        mainCtx.fillRect(x, ledgeY, UNIT, DITHER);
-      }
     }
 
     // ------------------------------------------------------------------------
-    // LAYER 5 — 3 Organic Detached Floating Rock Fragments (closer parallax plane)
+    // LAYER 3 — 2 Crisp Buoyant Detached Floating Pebbles
     // ------------------------------------------------------------------------
-    const frag1X = islandLeft + islandW * 0.14;
-    const frag1Y = cliffTopY + snap(sampleCliffDepthNorm(0.14) * maxCliffDrop, UNIT) + UNIT * 4;
-    drawDetachedRockChunk(satCtx, frag1X, frag1Y, 36, 24, pal);
+    const frag1X = islandLeft + islandW * 0.26;
+    const frag1Y = cliffTopY + snap(sampleCliffDepthNorm(0.26) * maxCliffDrop, UNIT) + UNIT * 4;
+    drawDetachedRockChunk(satCtx, frag1X, frag1Y, 24, 18, pal);
 
-    const frag2X = islandLeft + islandW * 0.62;
-    const frag2Y = cliffTopY + snap(sampleCliffDepthNorm(0.62) * maxCliffDrop, UNIT) + UNIT * 5;
-    drawDetachedRockChunk(satCtx, frag2X, frag2Y, 30, 18, pal);
-
-    if (isWide) {
-      const frag3X = Math.min(w - UNIT * 4, islandRight + UNIT * 4);
-      const frag3Y = cliffTopY + UNIT * 3;
-      drawDetachedRockChunk(satCtx, frag3X, frag3Y, 24, 18, pal);
-    } else {
-      const frag3X = islandLeft + islandW * 0.87;
-      const frag3Y = cliffTopY + snap(sampleCliffDepthNorm(0.87) * maxCliffDrop, UNIT) + UNIT * 4;
-      drawDetachedRockChunk(satCtx, frag3X, frag3Y, 24, 18, pal);
-    }
+    const frag2X = islandLeft + islandW * 0.66;
+    const frag2Y = cliffTopY + snap(sampleCliffDepthNorm(0.66) * maxCliffDrop, UNIT) + UNIT * 4;
+    drawDetachedRockChunk(satCtx, frag2X, frag2Y, 24, 12, pal);
   }, [geom, inkRevision]);
 
   const playState = inView ? 'running' : 'paused';
 
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 select-none">
-      {/* Full-bleed atmospheric distant floating islands & lower clouds (kept strictly below stats strip) */}
+      {/* Calm distant sky wisps (zero background clutter) */}
       <div
         ref={skyBackdropRef}
-        className="pointer-events-none absolute left-1/2 top-0 -bottom-12 w-screen max-w-[1920px] -translate-x-1/2"
+        className="pointer-events-none absolute left-1/2 top-0 -bottom-10 w-screen max-w-[1920px] -translate-x-1/2"
       >
-        {/* Plane 1: Farthest floating island silhouettes & wispy sky clouds */}
         <div ref={skyWrapRef} className="pointer-events-none absolute inset-0">
           <div
             className="island-far-drift pointer-events-none h-full w-full"
@@ -713,23 +579,9 @@ export function FloatingIslandCanvas({ stageRef, plateauRef }: FloatingIslandCan
             />
           </div>
         </div>
-
-        {/* Plane 2: Mid-far floating island shadows & companion clouds */}
-        <div ref={midSkyWrapRef} className="pointer-events-none absolute inset-0">
-          <div
-            className="island-cloud-drift pointer-events-none h-full w-full"
-            style={{ animationPlayState: playState }}
-          >
-            <canvas
-              ref={midSkyCanvasRef}
-              className="block h-full w-full"
-              style={{ imageRendering: 'pixelated' }}
-            />
-          </div>
-        </div>
       </div>
 
-      {/* Plane 3: Hero-style pixel cloud wisps drifting behind/beneath main cliff */}
+      {/* Subtle under-keel cloud wisps */}
       <div ref={farWrapRef} className="pointer-events-none absolute inset-0">
         <div
           className="island-cloud-drift pointer-events-none h-full w-full"
@@ -743,7 +595,7 @@ export function FloatingIslandCanvas({ stageRef, plateauRef }: FloatingIslandCan
         </div>
       </div>
 
-      {/* Plane 4: 3D-perspective top plateau & organic asymmetrical floating cliff underside */}
+      {/* Main bevelled plateau & sleek tapered cliff keel */}
       <div className="pointer-events-none absolute inset-0">
         <canvas
           ref={mainCanvasRef}
@@ -752,7 +604,7 @@ export function FloatingIslandCanvas({ stageRef, plateauRef }: FloatingIslandCan
         />
       </div>
 
-      {/* Plane 5: Detached floating rock fragments with close buoyancy parallax & bob */}
+      {/* 2 Buoyant floating pebbles */}
       <div ref={satWrapRef} className="pointer-events-none absolute inset-0">
         <div
           className="island-fragment-bob pointer-events-none h-full w-full"

@@ -13,7 +13,7 @@ const UNIT = 6; // Macro architectural & cloud stair-step block (18 / 3)
 const DITHER = 3; // Ordered Bayer sub-pixel unit (18 / 6)
 const WORLD_W = 1920; // Fixed panoramic kingdom width, centered on all viewports
 const WORLD_H = 480; // Logical height before parallax bleed
-const BLEED_Y = 48; // Extra vertical bleed on far/mid layers so parallax never reveals an edge
+const BLEED_Y = 96; // Generous vertical bleed so deep descending parallax never reveals an edge
 
 function readSkyPalette(): SkyPalette {
   const styles = getComputedStyle(document.documentElement);
@@ -890,9 +890,9 @@ export function SkyKingdomTransition() {
       const centerOffset = (vh * 0.5 - (rect.top + rect.height * 0.5)) / vh;
       const norm = Math.max(-1, Math.min(1, centerOffset));
 
-      // Far horizon moves slowest (largest positive lag), mid-ground moves faster, foreground stays 1:1 with Selected Work
-      farWrap.style.transform = `translate3d(0, ${(norm * 34).toFixed(1)}px, 0)`;
-      midWrap.style.transform = `translate3d(0, ${(norm * 16).toFixed(1)}px, 0)`;
+      // Deep aerial parallax: far spires lag strongly, royal citadel glides at mid-depth, foreground clouds stay 1:1
+      farWrap.style.transform = `translate3d(0, ${(norm * 84).toFixed(1)}px, 0)`;
+      midWrap.style.transform = `translate3d(0, ${(norm * 42).toFixed(1)}px, 0)`;
     };
 
     const schedule = () => {
@@ -952,7 +952,7 @@ export function SkyKingdomTransition() {
       {/* Layer 1: Far Horizon (lightest atmospheric sky haze + distant spires + drifting wisps/birds) */}
       <div
         ref={farWrapRef}
-        className="pointer-events-none absolute inset-x-0 -top-[48px] -bottom-[48px]"
+        className="pointer-events-none absolute inset-x-0 -top-[96px] -bottom-[96px]"
       >
         <canvas
           ref={farCanvasRef}
@@ -969,7 +969,7 @@ export function SkyKingdomTransition() {
       {/* Layer 2: Mid-ground Royal Citadel Silhouette + waving royal pennant flags */}
       <div
         ref={midWrapRef}
-        className="pointer-events-none absolute inset-x-0 -top-[48px] -bottom-[48px]"
+        className="pointer-events-none absolute inset-x-0 -top-[96px] -bottom-[96px]"
       >
         <canvas
           ref={midCanvasRef}

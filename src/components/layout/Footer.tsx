@@ -1,71 +1,34 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FileText, Mail, Moon, Sun } from 'lucide-react';
-import { motion, useReducedMotion } from 'motion/react';
 import { useLang } from '@/context/LangContext';
 import { PROFILE } from '@/data/profile';
 import { useContactModal } from '@/components/layout/ContactModal';
 import { Magnet } from '@/components/reactbits/Magnet';
-import {
-  KNIGHT_HELMET_FRONT_PATH,
-  KNIGHT_HELMET_PATH,
-} from '@/components/craft/SatriaKnightMark';
+import { UnderwaterReefScene } from '@/components/craft/UnderwaterReefScene';
 
-interface ClockCity {
-  id: string;
-  label: string;
-  timeZone: string;
-  isHome?: boolean;
-}
-
-const FOOTER_CITIES: ClockCity[] = [
-  { id: 'purwokerto', label: 'Purwokerto, ID', timeZone: 'Asia/Jakarta', isHome: true },
-  { id: 'london', label: 'London, UK', timeZone: 'Europe/London' },
-  { id: 'sf', label: 'San Francisco, US', timeZone: 'America/Los_Angeles' },
-];
-
-interface CityClockReading {
-  id: string;
-  label: string;
+interface LocalClockReading {
   time: string;
-  gmt: string;
   isDay: boolean;
-  isHome?: boolean;
 }
 
-function readCityClocks(): CityClockReading[] {
+function readPurwokertoClock(): LocalClockReading {
   const now = new Date();
-  return FOOTER_CITIES.map((city) => {
-    const time = new Intl.DateTimeFormat('en-GB', {
-      timeZone: city.timeZone,
+  const time = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Jakarta',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(now);
+  const hour = Number.parseInt(
+    new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Jakarta',
       hour: '2-digit',
-      minute: '2-digit',
       hour12: false,
-    }).format(now);
-
-    const hourStr = new Intl.DateTimeFormat('en-GB', {
-      timeZone: city.timeZone,
-      hour: '2-digit',
-      hour12: false,
-    }).format(now);
-    const hour = Number.parseInt(hourStr, 10);
-
-    const parts = new Intl.DateTimeFormat('en-US', {
-      timeZone: city.timeZone,
-      timeZoneName: 'shortOffset',
-    }).formatToParts(now);
-    const rawOffset = parts.find((p) => p.type === 'timeZoneName')?.value ?? 'GMT';
-    const gmt = rawOffset === 'GMT' ? 'GMT+0' : rawOffset;
-
-    return {
-      id: city.id,
-      label: city.label,
-      time,
-      gmt,
-      isDay: hour >= 6 && hour < 18,
-      isHome: city.isHome,
-    };
-  });
+    }).format(now),
+    10,
+  );
+  return { time, isDay: hour >= 6 && hour < 18 };
 }
 
 function LinkedInIcon() {
@@ -84,44 +47,33 @@ function GitHubIcon() {
   );
 }
 
-const HELMET_SPRING = {
-  type: 'spring' as const,
-  duration: 0.42,
-  bounce: 0.12,
-};
-
 export function Footer() {
   const { pick } = useLang();
   const { openContact } = useContactModal();
-  const shouldReduceMotion = useReducedMotion();
-  const hatchId = useId();
-  const [clocks, setClocks] = useState<CityClockReading[]>(readCityClocks);
-  const [helmetHovered, setHelmetHovered] = useState(false);
+  const [clock, setClock] = useState<LocalClockReading>(readPurwokertoClock);
 
   useEffect(() => {
     const id = window.setInterval(() => {
       if (!document.hidden) {
-        setClocks(readCityClocks());
+        setClock(readPurwokertoClock());
       }
     }, 10000);
     return () => window.clearInterval(id);
   }, []);
 
-  const lookForward = !shouldReduceMotion && helmetHovered;
-
   return (
     <footer
       aria-label={pick({ en: 'Site footer', id: 'Footer situs' })}
-      className="relative overflow-hidden bg-white pt-14 sm:pt-20"
+      className="relative overflow-hidden bg-white pt-12 sm:pt-16"
     >
-      {/* Top 3-Column Editorial Band */}
-      <div className="relative z-10 mx-auto max-w-[1200px] px-6 sm:px-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-start">
-          {/* Column 1: Signature Serif Name + Social Pills */}
+      {/* Top 3-Column Editorial Band (compact so entire footer fits gracefully within 100vh) */}
+      <div className="relative z-10 mx-auto max-w-[1200px] px-6 sm:px-10 pb-6 sm:pb-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Column 1: Signature Serif Name + Magnetic Social Pills */}
           <div className="lg:col-span-6">
             <h2
               className="font-display italic font-normal leading-[0.98] tracking-[-0.02em] text-[var(--ink)]"
-              style={{ fontSize: 'clamp(2.85rem, 5.2vw, 4.35rem)' }}
+              style={{ fontSize: 'clamp(2.5rem, 4.4vw, 3.65rem)' }}
             >
               Satria
               <br />
@@ -130,7 +82,7 @@ export function Footer() {
 
             <ul
               aria-label={pick({ en: 'Elsewhere', id: 'Tautan lain' })}
-              className="mt-7 flex flex-wrap items-center gap-2"
+              className="mt-5 flex flex-wrap items-center gap-2"
             >
               <li>
                 <Magnet magnetStrength={6}>
@@ -175,15 +127,17 @@ export function Footer() {
 
               {PROFILE.cvUrl && (
                 <li>
-                  <a
-                    href={PROFILE.cvUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#f3f5f8] px-2.5 text-xs font-medium text-[var(--ink)] hover:bg-[#e7ecf3] transition-colors"
-                  >
-                    <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>CV</span>
-                  </a>
+                  <Magnet magnetStrength={6}>
+                    <a
+                      href={PROFILE.cvUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#f3f5f8] px-2.5 text-xs font-medium text-[var(--ink)] hover:bg-[#e7ecf3] transition-colors"
+                    >
+                      <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>CV</span>
+                    </a>
+                  </Magnet>
                 </li>
               )}
 
@@ -204,7 +158,7 @@ export function Footer() {
             aria-label={pick({ en: 'Footer navigation', id: 'Navigasi footer' })}
             className="lg:col-span-2 lg:pt-1"
           >
-            <ul className="space-y-2.5 text-[14px] font-medium text-[var(--ink)]">
+            <ul className="space-y-2 text-[14px] font-medium text-[var(--ink)]">
               <li>
                 <Link to="/#work" className="hover:text-[#0077d4] transition-colors">
                   {pick(PROFILE.nav.work)}
@@ -232,79 +186,25 @@ export function Footer() {
             </ul>
           </nav>
 
-          {/* Column 3: Live 3-City Timezone Clocks (Active home city highlighted) */}
-          <ul
-            aria-label={pick({ en: 'Local times', id: 'Waktu lokal' })}
-            className="lg:col-span-4 lg:pt-1 space-y-2.5 text-[13.5px] tabular-nums"
-          >
-            {clocks.map((city) => (
-              <li
-                key={city.id}
-                className={`grid grid-cols-[16px_minmax(0,1fr)_auto_auto] items-center gap-x-3 ${
-                  city.isHome
-                    ? 'font-semibold text-[var(--ink)]'
-                    : 'font-normal text-[var(--ink-faint)]'
-                }`}
-              >
-                <span className="inline-flex items-center justify-center" aria-hidden="true">
-                  {city.isDay ? (
-                    <Sun className="h-3.5 w-3.5" />
-                  ) : (
-                    <Moon className="h-3.5 w-3.5" />
-                  )}
-                </span>
-                <span className="whitespace-nowrap">{city.label}</span>
-                <time>{city.time}</time>
-                <span className="min-w-[52px] text-right">{city.gmt}</span>
-              </li>
-            ))}
-          </ul>
+          {/* Column 3: Local Purwokerto Time Only (clean, focused) */}
+          <div className="lg:col-span-4 lg:pt-1 lg:flex lg:justify-end">
+            <div
+              aria-label={pick({ en: 'Local time in Purwokerto', id: 'Waktu lokal Purwokerto' })}
+              className="inline-flex items-center gap-3 rounded-full border border-[var(--line-faded)] bg-[#f6f8fb] px-3.5 py-2 text-[13px] font-medium text-[var(--ink)] tabular-nums"
+            >
+              <span className="inline-flex items-center justify-center text-[#0077d4]" aria-hidden="true">
+                {clock.isDay ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+              </span>
+              <span className="font-semibold">Purwokerto, ID</span>
+              <time>{clock.time}</time>
+              <span className="text-xs text-[var(--ink-faint)]">GMT+7</span>
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* Giant 45° Diagonal Azure-Blue Hatched Knight Helmet Artwork Bleeding Into Bottom Edge */}
-      <div className="relative mt-8 sm:mt-10 flex justify-center pointer-events-none select-none">
-        <div
-          onPointerEnter={(e) => {
-            if (e.pointerType === 'mouse') setHelmetHovered(true);
-          }}
-          onPointerLeave={() => setHelmetHovered(false)}
-          className="pointer-events-auto w-[min(88vw,460px)] sm:w-[540px] lg:w-[600px] leading-none"
-        >
-          <svg
-            viewBox="70 36 400 358"
-            className="block w-full h-auto"
-            aria-hidden="true"
-          >
-            <defs>
-              <pattern
-                id={hatchId}
-                width="6.5"
-                height="6.5"
-                patternUnits="userSpaceOnUse"
-                patternTransform="rotate(45)"
-              >
-                <line
-                  x1="0"
-                  y1="0"
-                  x2="0"
-                  y2="6.5"
-                  stroke="#1aa3ff"
-                  strokeWidth="2.4"
-                />
-              </pattern>
-            </defs>
-
-            <motion.path
-              fillRule="evenodd"
-              fill={`url(#${hatchId})`}
-              initial={false}
-              animate={{ d: lookForward ? KNIGHT_HELMET_FRONT_PATH : KNIGHT_HELMET_PATH }}
-              transition={HELMET_SPRING}
-            />
-          </svg>
-        </div>
-      </div>
+      {/* Bottom Sunken Hatched Knight Helmet Nestled in Underwater 4-Color Azure Pixel Coral Reef */}
+      <UnderwaterReefScene />
     </footer>
   );
 }

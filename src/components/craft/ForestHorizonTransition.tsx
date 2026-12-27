@@ -238,8 +238,8 @@ export function ForestHorizonTransition() {
   const inkRevision = useInkRevision();
 
   useDescendingParallax(rootRef, [
-    { ref: farWrapRef, speed: 32 },
-    { ref: midWrapRef, speed: 16 },
+    { ref: farWrapRef, speed: 74 },
+    { ref: midWrapRef, speed: 38 },
   ]);
 
   // Static background sky, distant pines, forest floor ridge & foreground white mist bank
@@ -527,7 +527,7 @@ function drawSwayingCachedPine(
     >
       <div
         ref={farWrapRef}
-        className="pointer-events-none absolute inset-x-0 -top-[48px] -bottom-[48px]"
+        className="pointer-events-none absolute inset-x-0 -top-[96px] -bottom-[96px]"
       >
         <canvas
           ref={farCanvasRef}
@@ -543,7 +543,7 @@ function drawSwayingCachedPine(
 
       <div
         ref={midWrapRef}
-        className="pointer-events-none absolute inset-x-0 -top-[48px] -bottom-[48px]"
+        className="pointer-events-none absolute inset-x-0 -top-[96px] -bottom-[96px]"
       >
         <canvas
           ref={midCanvasRef}

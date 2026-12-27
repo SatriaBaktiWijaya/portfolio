@@ -9,7 +9,7 @@ import { LaunchArrow } from '@/components/craft/LaunchArrow';
 import { Magnet } from '@/components/reactbits/Magnet';
 
 export function Navbar() {
-  const { lang, toggleLang, pick } = useLang();
+  const { pick } = useLang();
   const { openContact } = useContactModal();
   const { pathname, hash } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -101,8 +101,10 @@ export function Navbar() {
               setLeftHovered(false);
             }
           }}
-          className={`pointer-events-auto inline-flex h-[46px] items-center rounded-full border border-[var(--line-faded)] bg-white/95 backdrop-blur-sm shadow-[0_4px_20px_rgba(11,13,16,0.06)] transition-[padding,box-shadow] duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-            leftFolded ? 'p-[3px] shadow-[0_6px_22px_rgba(11,13,16,0.1)]' : 'p-1 pr-2'
+          className={`pointer-events-auto inline-flex h-[48px] items-center rounded-full border border-[var(--line-faded)] bg-white/95 backdrop-blur-sm transition-[padding,box-shadow] duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            leftFolded
+              ? 'p-[4px] shadow-[0_4px_16px_rgba(11,13,16,0.08)]'
+              : 'py-1.5 pl-2 pr-2.5 shadow-[0_2px_12px_rgba(11,13,16,0.05)]'
           }`}
         >
           {/* Always-visible Knight Helmet anchor */}
@@ -120,61 +122,46 @@ export function Navbar() {
               if (e.pointerType === 'mouse') setBrandHovered(true);
             }}
             onPointerLeave={() => setBrandHovered(false)}
-            className="inline-flex h-[38px] items-center rounded-full text-base font-semibold text-[var(--ink)] hover:bg-slate-100 transition-colors shrink-0 px-[7px]"
+            className={`inline-flex h-[38px] items-center rounded-full text-[15px] font-semibold text-[var(--ink)] hover:bg-slate-100/80 transition-colors shrink-0 ${
+              leftFolded ? 'px-[7px]' : 'px-2.5'
+            }`}
           >
             <SatriaKnightMark size={24} lookForward={brandHovered || leftFolded} />
             <span
               className={`hidden xs:inline-block overflow-hidden whitespace-nowrap transition-[max-width,opacity,margin] duration-[300ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                leftFolded ? 'max-w-0 opacity-0 ml-0' : 'max-w-[72px] opacity-100 ml-2 mr-1'
+                leftFolded ? 'max-w-0 opacity-0 ml-0' : 'max-w-[72px] opacity-100 ml-2 mr-0.5'
               }`}
             >
               Satria
             </span>
           </Link>
 
-          {/* Collapsible nav links + language switch + mobile trigger */}
+          {/* Collapsible nav links + mobile trigger */}
           <div
             aria-hidden={leftFolded}
             className={`inline-flex items-center overflow-hidden transition-[max-width,opacity,margin] duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
               leftFolded
                 ? 'max-w-0 opacity-0 ml-0 pointer-events-none'
-                : 'max-w-[360px] opacity-100 ml-0.5 pointer-events-auto'
+                : 'max-w-[260px] opacity-100 ml-1 pointer-events-auto'
             }`}
           >
-            <div className="hidden md:flex items-center gap-0.5 whitespace-nowrap">
+            <div className="hidden md:flex items-center gap-1 whitespace-nowrap">
               {navItems.map((item) => (
                 <Link
                   key={item.to}
                   to={item.to}
                   tabIndex={leftFolded ? -1 : undefined}
                   aria-current={item.active ? 'page' : undefined}
-                  className={`inline-flex h-9 items-center rounded-full px-3.5 text-base font-medium transition-colors ${
+                  className={`inline-flex h-9 items-center rounded-full px-3.5 text-[15px] font-medium transition-colors ${
                     item.active
                       ? 'bg-slate-100 text-[var(--ink)]'
-                      : 'text-[var(--ink-muted)] hover:bg-slate-100 hover:text-[var(--ink)]'
+                      : 'text-[var(--ink-muted)] hover:bg-slate-100/80 hover:text-[var(--ink)]'
                   }`}
                 >
                   {item.label}
                 </Link>
               ))}
             </div>
-
-            <span
-              className="hidden md:inline-block h-4 w-px shrink-0 bg-[var(--line-faded)] mx-1"
-              aria-hidden="true"
-            />
-
-            <button
-              type="button"
-              tabIndex={leftFolded ? -1 : undefined}
-              onClick={toggleLang}
-              aria-label={
-                lang === 'en' ? 'Switch language to Indonesian' : 'Ganti bahasa ke Inggris'
-              }
-              className="inline-flex h-9 shrink-0 items-center justify-center rounded-full px-2.5 text-xs font-semibold tabular-nums whitespace-nowrap text-[var(--ink)] hover:bg-slate-100 transition-colors"
-            >
-              {lang === 'en' ? 'EN / id' : 'en / ID'}
-            </button>
 
             <button
               ref={triggerRef}
@@ -211,12 +198,12 @@ export function Navbar() {
             onPointerLeave={() => setRightHovered(false)}
             onFocus={() => setRightHovered(true)}
             onBlur={() => setRightHovered(false)}
-            className={`launch-arrow-group inline-flex h-[46px] items-center rounded-full bg-[#0b0d10] text-white shadow-[0_6px_18px_rgba(11,13,16,0.16)] hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] transition-[padding,background-color] duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-              rightFolded ? 'p-[3px]' : 'pl-5 pr-[4px]'
+            className={`launch-arrow-group inline-flex h-[48px] items-center rounded-full bg-[#0b0d10] text-white shadow-[0_4px_14px_rgba(11,13,16,0.13)] hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] transition-[padding,background-color] duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              rightFolded ? 'p-[4px]' : 'pl-5 pr-[5px]'
             }`}
           >
             <span
-              className={`overflow-hidden whitespace-nowrap text-base font-medium transition-[max-width,opacity,margin] duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              className={`overflow-hidden whitespace-nowrap text-[15px] font-medium transition-[max-width,opacity,margin] duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 rightFolded ? 'max-w-0 opacity-0 mr-0' : 'max-w-[140px] opacity-100 mr-2.5'
               }`}
             >

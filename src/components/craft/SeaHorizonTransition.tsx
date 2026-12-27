@@ -284,8 +284,8 @@ export function SeaHorizonTransition() {
   const inkRevision = useInkRevision();
 
   useDescendingParallax(rootRef, [
-    { ref: farWrapRef, speed: 30 },
-    { ref: midWrapRef, speed: 14 },
+    { ref: farWrapRef, speed: 72 },
+    { ref: midWrapRef, speed: 36 },
   ]);
 
   useEffect(() => {
@@ -540,7 +540,7 @@ export function SeaHorizonTransition() {
     >
       <div
         ref={farWrapRef}
-        className="pointer-events-none absolute inset-x-0 -top-[48px] -bottom-[48px]"
+        className="pointer-events-none absolute inset-x-0 -top-[96px] -bottom-[96px]"
       >
         <canvas
           ref={farCanvasRef}
@@ -556,7 +556,7 @@ export function SeaHorizonTransition() {
 
       <div
         ref={midWrapRef}
-        className="pointer-events-none absolute inset-x-0 -top-[48px] -bottom-[48px]"
+        className="pointer-events-none absolute inset-x-0 -top-[96px] -bottom-[96px]"
       >
         <canvas
           ref={midCanvasRef}

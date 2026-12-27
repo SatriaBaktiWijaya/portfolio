@@ -148,30 +148,36 @@
   }
 }
 
-/* Selected Work 16:10 video card hover reveal (GPU transform + opacity, hover-gated) */
+/* Selected Work 16:10 video card hover reveal (silky GPU transform + opacity, hover-gated on desktop) */
+.work-card {
+  transition:
+    box-shadow 420ms var(--ease-out-expo),
+    border-color 320ms var(--ease-out-expo);
+}
+
 .work-card-media {
-  transition: transform 320ms var(--ease-out-expo);
+  transition: transform 520ms var(--ease-out-expo);
 }
 
 .work-card-scrim {
   opacity: 1;
-  transition: opacity 240ms var(--ease-out-expo);
+  transition: opacity 340ms var(--ease-out-expo);
 }
 
 .work-card-reveal {
   opacity: 1;
-  transform: translateY(0);
+  transform: translate3d(0, 0, 0);
   transition:
-    opacity 240ms var(--ease-out-expo),
-    transform 280ms var(--ease-out-expo);
+    opacity 320ms var(--ease-out-expo),
+    transform 420ms var(--ease-out-expo);
 }
 
 .work-card-arrow {
   opacity: 1;
-  transform: translateY(0) scale(1);
+  transform: translate3d(0, 0, 0) scale(1);
   transition:
-    opacity 220ms var(--ease-out-expo),
-    transform 260ms var(--ease-out-expo);
+    opacity 280ms var(--ease-out-expo),
+    transform 360ms var(--ease-out-expo);
 }
 
 @media (min-width: 768px) and (hover: hover) and (pointer: fine) {
@@ -181,17 +187,23 @@
 
   .work-card-reveal {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translate3d(0, 14px, 0);
   }
 
   .work-card-arrow {
     opacity: 0;
-    transform: translateY(-6px) scale(0.92);
+    transform: translate3d(0, -6px, 0) scale(0.9);
+  }
+
+  .work-card:hover,
+  .work-card:focus-visible {
+    border-color: rgba(0, 153, 255, 0.28);
+    box-shadow: 0 22px 48px -12px rgba(0, 119, 212, 0.16), 0 8px 20px -8px rgba(11, 13, 16, 0.08);
   }
 
   .work-card:hover .work-card-media,
   .work-card:focus-visible .work-card-media {
-    transform: scale(1.025);
+    transform: scale(1.035);
   }
 
   .work-card:hover .work-card-scrim,
@@ -202,7 +214,7 @@
   .work-card:hover .work-card-reveal,
   .work-card:focus-visible .work-card-reveal {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 
   .work-card:hover .work-card-reveal-1,
@@ -212,18 +224,18 @@
 
   .work-card:hover .work-card-reveal-2,
   .work-card:focus-visible .work-card-reveal-2 {
-    transition-delay: 45ms;
+    transition-delay: 50ms;
   }
 
   .work-card:hover .work-card-reveal-3,
   .work-card:focus-visible .work-card-reveal-3 {
-    transition-delay: 85ms;
+    transition-delay: 95ms;
   }
 
   .work-card:hover .work-card-arrow,
   .work-card:focus-visible .work-card-arrow {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
@@ -273,6 +285,31 @@
 .mind-bloom-root.is-active .mind-bloom-float {
   animation: mind-float 5.6s ease-in-out infinite;
   animation-delay: var(--float-delay, 0s);
+}
+
+/* Continuous upward freefall rain lines during Hero descent */
+@keyframes hero-rain-rush {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, -50%, 0);
+  }
+}
+
+.hero-rain-far {
+  animation: hero-rain-rush 7.5s linear infinite;
+}
+
+.hero-rain-near {
+  animation: hero-rain-rush 4.2s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-rain-far,
+  .hero-rain-near {
+    animation: none;
+  }
 }
 
 /* GitHub Activity Heatmap: 3D perspective ground, extruded pixel tiles & ambient island motion */
