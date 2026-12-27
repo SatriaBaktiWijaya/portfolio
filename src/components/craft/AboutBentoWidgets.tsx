@@ -316,7 +316,7 @@ export function ImpactNumbersCard() {
             key={item.label.en}
             className="group/stat min-w-0 rounded-[14px] border border-[var(--line-faded)] bg-white p-3 sm:p-3.5 flex flex-col justify-between transition-all duration-200 hover:border-[#57c1ff] hover:-translate-y-0.5 hover:shadow-[0_6px_16px_rgba(0,153,255,0.08)]"
           >
-            <p className="font-display italic font-semibold text-[28px] sm:text-[26px] md:text-[30px] lg:text-[32px] leading-none tracking-tight text-[var(--ink)] tabular-nums whitespace-nowrap">
+            <p className="font-bold text-[26px] sm:text-[24px] md:text-[28px] lg:text-[30px] leading-none tracking-tight text-[var(--ink)] tabular-nums whitespace-nowrap">
               <CountUp to={item.value} padZero={item.padZero} />
               {item.unit}
               {item.suffix && <span className="text-[#0099ff]">{item.suffix}</span>}
