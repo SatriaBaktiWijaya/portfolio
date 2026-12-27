@@ -6,6 +6,7 @@ import { PROFILE } from '@/data/profile';
 import { useContactModal } from '@/components/layout/ContactModal';
 import { SatriaKnightMark } from '@/components/craft/SatriaKnightMark';
 import { LaunchArrow } from '@/components/craft/LaunchArrow';
+import { Magnet } from '@/components/reactbits/Magnet';
 
 export function Navbar() {
   const { lang, toggleLang, pick } = useLang();
@@ -199,36 +200,38 @@ export function Navbar() {
         </nav>
 
         {/* Right unified CTA: opens Quick Contact Modal; folds into just the arrow circle on scroll */}
-        <button
-          type="button"
-          onClick={openContact}
-          aria-label={pick(PROFILE.nav.cta)}
-          onPointerEnter={(e) => {
-            if (e.pointerType === 'mouse') setRightHovered(true);
-          }}
-          onPointerLeave={() => setRightHovered(false)}
-          onFocus={() => setRightHovered(true)}
-          onBlur={() => setRightHovered(false)}
-          className={`launch-arrow-group pointer-events-auto inline-flex h-[46px] items-center rounded-full bg-[#0b0d10] text-white shadow-[0_6px_18px_rgba(11,13,16,0.16)] hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] transition-[padding,background-color] duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-            rightFolded ? 'p-[3px]' : 'pl-5 pr-[4px]'
-          }`}
-        >
-          <span
-            className={`overflow-hidden whitespace-nowrap text-base font-medium transition-[max-width,opacity,margin] duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-              rightFolded ? 'max-w-0 opacity-0 mr-0' : 'max-w-[140px] opacity-100 mr-2.5'
+        <Magnet magnetStrength={5} className="pointer-events-auto">
+          <button
+            type="button"
+            onClick={openContact}
+            aria-label={pick(PROFILE.nav.cta)}
+            onPointerEnter={(e) => {
+              if (e.pointerType === 'mouse') setRightHovered(true);
+            }}
+            onPointerLeave={() => setRightHovered(false)}
+            onFocus={() => setRightHovered(true)}
+            onBlur={() => setRightHovered(false)}
+            className={`launch-arrow-group inline-flex h-[46px] items-center rounded-full bg-[#0b0d10] text-white shadow-[0_6px_18px_rgba(11,13,16,0.16)] hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] transition-[padding,background-color] duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              rightFolded ? 'p-[3px]' : 'pl-5 pr-[4px]'
             }`}
           >
-            {pick(PROFILE.nav.cta)}
-          </span>
-          <span
-            aria-hidden="true"
-            className={`inline-flex shrink-0 items-center justify-center rounded-full transition-colors duration-200 ${
-              rightFolded ? 'h-[40px] w-[40px]' : 'h-[38px] w-[38px] bg-white/12'
-            }`}
-          >
-            <LaunchArrow className="h-4 w-4" />
-          </span>
-        </button>
+            <span
+              className={`overflow-hidden whitespace-nowrap text-base font-medium transition-[max-width,opacity,margin] duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                rightFolded ? 'max-w-0 opacity-0 mr-0' : 'max-w-[140px] opacity-100 mr-2.5'
+              }`}
+            >
+              {pick(PROFILE.nav.cta)}
+            </span>
+            <span
+              aria-hidden="true"
+              className={`inline-flex shrink-0 items-center justify-center rounded-full transition-colors duration-200 ${
+                rightFolded ? 'h-[40px] w-[40px]' : 'h-[38px] w-[38px] bg-white/12'
+              }`}
+            >
+              <LaunchArrow className="h-4 w-4" />
+            </span>
+          </button>
+        </Magnet>
       </div>
 
       {/* Mobile Menu Sheet */}

@@ -1,7 +1,10 @@
 import { useState } from 'react';
+import { motion } from 'motion/react';
 import { useLang } from '@/context/LangContext';
 import { PROFILE, type ToolkitItem } from '@/data/profile';
 import { TechIcon } from '@/components/craft/TechIcon';
+import { SpotlightCard } from '@/components/reactbits/SpotlightCard';
+import { BlurText } from '@/components/reactbits/BlurText';
 
 function ToolTile({
   item,
@@ -73,7 +76,7 @@ export function SkillsToolkitSection() {
           id="skills-toolkit-heading"
           className="font-display italic font-medium text-4xl sm:text-5xl leading-[1.05] tracking-tight text-[var(--ink)]"
         >
-          {pick({ en: 'Skills & Toolkit', id: 'Keahlian & Teknologi' })}
+          <BlurText text={pick({ en: 'Skills & Toolkit', id: 'Keahlian & Teknologi' })} />
         </h2>
 
         <div
@@ -81,36 +84,30 @@ export function SkillsToolkitSection() {
           aria-label={pick({ en: 'Filter skills by category', id: 'Filter keahlian' })}
           className="inline-flex flex-wrap items-center gap-1 rounded-full border border-[var(--line-faded)] bg-[#f6f8fb] p-1 self-start md:self-auto"
         >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeFilter === 'all'}
-            onClick={() => setActiveFilter('all')}
-            className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-              activeFilter === 'all'
-                ? 'bg-[#0b0d10] text-white shadow-xs'
-                : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
-            }`}
-          >
-            {pick({ en: 'All', id: 'Semua' })}
-          </button>
-
-          {groups.map((group) => {
-            const active = activeFilter === group.id;
+          {[
+            { id: 'all', label: pick({ en: 'All', id: 'Semua' }) },
+            ...groups.map((g) => ({ id: g.id, label: pick(g.shortLabel) })),
+          ].map((tab) => {
+            const active = activeFilter === tab.id;
             return (
               <button
-                key={group.id}
+                key={tab.id}
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => setActiveFilter(group.id)}
-                className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                  active
-                    ? 'bg-[#0b0d10] text-white shadow-xs'
-                    : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                onClick={() => setActiveFilter(tab.id)}
+                className={`relative rounded-full px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                  active ? 'text-white' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
                 }`}
               >
-                {pick(group.shortLabel)}
+                {active && (
+                  <motion.span
+                    layoutId="skills-tab-pill"
+                    transition={{ type: 'spring', duration: 0.36, bounce: 0.16 }}
+                    className="absolute inset-0 rounded-full bg-[#0b0d10] shadow-xs"
+                  />
+                )}
+                <span className="relative z-10">{tab.label}</span>
               </button>
             );
           })}
@@ -124,42 +121,44 @@ export function SkillsToolkitSection() {
         }`}
       >
         {visibleGroups.map((group) => (
-          <div
+          <SpotlightCard
             key={group.id}
             className="rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-5 sm:p-6 transition-colors hover:border-[var(--line-strong)]"
           >
-            {/* Compact Category Bar */}
-            <div className="flex items-center justify-between gap-2 mb-4">
-              <div className="flex items-center gap-2">
-                <span className="inline-flex h-5 items-center justify-center rounded-md bg-[#e8f6ff] border border-[#bce6ff] px-1.5 text-[10px] font-semibold text-[#0077d4] tabular-nums">
-                  {group.index}
+            <div>
+              {/* Compact Category Bar */}
+              <div className="flex items-center justify-between gap-2 mb-4">
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex h-5 items-center justify-center rounded-md bg-[#e8f6ff] border border-[#bce6ff] px-1.5 text-[10px] font-semibold text-[#0077d4] tabular-nums">
+                    {group.index}
+                  </span>
+                  <h3 className="text-sm font-semibold tracking-tight text-[var(--ink)]">
+                    {pick(group.group)}
+                  </h3>
+                </div>
+                <span className="text-[11px] font-medium text-[var(--ink-faint)] tabular-nums">
+                  {String(group.items.length).padStart(2, '0')}
                 </span>
-                <h3 className="text-sm font-semibold tracking-tight text-[var(--ink)]">
-                  {pick(group.group)}
-                </h3>
               </div>
-              <span className="text-[11px] font-medium text-[var(--ink-faint)] tabular-nums">
-                {String(group.items.length).padStart(2, '0')}
-              </span>
-            </div>
 
-            {/* Tactile Elevated Tool Tiles */}
-            <div
-              className={`grid gap-2.5 ${
-                isSingleFocus
-                  ? 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4'
-                  : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-2 lg:grid-cols-3'
-              }`}
-            >
-              {group.items.map((item) => (
-                <ToolTile
-                  key={item.name}
-                  item={item}
-                  showTag={isSingleFocus}
-                />
-              ))}
+              {/* Tactile Elevated Tool Tiles */}
+              <div
+                className={`grid gap-2.5 ${
+                  isSingleFocus
+                    ? 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4'
+                    : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-2 lg:grid-cols-3'
+                }`}
+              >
+                {group.items.map((item) => (
+                  <ToolTile
+                    key={item.name}
+                    item={item}
+                    showTag={isSingleFocus}
+                  />
+                ))}
+              </div>
             </div>
-          </div>
+          </SpotlightCard>
         ))}
       </div>
     </section>

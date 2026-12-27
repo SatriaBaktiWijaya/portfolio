@@ -9,6 +9,8 @@ import {
 import { ChevronLeft, ChevronRight, Moon, Pause, Play, Sparkles, Sun } from 'lucide-react';
 import { useLang, type LocalizedText } from '@/context/LangContext';
 import { readSkyPalette } from '@/components/craft/pixelSkyEngine';
+import { SpotlightCard } from '@/components/reactbits/SpotlightCard';
+import { CountUp } from '@/components/reactbits/CountUp';
 
 /* ============================================================================
  * Card 4: Live Purwokerto Map + Real-Time WIB Clock
@@ -49,7 +51,7 @@ export function PurwokertoMapCard() {
   }, []);
 
   return (
-    <div className="group relative aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-5 sm:p-6 flex flex-col justify-between overflow-hidden transition-colors hover:border-[var(--line-strong)]">
+    <SpotlightCard className="group aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-5 sm:p-6 transition-colors hover:border-[var(--line-strong)]">
       {/* Map Frame */}
       <div className="relative flex-1 w-full rounded-[16px] overflow-hidden border border-[#bce6ff] bg-[#e8f6ff]">
         {/* Crisp stylized Central Java pixel-topography SVG */}
@@ -202,7 +204,7 @@ export function PurwokertoMapCard() {
           7.43°S · 109.25°E
         </div>
       </div>
-    </div>
+    </SpotlightCard>
   );
 }
 
@@ -211,14 +213,16 @@ export function PurwokertoMapCard() {
  * ============================================================================ */
 
 interface MetricTile {
-  value: string;
+  value: number;
+  padZero?: number;
+  unit?: string;
   suffix?: string;
   label: LocalizedText;
 }
 
 const IMPACT_METRICS: MetricTile[] = [
   {
-    value: '3,000',
+    value: 3000,
     suffix: '+',
     label: {
       en: 'GDGoC TUP reach',
@@ -226,7 +230,8 @@ const IMPACT_METRICS: MetricTile[] = [
     },
   },
   {
-    value: '10K',
+    value: 10,
+    unit: 'K',
     suffix: '+',
     label: {
       en: 'Groupy views',
@@ -234,14 +239,15 @@ const IMPACT_METRICS: MetricTile[] = [
     },
   },
   {
-    value: '06',
+    value: 6,
+    padZero: 2,
     label: {
       en: 'Shipped web apps',
       id: 'Aplikasi web rilis',
     },
   },
   {
-    value: '835',
+    value: 835,
     label: {
       en: 'TOEIC English score',
       id: 'Skor TOEIC',
@@ -253,7 +259,7 @@ export function ImpactNumbersCard() {
   const { pick } = useLang();
 
   return (
-    <div className="relative aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-5 sm:p-6 flex flex-col justify-between overflow-hidden transition-colors hover:border-[var(--line-strong)]">
+    <SpotlightCard className="aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-5 sm:p-6 transition-colors hover:border-[var(--line-strong)]">
       {/* Header row */}
       <div className="flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#0077d4]">
@@ -269,11 +275,12 @@ export function ImpactNumbersCard() {
       <div className="mt-3 flex-1 grid grid-cols-2 grid-rows-2 gap-2.5">
         {IMPACT_METRICS.map((item) => (
           <div
-            key={item.value}
+            key={item.label.en}
             className="group/stat rounded-[14px] border border-[var(--line-faded)] bg-white p-3.5 flex flex-col justify-between transition-all duration-200 hover:border-[#57c1ff] hover:-translate-y-0.5 hover:shadow-[0_6px_16px_rgba(0,153,255,0.08)]"
           >
             <p className="font-display italic font-semibold text-[30px] sm:text-[34px] leading-none tracking-tight text-[var(--ink)] tabular-nums">
-              {item.value}
+              <CountUp to={item.value} padZero={item.padZero} />
+              {item.unit}
               {item.suffix && <span className="text-[#0099ff]">{item.suffix}</span>}
             </p>
             <p className="mt-1.5 text-[11px] leading-tight font-medium text-[var(--ink-muted)]">
@@ -282,7 +289,7 @@ export function ImpactNumbersCard() {
           </div>
         ))}
       </div>
-    </div>
+    </SpotlightCard>
   );
 }
 
@@ -727,10 +734,8 @@ export function PocketKingdomCard() {
   };
 
   return (
-    <div
-      ref={containerRef}
-      className="group relative aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-5 sm:p-6 flex flex-col justify-between overflow-hidden transition-colors hover:border-[var(--line-strong)]"
-    >
+    <SpotlightCard className="group aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-5 sm:p-6 transition-colors hover:border-[var(--line-strong)]">
+      <div ref={containerRef} className="flex h-full w-full flex-col justify-between">
       {/* Interactive Pixel Canvas Stage */}
       <button
         type="button"
@@ -763,7 +768,8 @@ export function PocketKingdomCard() {
           {pick({ en: 'Tap to hop', id: 'Klik main' })}
         </span>
       </button>
-    </div>
+      </div>
+    </SpotlightCard>
   );
 }
 
@@ -936,7 +942,7 @@ export function MiniVinylPlayerCard() {
   };
 
   return (
-    <div className="relative aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-5 sm:p-6 flex flex-col justify-between overflow-hidden transition-colors hover:border-[var(--line-strong)]">
+    <SpotlightCard className="aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-5 sm:p-6 transition-colors hover:border-[var(--line-strong)]">
       {/* Top Status & Track Switcher */}
       <div className="flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line-faded)] bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[var(--ink)]">
@@ -1141,6 +1147,6 @@ export function MiniVinylPlayerCard() {
           ))}
         </div>
       </div>
-    </div>
+    </SpotlightCard>
   );
 }

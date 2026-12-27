@@ -4,6 +4,8 @@ import { useLang, type LocalizedText } from '@/context/LangContext';
 import { useContactModal } from '@/components/layout/ContactModal';
 import { SatriaKnightMark } from '@/components/craft/SatriaKnightMark';
 import { LaunchArrow } from '@/components/craft/LaunchArrow';
+import { SpotlightCard } from '@/components/reactbits/SpotlightCard';
+import { TiltGlareCard } from '@/components/reactbits/TiltGlareCard';
 import {
   ImpactNumbersCard,
   MiniVinylPlayerCard,
@@ -169,18 +171,19 @@ function CertificateDeckCard({
   };
 
   return (
-    <div
-      ref={cardRef}
-      onPointerEnter={() => setPaused(true)}
-      onPointerLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-          setPaused(false);
-        }
-      }}
-      className="group relative aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-5 sm:p-6 flex flex-col items-center justify-between overflow-hidden transition-colors hover:border-[var(--line-strong)]"
-    >
+    <SpotlightCard className="group aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-5 sm:p-6 transition-colors hover:border-[var(--line-strong)]">
+      <div
+        ref={cardRef}
+        onPointerEnter={() => setPaused(true)}
+        onPointerLeave={() => setPaused(false)}
+        onFocus={() => setPaused(true)}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+            setPaused(false);
+          }
+        }}
+        className="flex h-full w-full flex-col items-center justify-between"
+      >
       {/* Dynamic top badge matching active certificate */}
       <span className="relative z-20 inline-flex items-center rounded-full border border-[#bce6ff] bg-[#e8f6ff] px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-[#0077d4]">
         {pick(active.badge)}
@@ -255,7 +258,8 @@ function CertificateDeckCard({
           {pick(active.caption)}
         </p>
       </div>
-    </div>
+      </div>
+    </SpotlightCard>
   );
 }
 
@@ -294,7 +298,8 @@ function PhotoDeckCard({
   layers.sort((a, b) => b.offset - a.offset);
 
   return (
-    <div className="group relative aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-5 sm:p-6 flex flex-col items-center justify-between overflow-hidden transition-colors hover:border-[var(--line-strong)]">
+    <SpotlightCard className="group aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-5 sm:p-6 transition-colors hover:border-[var(--line-strong)]">
+      <div className="flex h-full w-full flex-col items-center justify-between">
       {/* Subtle zoom trigger on hover */}
       <button
         type="button"
@@ -380,7 +385,8 @@ function PhotoDeckCard({
           {pick(caption)}
         </p>
       </div>
-    </div>
+      </div>
+    </SpotlightCard>
   );
 }
 
@@ -418,8 +424,10 @@ export function AboutBentoGrid() {
       <section aria-label={pick({ en: 'Life and snapshots', id: 'Galeri dan cerita singkat' })}>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
           {/* Card 1: Portrait + Azure Pixel Sky Backdrop + Postage Stamp + Tilted Sticky Note */}
-          <div className="relative aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-6 flex items-center justify-center overflow-hidden">
-            <div className="relative w-[74%] aspect-square rounded-[20px] bg-[#57c1ff] shadow-[0_10px_24px_rgba(0,153,255,0.16)] overflow-visible">
+          <SpotlightCard className="aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-6 transition-colors hover:border-[var(--line-strong)]">
+            <div className="flex h-full w-full items-center justify-center">
+              <TiltGlareCard maxTilt={3.2} className="w-[74%] aspect-square rounded-[20px]">
+                <div className="relative h-full w-full rounded-[20px] bg-[#57c1ff] shadow-[0_10px_24px_rgba(0,153,255,0.16)] overflow-visible">
               {/* Crisp 4-color Azure pixel sky clouds behind transparent portrait cutout */}
               <div className="absolute inset-0 overflow-hidden rounded-[20px]" aria-hidden="true">
                 <svg
@@ -461,8 +469,10 @@ export function AboutBentoGrid() {
                   })}
                 </p>
               </div>
+                </div>
+              </TiltGlareCard>
             </div>
-          </div>
+          </SpotlightCard>
 
           {/* Card 2: Auto-switching 3-Certificate Deck (NASA, Krenova ETAPE, LKS Juara 1) */}
           <CertificateDeckCard
@@ -515,29 +525,32 @@ export function AboutBentoGrid() {
           <MiniVinylPlayerCard />
 
           {/* Card 8: Knight Helmet Brand Mark Story */}
-          <div
-            onPointerEnter={(e) => {
-              if (e.pointerType === 'mouse') setHelmetHovered(true);
-            }}
-            onPointerLeave={() => setHelmetHovered(false)}
-            className="relative aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-6 flex flex-col items-center justify-between overflow-hidden transition-colors hover:border-[var(--line-strong)]"
-          >
-            <div className="flex-1 flex items-center justify-center">
-              <div className="text-[#0099ff]">
-                <SatriaKnightMark size={118} lookForward={helmetHovered} />
+          <SpotlightCard className="aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-6 transition-colors hover:border-[var(--line-strong)]">
+            <div
+              onPointerEnter={(e) => {
+                if (e.pointerType === 'mouse') setHelmetHovered(true);
+              }}
+              onPointerLeave={() => setHelmetHovered(false)}
+              className="flex h-full w-full flex-col items-center justify-between"
+            >
+              <div className="flex-1 flex items-center justify-center">
+                <div className="text-[#0099ff]">
+                  <SatriaKnightMark size={118} lookForward={helmetHovered} />
+                </div>
               </div>
-            </div>
 
-            <p className="text-center text-xs text-[var(--ink-faint)]">
-              {pick({
-                en: 'Knight mark · hover me',
-                id: 'Logo ksatria · coba hover',
-              })}
-            </p>
-          </div>
+              <p className="text-center text-xs text-[var(--ink-faint)]">
+                {pick({
+                  en: 'Knight mark · hover me',
+                  id: 'Logo ksatria · coba hover',
+                })}
+              </p>
+            </div>
+          </SpotlightCard>
 
           {/* Card 9: Quick Snapshot / Currently Card */}
-          <div className="relative aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-5 sm:p-6 flex flex-col items-center justify-center overflow-hidden">
+          <SpotlightCard className="aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-5 sm:p-6 transition-colors hover:border-[var(--line-strong)]">
+            <div className="flex h-full w-full flex-col items-center justify-center">
             <div className="w-full h-full rounded-[18px] bg-white border border-[var(--line-faded)] shadow-[0_8px_24px_rgba(11,13,16,0.05)] overflow-hidden flex flex-col justify-between">
               {/* Mini 4-color Azure pixel horizon bar */}
               <div className="h-5 w-full overflow-hidden" aria-hidden="true">
@@ -609,7 +622,8 @@ export function AboutBentoGrid() {
                 </button>
               </div>
             </div>
-          </div>
+            </div>
+          </SpotlightCard>
         </div>
       </section>
 

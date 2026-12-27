@@ -8,6 +8,9 @@ import { AboutBentoGrid } from '@/components/craft/AboutBentoGrid';
 import { SkillsToolkitSection } from '@/components/craft/SkillsToolkitSection';
 import { LaunchArrow } from '@/components/craft/LaunchArrow';
 import { PageTransition } from '@/components/layout/PageTransition';
+import { SpotlightCard } from '@/components/reactbits/SpotlightCard';
+import { BlurText } from '@/components/reactbits/BlurText';
+import { Magnet } from '@/components/reactbits/Magnet';
 
 function ExperienceLogoTile({ logo, alt }: { logo: string; alt: string }) {
   return (
@@ -104,21 +107,27 @@ function ExperienceCard({ item }: { item: ExperienceItem }) {
   );
 
   const rowClass =
-    'group flex rounded-2xl border border-[var(--line-faded)] bg-[#f6f8fb] p-3.5 transition-colors hover:border-[var(--line-strong)] hover:bg-white';
+    'group block rounded-2xl border border-[var(--line-faded)] bg-[#f6f8fb] transition-colors hover:border-[var(--line-strong)] hover:bg-white';
+
+  const cardInner = (
+    <SpotlightCard className="rounded-2xl p-3.5">
+      {inner}
+    </SpotlightCard>
+  );
 
   if (item.href) {
     return isInternal ? (
       <Link to={item.href} className={rowClass}>
-        {inner}
+        {cardInner}
       </Link>
     ) : (
       <a href={item.href} target="_blank" rel="noreferrer" className={rowClass}>
-        {inner}
+        {cardInner}
       </a>
     );
   }
 
-  return <div className={rowClass}>{inner}</div>;
+  return <div className={rowClass}>{cardInner}</div>;
 }
 
 export function AboutPage() {
@@ -149,7 +158,7 @@ export function AboutPage() {
               className="font-display italic font-medium leading-[1.06] tracking-tight text-[var(--ink)]"
               style={{ fontSize: 'clamp(2.35rem, 4.3vw, 3.35rem)' }}
             >
-              {pick(PROFILE.about.title)}
+              <BlurText text={pick(PROFILE.about.title)} />
             </h1>
 
             <p className="mt-5 text-[15px] sm:text-base leading-relaxed text-[var(--ink-muted)] max-w-[46ch]">
@@ -281,24 +290,28 @@ export function AboutPage() {
         <SkillsToolkitSection />
 
         {/* Section 4: Friendly Bottom CTA */}
-        <section className="mt-14 sm:mt-16 rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-          <div>
-            <h2 className="font-display italic font-medium text-3xl sm:text-4xl text-[var(--ink)] leading-tight">
-              {pick({ en: 'Want to build something together?', id: 'Mau bikin sesuatu bareng?' })}
-            </h2>
-            <p className="text-sm sm:text-base text-[var(--ink-muted)] mt-1.5">
-              {pick(PROFILE.availability)}
-            </p>
+        <SpotlightCard className="mt-14 sm:mt-16 rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-6 sm:p-8">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+            <div>
+              <h2 className="font-display italic font-medium text-3xl sm:text-4xl text-[var(--ink)] leading-tight">
+                {pick({ en: 'Want to build something together?', id: 'Mau bikin sesuatu bareng?' })}
+              </h2>
+              <p className="text-sm sm:text-base text-[var(--ink-muted)] mt-1.5">
+                {pick(PROFILE.availability)}
+              </p>
+            </div>
+            <Magnet magnetStrength={5} className="shrink-0">
+              <button
+                type="button"
+                onClick={openContact}
+                className="launch-arrow-group inline-flex min-h-[44px] items-center justify-center gap-2.5 rounded-full bg-[#0b0d10] px-5 py-2.5 text-sm font-medium text-white hover:bg-neutral-800 transition-colors shrink-0"
+              >
+                <span>{pick(PROFILE.nav.cta)}</span>
+                <LaunchArrow className="h-4 w-4" />
+              </button>
+            </Magnet>
           </div>
-          <button
-            type="button"
-            onClick={openContact}
-            className="launch-arrow-group inline-flex min-h-[44px] items-center justify-center gap-2.5 rounded-full bg-[#0b0d10] px-5 py-2.5 text-sm font-medium text-white hover:bg-neutral-800 transition-colors shrink-0"
-          >
-            <span>{pick(PROFILE.nav.cta)}</span>
-            <LaunchArrow className="h-4 w-4" />
-          </button>
-        </section>
+        </SpotlightCard>
       </div>
     </PageTransition>
   );

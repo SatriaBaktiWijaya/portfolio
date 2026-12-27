@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { useLang } from '@/context/LangContext';
 import { PROFILE } from '@/data/profile';
 import { useContactModal } from '@/components/layout/ContactModal';
+import { Magnet } from '@/components/reactbits/Magnet';
 import {
   KNIGHT_HELMET_FRONT_PATH,
   KNIGHT_HELMET_PATH,
@@ -132,38 +133,44 @@ export function Footer() {
               className="mt-7 flex flex-wrap items-center gap-2"
             >
               <li>
-                <a
-                  href={PROFILE.linkedin}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#f3f5f8] px-2.5 text-xs font-medium text-[var(--ink)] hover:bg-[#e7ecf3] transition-colors"
-                >
-                  <LinkedInIcon />
-                  <span>LinkedIn</span>
-                </a>
+                <Magnet magnetStrength={6}>
+                  <a
+                    href={PROFILE.linkedin}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#f3f5f8] px-2.5 text-xs font-medium text-[var(--ink)] hover:bg-[#e7ecf3] transition-colors"
+                  >
+                    <LinkedInIcon />
+                    <span>LinkedIn</span>
+                  </a>
+                </Magnet>
               </li>
 
               <li>
-                <a
-                  href={PROFILE.github}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#f3f5f8] px-2.5 text-xs font-medium text-[var(--ink)] hover:bg-[#e7ecf3] transition-colors"
-                >
-                  <GitHubIcon />
-                  <span>GitHub</span>
-                </a>
+                <Magnet magnetStrength={6}>
+                  <a
+                    href={PROFILE.github}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#f3f5f8] px-2.5 text-xs font-medium text-[var(--ink)] hover:bg-[#e7ecf3] transition-colors"
+                  >
+                    <GitHubIcon />
+                    <span>GitHub</span>
+                  </a>
+                </Magnet>
               </li>
 
               <li>
-                <button
-                  type="button"
-                  onClick={openContact}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#f3f5f8] px-2.5 text-xs font-medium text-[var(--ink)] hover:bg-[#e7ecf3] transition-colors"
-                >
-                  <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>Email</span>
-                </button>
+                <Magnet magnetStrength={6}>
+                  <button
+                    type="button"
+                    onClick={openContact}
+                    className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#f3f5f8] px-2.5 text-xs font-medium text-[var(--ink)] hover:bg-[#e7ecf3] transition-colors"
+                  >
+                    <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>Email</span>
+                  </button>
+                </Magnet>
               </li>
 
               {PROFILE.cvUrl && (

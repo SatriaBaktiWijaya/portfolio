@@ -12,6 +12,9 @@ import { ForestHorizonTransition } from '@/components/craft/ForestHorizonTransit
 import { SeaHorizonTransition } from '@/components/craft/SeaHorizonTransition';
 import { BeyondSnowLayer } from '@/components/craft/BeyondSnowLayer';
 import { PageTransition } from '@/components/layout/PageTransition';
+import { TiltGlareCard } from '@/components/reactbits/TiltGlareCard';
+import { SpotlightCard } from '@/components/reactbits/SpotlightCard';
+import { BlurText } from '@/components/reactbits/BlurText';
 
 export function HomePage() {
   const { pick } = useLang();
@@ -28,7 +31,7 @@ export function HomePage() {
         <div className="mx-auto w-full max-w-[1380px] px-6 sm:px-10 lg:px-14">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
             <h2 className="font-display italic font-medium text-6xl leading-[1.02] tracking-tight text-[var(--ink)]">
-              {pick({ en: 'Selected Work', id: 'Karya Pilihan' })}
+              <BlurText text={pick({ en: 'Selected Work', id: 'Karya Pilihan' })} />
             </h2>
             <span className="text-xs font-medium tracking-wider text-[var(--ink-faint)] tabular-nums">
               {String(PROJECTS.length).padStart(2, '0')} {pick({ en: 'PROJECTS', id: 'PROYEK' })}
@@ -37,14 +40,14 @@ export function HomePage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
             {PROJECTS.map((project) => (
-              <Link
-                key={project.slug}
-                to={`/work/${project.slug}`}
-                data-project-slug={project.slug}
-                data-perch="card"
-                className="work-card group relative block overflow-hidden rounded-[20px] border border-black/8 aspect-[16/10] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
-                style={{ backgroundColor: project.accentTint }}
-              >
+              <TiltGlareCard key={project.slug} className="rounded-[20px]">
+                <Link
+                  to={`/work/${project.slug}`}
+                  data-project-slug={project.slug}
+                  data-perch="card"
+                  className="work-card group relative block overflow-hidden rounded-[20px] border border-black/8 aspect-[16/10] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                  style={{ backgroundColor: project.accentTint }}
+                >
                 {/* Uncropped 16:10 Video Surface matching exact 1600x1000 render ratio */}
                 <div className="work-card-media h-full w-full">
                   {project.media?.video ? (
@@ -112,6 +115,7 @@ export function HomePage() {
                   </p>
                 </div>
               </Link>
+              </TiltGlareCard>
             ))}
           </div>
         </div>
@@ -141,7 +145,7 @@ export function HomePage() {
         <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
             <h2 className="font-display italic font-medium text-5xl sm:text-6xl leading-[1.02] tracking-tight text-[var(--ink)]">
-              {pick({ en: 'How I Build', id: 'Prinsip Kerja' })}
+              <BlurText text={pick({ en: 'How I Build', id: 'Prinsip Kerja' })} />
             </h2>
             <span className="text-xs font-medium tracking-wider text-[var(--ink-faint)] tabular-nums">
               04 {pick({ en: 'PRINCIPLES', id: 'PRINSIP' })}
@@ -150,7 +154,7 @@ export function HomePage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {PROFILE.principles.map((item) => (
-              <div
+              <SpotlightCard
                 key={item.number}
                 className="rounded-[22px] border border-[var(--line-faded)] bg-[#f6f8fb] p-5 sm:p-6 transition-colors hover:border-[var(--line-strong)]"
               >
@@ -165,7 +169,7 @@ export function HomePage() {
                 <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-muted)]">
                   {pick(item.description)}
                 </p>
-              </div>
+              </SpotlightCard>
             ))}
           </div>
         </div>
