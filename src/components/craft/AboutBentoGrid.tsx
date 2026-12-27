@@ -466,10 +466,10 @@ export function AboutBentoGrid() {
 
               {/* Tilted warm sticky note overlapping bottom-left shoulder without covering face or clipping */}
               <div className="absolute -bottom-4 -left-4 sm:-bottom-5 sm:-left-5 z-20 w-[58%] sm:w-[56%] max-w-[162px] -rotate-[4deg] rounded-[4px] bg-[#fef1b3] px-2.5 py-2 sm:px-3 sm:py-2 shadow-[0_8px_20px_rgba(11,13,16,0.12)] border border-[#ead98a]/70">
-                <p className="font-semibold text-[12px] sm:text-[13px] leading-[1.25] text-[#2b2412]">
+                <p className="font-display italic font-medium text-[13px] sm:text-[14px] leading-[1.2] text-[#2b2412]">
                   {pick({
-                    en: 'Communities, websites & content. Ship it ;)',
-                    id: 'Komunitas, website & konten. Gas ship ;)',
+                    en: 'Communities, websites & a little content. Ship it ;)',
+                    id: 'Komunitas, website & sedikit konten. Gas ship ;)',
                   })}
                 </p>
               </div>
@@ -621,8 +621,8 @@ export function AboutBentoGrid() {
                       </dt>
                       <dd className="font-medium text-[var(--ink)]">
                         {pick({
-                          en: 'Community · Web · Content',
-                          id: 'Komunitas · Web · Konten',
+                          en: 'Community · Web · a bit of Content',
+                          id: 'Komunitas · Web · sedikit Konten',
                         })}
                       </dd>
                     </div>

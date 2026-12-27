@@ -263,8 +263,8 @@ const IMPACT_METRICS: MetricTile[] = [
     value: 3000,
     suffix: '+',
     label: {
-      en: 'GDGoC TUP reach',
-      id: 'Jangkauan GDGoC',
+      en: 'People reached via GDGoC',
+      id: 'Orang terjangkau GDGoC',
     },
   },
   {
@@ -272,8 +272,8 @@ const IMPACT_METRICS: MetricTile[] = [
     unit: 'K',
     suffix: '+',
     label: {
-      en: 'Groupy views',
-      id: 'Views Groupy',
+      en: 'Views on Groupy videos',
+      id: 'Views video Groupy',
     },
   },
   {
@@ -287,7 +287,7 @@ const IMPACT_METRICS: MetricTile[] = [
   {
     value: 835,
     label: {
-      en: 'TOEIC English score',
+      en: 'TOEIC score',
       id: 'Skor TOEIC',
     },
   },
@@ -859,7 +859,7 @@ export function PocketKingdomCard() {
         </span>
 
         <span className="pointer-events-none absolute bottom-2.5 left-2.5 rounded-full bg-white/88 backdrop-blur-xs border border-[#bce6ff] px-2.5 py-0.5 text-[10px] font-medium text-[#0077d4]">
-          {pick({ en: 'Tap to hop', id: 'Klik main' })}
+          {pick({ en: "Tap, he's friendly", id: 'Klik, dia ramah' })}
         </span>
       </button>
       </div>

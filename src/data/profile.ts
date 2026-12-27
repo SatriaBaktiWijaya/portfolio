@@ -156,8 +156,8 @@ export const PROFILE = {
       id: 'Membangun web yang jernih & terasa hidup.',
     },
     introLead: {
-      en: "I'm Satria — Software Engineering student & web developer turning data, maps, and ideas into crisp interfaces.",
-      id: 'Saya Satria — mahasiswa RPL & web developer yang mengubah data, peta, dan ide jadi antarmuka rapi.',
+      en: "I'm Satria. I build communities and websites, with a little content on the side.",
+      id: 'Saya Satria. Saya membangun komunitas dan website, plus sedikit konten.',
     },
     outsideTitle: {
       en: 'Outside of code:',
@@ -191,16 +191,16 @@ export const PROFILE = {
             role: { en: 'Co-Lead', id: 'Co-Lead' },
             period: { en: 'Now', id: 'Sekarang' },
             summary: {
-              en: 'Campus dev community direction & workshops.',
-              id: 'Arah komunitas developer kampus & workshop.',
+              en: 'Community direction & workshops.',
+              id: 'Arah komunitas & workshop.',
             },
           },
           {
             role: { en: 'Social Media Manager', id: 'Social Media Manager' },
             period: { en: '2025–2026', id: '2025–2026' },
             summary: {
-              en: 'Content strategy, campaigns & visual storytelling.',
-              id: 'Strategi konten, kampanye & visual storytelling.',
+              en: 'Content & campaigns.',
+              id: 'Konten & kampanye.',
             },
           },
         ],
@@ -211,8 +211,8 @@ export const PROFILE = {
         role: { en: 'Software Engineering', id: 'S1 Rekayasa Perangkat Lunak' },
         period: { en: 'Now', id: 'Sekarang' },
         summary: {
-          en: 'Software architecture & collaborative product builds.',
-          id: 'Arsitektur perangkat lunak & bangun produk bareng tim.',
+          en: 'Software architecture & team builds.',
+          id: 'Arsitektur software & kerja tim.',
         },
         href: 'https://bse-pwt.telkomuniversity.ac.id/',
         logo: '/media/logos/telkom.png',
@@ -224,8 +224,8 @@ export const PROFILE = {
         role: { en: 'Frontend · Krenova Finalist', id: 'Frontend · Finalis Krenova' },
         period: { en: '2025–2026', id: '2025–2026' },
         summary: {
-          en: 'Direct-harvest storefront for local farmers.',
-          id: 'Etalase panen langsung untuk petani Banyumas.',
+          en: 'Storefront for local farmers.',
+          id: 'Etalase untuk petani lokal.',
         },
         href: '/work/etalase-pertanian',
         logo: '/media/logos/etape.svg',
@@ -237,8 +237,8 @@ export const PROFILE = {
         role: { en: 'Video & Content', id: 'Video & Konten' },
         period: { en: 'Now', id: 'Sekarang' },
         summary: {
-          en: 'Short-form videos & community storytelling.',
-          id: 'Video pendek & konten storytelling komunitas.',
+          en: 'Short videos & community stories.',
+          id: 'Video pendek & cerita komunitas.',
         },
         href: 'https://groupy.id/home',
         logo: '/media/logos/groupy.png',
@@ -253,8 +253,8 @@ export const PROFILE = {
         },
         period: { en: '2024–2025', id: '2024–2025' },
         summary: {
-          en: 'Web tools & Instagram/YouTube content with Kemenhub.',
-          id: 'Aplikasi web & konten Instagram/YouTube bersama Kemenhub.',
+          en: 'Web tools & content with Kemenhub.',
+          id: 'Aplikasi web & konten bersama Kemenhub.',
         },
         logo: '/media/logos/kemenhub.png',
         logoAlt: 'Kementerian Perhubungan RI logo',
