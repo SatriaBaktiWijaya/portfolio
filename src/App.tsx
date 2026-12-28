@@ -23,23 +23,23 @@ function RouteDocumentTitle() {
     document.documentElement.lang = lang;
 
     if (pathname === '/') {
-      document.title = 'Satria — Web Developer';
+      document.title = 'Satria · Web Developer';
       return;
     }
 
     if (pathname === '/about') {
-      document.title = lang === 'id' ? 'Tentang — Satria' : 'About — Satria';
+      document.title = lang === 'id' ? 'Tentang · Satria' : 'About · Satria';
       return;
     }
 
     if (pathname.startsWith('/work/')) {
       const slug = pathname.slice('/work/'.length);
       const project = getProjectBySlug(slug);
-      document.title = project ? `${project.title} — Satria` : 'Work — Satria';
+      document.title = project ? `${project.title} · Satria` : 'Work · Satria';
       return;
     }
 
-    document.title = '404 — Satria';
+    document.title = '404 · Satria';
   }, [pathname, lang]);
 
   return null;

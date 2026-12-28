@@ -440,7 +440,7 @@ export function GitHubActivityCard() {
               <span className="font-medium text-[var(--sky-pale)]">
                 {formatShortDate(tooltip.day.date, lang)}
               </span>{' '}
-              —{' '}
+              ·{' '}
               <span className="font-semibold text-white">{tooltip.day.count}</span>{' '}
               {pick({
                 en: tooltip.day.count === 1 ? 'contribution' : 'contributions',
@@ -504,7 +504,7 @@ export function GitHubActivityCard() {
                           const isPeakDay = Boolean(
                             bestDay && bestDay.count > 0 && cell.date === bestDay.date,
                           );
-                          const label = `${formatShortDate(cell.date, lang)} — ${cell.count} ${pick({
+                          const label = `${formatShortDate(cell.date, lang)} · ${cell.count} ${pick({
                             en: cell.count === 1 ? 'contribution' : 'contributions',
                             id: 'kontribusi',
                           })}${isPeakDay ? ` (${pick({ en: 'Peak day', id: 'Hari terpadat' })})` : ''}`;

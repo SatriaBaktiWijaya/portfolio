@@ -1,4 +1,4 @@
-# Satria Bakti Wijaya — Web Developer
+# Satria Bakti Wijaya · Web Developer
 
 > Personal portfolio of Satria Bakti Wijaya, a Software Engineering student and Web Developer based in Purwokerto, Indonesia, focused on building fast, tactile web applications from interactive React interfaces and WebGIS dashboards to full-stack and AI-powered systems.
 

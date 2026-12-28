@@ -184,7 +184,7 @@ export const PROJECTS: ProjectEntry[] = [
       id: 'Studio latihan bicara hands-free berbasis Gemini 4 Live WebSocket, shader WebGL Orbkit, dan Supabase Edge Functions dengan token sesi sementara yang aman.',
     },
     challenge: {
-      en: 'Practicing spoken English or interview responses alone rarely feels natural—text-only chatbots break conversational flow, while exposing live AI API keys on the client is unsafe for production web apps.',
+      en: 'Practicing spoken English or interview responses alone rarely feels natural. Text-only chatbots break conversational flow, while exposing live AI API keys on the client is unsafe for production web apps.',
       id: 'Berlatih berbicara bahasa Inggris atau wawancara sendiri sering terasa kaku jika hanya lewat chat teks, sementara memanggil API AI suara langsung dari browser berisiko membocorkan kunci API di produksi.',
     },
     solution: {
@@ -474,7 +474,7 @@ export const PROJECTS: ProjectEntry[] = [
               id: 'Sertifikat Penghargaan Finalis Lomba Krenova Kabupaten Banyumas Tahun 2026 untuk ETAPE',
             },
             caption: {
-              en: 'Official Finalist Certificate — Lomba Krenova Kabupaten Banyumas 2026 (No. 000.9.2/39.7/2026).',
+              en: 'Official Finalist Certificate: Lomba Krenova Kabupaten Banyumas 2026 (No. 000.9.2/39.7/2026).',
               id: 'Sertifikat Penghargaan Finalis Lomba Krenova Kabupaten Banyumas Tahun 2026 (No. 000.9.2/39.7/2026).',
             },
           },

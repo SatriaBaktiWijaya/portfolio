@@ -80,8 +80,8 @@ export const PROFILE = {
     },
   },
   heroSubtitle: {
-    en: "I'm Satria. I design and engineer thoughtful web experiences — from first sketch to shipped code.",
-    id: 'Saya Satria. Saya merancang dan membangun pengalaman web yang matang — dari sketsa awal hingga kode siap rilis.',
+    en: "I'm Satria. I design and engineer thoughtful web experiences, from first sketch to shipped code.",
+    id: 'Saya Satria. Saya merancang dan membangun pengalaman web yang matang, dari sketsa awal hingga kode siap rilis.',
   },
   email: 'satriabaktiwijaya35@gmail.com',
   whatsapp: 'https://wa.me/6285158900265',
@@ -176,8 +176,8 @@ export const PROFILE = {
       ],
     },
     locationLine: {
-      en: 'Based in Purwokerto, Indonesia — always happy to chat or build together.',
-      id: 'Tinggal di Purwokerto, Indonesia — selalu terbuka buat ngobrol atau kolaborasi.',
+      en: 'Based in Purwokerto, Indonesia. Always happy to chat or build together.',
+      id: 'Tinggal di Purwokerto, Indonesia. Selalu terbuka buat ngobrol atau kolaborasi.',
     },
     experience: [
       {

@@ -56,7 +56,7 @@ const EN_SEGMENTS: readonly CopySegment[] = [
   },
   {
     kind: 'text',
-    text: 'is the core of how I build — refining until every interaction feels effortless.',
+    text: 'is the core of how I build, refining until every interaction feels effortless.',
   },
 ];
 

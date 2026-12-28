@@ -211,7 +211,7 @@ function LostKnightCanvas() {
     <button
       type="button"
       onClick={triggerHop}
-      aria-label="Lost pixel knight diorama — click to hop"
+      aria-label="Lost pixel knight diorama: click to hop"
       className="group relative mx-auto block w-full max-w-[340px] overflow-hidden rounded-[22px] border border-[var(--line-faded)] bg-[#bce6ff] shadow-[0_14px_36px_rgba(0,153,255,0.14)] transition-transform active:scale-[0.985]"
     >
       <canvas

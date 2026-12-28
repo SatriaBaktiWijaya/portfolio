@@ -835,8 +835,8 @@ export function PocketKingdomCard() {
         type="button"
         onClick={handleCanvasClick}
         aria-label={pick({
-          en: `Pocket Kingdom pixel toy — click to jump and bloom flowers (${bloomCount} of ${MAX_FLOWERS})`,
-          id: `Mainan piksel Pocket Kingdom — klik untuk melompat dan menumbuhkan bunga (${bloomCount} dari ${MAX_FLOWERS})`,
+          en: `Pocket Kingdom pixel toy: click to jump and bloom flowers (${bloomCount} of ${MAX_FLOWERS})`,
+          id: `Mainan piksel Pocket Kingdom: klik untuk melompat dan menumbuhkan bunga (${bloomCount} dari ${MAX_FLOWERS})`,
         })}
         className="relative flex-1 w-full rounded-[16px] overflow-hidden border border-[#bce6ff] bg-[#57c1ff] cursor-pointer touch-manipulation select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] active:scale-[0.99] transition-transform"
       >
