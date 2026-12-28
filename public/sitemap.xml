@@ -1,42 +1,42 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://satriabaktiwijaya.vercel.app/</loc>
+    <loc>https://satria.fun/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://satriabaktiwijaya.vercel.app/about</loc>
+    <loc>https://satria.fun/about</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://satriabaktiwijaya.vercel.app/work/riceguard</loc>
+    <loc>https://satria.fun/work/riceguard</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://satriabaktiwijaya.vercel.app/work/speakmate</loc>
+    <loc>https://satria.fun/work/speakmate</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://satriabaktiwijaya.vercel.app/work/field-shift</loc>
+    <loc>https://satria.fun/work/field-shift</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://satriabaktiwijaya.vercel.app/work/ngelaprak</loc>
+    <loc>https://satria.fun/work/ngelaprak</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://satriabaktiwijaya.vercel.app/work/etalase-pertanian</loc>
+    <loc>https://satria.fun/work/etalase-pertanian</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://satriabaktiwijaya.vercel.app/work/kopi-loka</loc>
+    <loc>https://satria.fun/work/kopi-loka</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>

@@ -49,6 +49,7 @@
 - Summary: Specialty coffee and artisanal roastery web experience showcasing single-origin Indonesian beans, tasting notes, and roast profiles.
 
 ## Pages & Contact
+- Website: https://satria.fun
 - Home: /
 - About, Experience & Toolkit: /about
 - Email: satriabaktiwijaya35@gmail.com

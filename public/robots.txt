@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://satriabaktiwijaya.vercel.app/sitemap.xml
+Sitemap: https://satria.fun/sitemap.xml
