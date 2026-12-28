@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { useLang } from '@/context/LangContext';
 import { PROFILE } from '@/data/profile';
 import { SkyCanvas } from '@/components/craft/SkyCanvas';
 import { AsciiPortrait } from '@/components/craft/AsciiPortrait';
 import { MindBloomLayer, type MindBloomHandle } from '@/components/craft/MindBloomLayer';
+import { hasCompletedBootPreload } from '@/utils/preloadAssets';
 
 function clamp01(v: number): number {
   return Math.min(1, Math.max(0, v));
@@ -108,11 +110,36 @@ export function ScrollHero() {
 
   const [portraitVisible, setPortraitVisible] = useState(false);
   const [mindOpen, setMindOpen] = useState(false);
+  const [heroEntered, setHeroEntered] = useState(() => hasCompletedBootPreload());
+  const [scrolledPastTop, setScrolledPastTop] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(() =>
     typeof window !== 'undefined'
       ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
       : false,
   );
+
+  // Trigger opening Hero entrance right as InitialPreloader lifts (or immediately if already booted)
+  useEffect(() => {
+    if (heroEntered) return;
+    const onReady = () => setHeroEntered(true);
+    window.addEventListener('app:preloader-done', onReady, { once: true });
+    // Safety fallback in case preloader already resolved before mount
+    const fallback = window.setTimeout(() => setHeroEntered(true), 2600);
+    return () => {
+      window.removeEventListener('app:preloader-done', onReady);
+      window.clearTimeout(fallback);
+    };
+  }, [heroEntered]);
+
+  // Fade out bottom scroll cue as soon as user starts descending
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolledPastTop(window.scrollY > 36);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const beforeCopy = PROFILE.heroBefore[lang];
   const afterCopy = PROFILE.heroAfter[lang];
@@ -460,8 +487,13 @@ export function ScrollHero() {
           <h1
             ref={h1BoxRef}
             aria-label={`${beforeCopy.line1} ${beforeCopy.line2}`}
-            className="grid place-items-center font-display italic font-medium tracking-[-0.025em] text-[var(--ink)] leading-[0.96]"
-            style={{ fontSize: 'clamp(3.5rem, 8.6vw, 7.25rem)' }}
+            className="grid place-items-center font-display italic font-medium tracking-[-0.025em] text-[var(--ink)] leading-[0.96] transition-[opacity,transform,filter] duration-[680ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+            style={{
+              fontSize: 'clamp(3.5rem, 8.6vw, 7.25rem)',
+              opacity: heroEntered || reducedMotion ? 1 : 0,
+              transform: heroEntered || reducedMotion ? 'translate3d(0, 0, 0) scale(1)' : 'translate3d(0, 18px, 0) scale(0.985)',
+              filter: heroEntered || reducedMotion ? 'blur(0px)' : 'blur(6px)',
+            }}
           >
             {/* BEFORE Headline (visible at p = 0, fades out word-by-word) */}
             {!reducedMotion && (
@@ -575,9 +607,35 @@ export function ScrollHero() {
             </span>
           </h1>
 
-          <p className="mx-auto mt-7 sm:mt-8 max-w-[540px] text-base leading-relaxed text-[var(--ink-muted)]">
+          <p
+            className="mx-auto mt-7 sm:mt-8 max-w-[540px] text-base leading-relaxed text-[var(--ink-muted)] transition-[opacity,transform] duration-[620ms] delay-[110ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+            style={{
+              opacity: heroEntered || reducedMotion ? 1 : 0,
+              transform: heroEntered || reducedMotion ? 'translate3d(0, 0, 0)' : 'translate3d(0, 14px, 0)',
+            }}
+          >
             {pick(PROFILE.heroSubtitle)}
           </p>
+        </div>
+
+        {/* Subtle bottom scroll invitation that fades out as soon as user starts descending */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-7 sm:bottom-9 z-20 flex justify-center transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          style={{
+            opacity: heroEntered && !scrolledPastTop ? 1 : 0,
+            transform:
+              heroEntered && !scrolledPastTop
+                ? 'translate3d(0, 0, 0)'
+                : 'translate3d(0, 10px, 0)',
+          }}
+        >
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line-faded)] bg-white/90 px-3.5 py-1.5 text-[11px] font-medium tracking-wide text-[var(--ink-muted)] shadow-[0_4px_16px_rgba(11,13,16,0.06)] backdrop-blur-xs">
+            <span>{pick({ en: 'Scroll to explore', id: 'Gulir ke bawah' })}</span>
+            <ChevronDown
+              className={`h-3.5 w-3.5 text-[#0099ff] ${reducedMotion ? '' : 'animate-bounce'}`}
+            />
+          </span>
         </div>
       </div>
     </section>

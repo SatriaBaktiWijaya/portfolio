@@ -1,5 +1,7 @@
+import { useRef, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
+import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
 import { useLang } from '@/context/LangContext';
 import { PROJECTS } from '@/data/projects';
 import { ScrollHero } from '@/components/craft/ScrollHero';
@@ -15,11 +17,93 @@ import { PageTransition } from '@/components/layout/PageTransition';
 import { TiltGlareCard } from '@/components/reactbits/TiltGlareCard';
 import { BlurText } from '@/components/reactbits/BlurText';
 
+/** Hairline GPU-accelerated scroll progress indicator across the entire landing page. */
+function ScrollProgressBar() {
+  const reduced = useReducedMotion();
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 28,
+    restDelta: 0.001,
+  });
+
+  if (reduced) return null;
+
+  return (
+    <motion.div
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-x-0 top-0 z-[65] h-[2px] origin-left bg-[#0099ff]"
+      style={{ scaleX }}
+    />
+  );
+}
+
+/** Scroll-scrubbed card entrance: glides up, scales in, and clarifies tied directly to scroll position. */
+function ScrollRevealCard({
+  index,
+  children,
+}: {
+  index: number;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const reduced = useReducedMotion();
+  const isRightCol = index % 2 === 1;
+
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start end', 'start 0.78'],
+  });
+
+  const y = useTransform(scrollYProgress, [0, 1], [isRightCol ? 44 : 28, 0]);
+  const scale = useTransform(scrollYProgress, [0, 1], [0.96, 1]);
+  const opacity = useTransform(scrollYProgress, [0, 0.85, 1], [0.32, 0.96, 1]);
+
+  if (reduced) {
+    return <div>{children}</div>;
+  }
+
+  return (
+    <motion.div
+      ref={ref}
+      style={{ y, scale, opacity }}
+      className="will-change-transform"
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/** Scroll-scrubbed buoyant rise for full-width showcase sections (e.g. Floating Sky Island). */
+function ScrollRiseSection({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const reduced = useReducedMotion();
+
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start end', 'start 0.72'],
+  });
+
+  const y = useTransform(scrollYProgress, [0, 1], [32, 0]);
+  const opacity = useTransform(scrollYProgress, [0, 0.8, 1], [0.38, 0.95, 1]);
+
+  if (reduced) {
+    return <div>{children}</div>;
+  }
+
+  return (
+    <motion.div ref={ref} style={{ y, opacity }} className="will-change-transform">
+      {children}
+    </motion.div>
+  );
+}
+
 export function HomePage() {
   const { pick } = useLang();
 
   return (
     <PageTransition>
+      <ScrollProgressBar />
       <ScrollHero />
 
       {/* Seamless 3-layer pixel-art floating sky kingdom horizon transition */}
@@ -38,8 +122,9 @@ export function HomePage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
-            {PROJECTS.map((project) => (
-              <TiltGlareCard key={project.slug} className="rounded-[20px]">
+            {PROJECTS.map((project, idx) => (
+              <ScrollRevealCard key={project.slug} index={idx}>
+                <TiltGlareCard className="rounded-[20px]">
                 <Link
                   to={`/work/${project.slug}`}
                   data-project-slug={project.slug}
@@ -115,6 +200,7 @@ export function HomePage() {
                 </div>
               </Link>
               </TiltGlareCard>
+              </ScrollRevealCard>
             ))}
           </div>
         </div>
@@ -127,7 +213,9 @@ export function HomePage() {
         className="relative scroll-mt-24 overflow-x-clip w-full bg-[var(--bg-page)] pt-12 sm:pt-18 lg:pt-20 pb-2 sm:pb-4"
       >
         <div className="mx-auto max-w-[1360px] px-4 sm:px-8">
-          <GitHubActivityCard />
+          <ScrollRiseSection>
+            <GitHubActivityCard />
+          </ScrollRiseSection>
         </div>
       </section>
 
