@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { useLang } from '@/context/LangContext';
+import { BlurText } from '@/components/reactbits/BlurText';
+import { CountUp } from '@/components/reactbits/CountUp';
 import {
   GITHUB_CONTRIBUTIONS_SNAPSHOT,
   GITHUB_USERNAME,
@@ -353,7 +355,7 @@ export function GitHubActivityCard() {
       <div className="relative z-10 mx-auto max-w-[1160px]">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h2 className="font-display italic font-medium text-4xl sm:text-6xl leading-[1.02] tracking-tight text-[var(--ink)]">
-            {pick({ en: 'Shipping in public.', id: 'Konsisten menulis kode.' })}
+            <BlurText text={pick({ en: 'Shipping in public.', id: 'Konsisten menulis kode.' })} />
           </h2>
 
           <a
@@ -373,7 +375,7 @@ export function GitHubActivityCard() {
               {pick({ en: 'Last 12 months', id: '12 bulan terakhir' })}
             </span>
             <span className="mt-1 block text-2xl sm:text-4xl font-semibold tracking-tight text-[var(--ink)] tabular-nums">
-              {totalCount}
+              <CountUp to={totalCount} />
             </span>
           </div>
 
@@ -382,7 +384,7 @@ export function GitHubActivityCard() {
               {pick({ en: 'Current streak', id: 'Streak aktif' })}
             </span>
             <span className="mt-1 block text-2xl sm:text-4xl font-semibold tracking-tight text-[var(--ink)] tabular-nums">
-              {currentStreak}
+              <CountUp to={currentStreak} />
               <span className="ml-1.5 text-sm sm:text-base font-medium tracking-normal text-[var(--ink-muted)]">
                 {pick({ en: 'days', id: 'hari' })}
               </span>

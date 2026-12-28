@@ -5,6 +5,7 @@ import { useLang } from '@/context/LangContext';
 import { PROFILE } from '@/data/profile';
 import { useContactModal } from '@/components/layout/ContactModal';
 import { Magnet } from '@/components/reactbits/Magnet';
+import { BlurText } from '@/components/reactbits/BlurText';
 import { UnderwaterReefScene } from '@/components/craft/UnderwaterReefScene';
 
 interface LocalClockReading {
@@ -110,12 +111,11 @@ export function Footer() {
           {/* Column 1: Signature Serif Name + Magnetic Social Pills */}
           <div className="lg:col-span-6">
             <h2
-              className="font-display italic font-normal leading-[0.98] tracking-[-0.02em] text-[var(--ink)]"
+              className="font-display italic font-normal leading-[0.98] tracking-[-0.02em] text-[var(--ink)] flex flex-col items-start"
               style={{ fontSize: 'clamp(2.25rem, 4.4vw, 3.65rem)' }}
             >
-              Satria
-              <br />
-              Bakti Wijaya
+              <BlurText text="Satria" />
+              <BlurText text="Bakti Wijaya" baseDelay={0.08} />
             </h2>
 
             <ul

@@ -11,6 +11,8 @@ import { emitSnowBurst } from '@/data/pixelWorld';
 import { DITHER, fillBayerRect, readSkyPalette } from './pixelSkyEngine';
 import { LaunchArrow } from './LaunchArrow';
 import { Magnet } from '@/components/reactbits/Magnet';
+import { BlurText } from '@/components/reactbits/BlurText';
+import { FadeContent } from '@/components/reactbits/FadeContent';
 
 const CARD_COUNT = BEYOND_PHOTOS.length;
 const IDLE_SPEED = 0.11; // rad/s (~57s per full orbit)
@@ -558,29 +560,31 @@ export function BeyondWorkSection() {
             className="font-display italic font-medium leading-[0.98] tracking-[-0.025em] text-[var(--ink)] flex flex-col items-center"
             style={{ fontSize: 'clamp(2.85rem, 6.8vw, 5.5rem)' }}
           >
-            <span>{pick({ en: 'Beyond', id: 'Di luar' })}</span>
-            <span>{pick({ en: 'work', id: 'proyek' })}</span>
+            <BlurText text={pick({ en: 'Beyond', id: 'Di luar' })} />
+            <BlurText text={pick({ en: 'work', id: 'proyek' })} baseDelay={0.09} />
           </h2>
 
-          <p className="mt-4 sm:mt-5 text-[15px] sm:text-base leading-[1.75] sm:leading-[1.8] text-[var(--ink-muted)] text-pretty">
-            {lang === 'id' ? (
-              <>
-                Selalu bergerak, jarang diam. Aktif sebagai Co-Lead di{' '}
-                <InlineBrandLink item={BEYOND_LINKS.gdgoc} />, kuliah S1 Software Engineering di{' '}
-                <InlineBrandLink item={BEYOND_LINKS.telkom} />, dan ikut membuat video kreatif
-                untuk <InlineBrandLink item={BEYOND_LINKS.groupy} />, diselingi kopi dan latihan di
-                sela-selanya.
-              </>
-            ) : (
-              <>
-                Always moving, rarely still. Co-leading developer communities at{' '}
-                <InlineBrandLink item={BEYOND_LINKS.gdgoc} />, studying Software Engineering at{' '}
-                <InlineBrandLink item={BEYOND_LINKS.telkom} />, and making videos around{' '}
-                <InlineBrandLink item={BEYOND_LINKS.groupy} />, with plenty of coffee and lifting in
-                between.
-              </>
-            )}
-          </p>
+          <FadeContent delay={0.12} y={14}>
+            <p className="mt-4 sm:mt-5 text-[15px] sm:text-base leading-[1.75] sm:leading-[1.8] text-[var(--ink-muted)] text-pretty">
+              {lang === 'id' ? (
+                <>
+                  Selalu bergerak, jarang diam. Aktif sebagai Co-Lead di{' '}
+                  <InlineBrandLink item={BEYOND_LINKS.gdgoc} />, kuliah S1 Software Engineering di{' '}
+                  <InlineBrandLink item={BEYOND_LINKS.telkom} />, dan ikut membuat video kreatif
+                  untuk <InlineBrandLink item={BEYOND_LINKS.groupy} />, diselingi kopi dan latihan di
+                  sela-selanya.
+                </>
+              ) : (
+                <>
+                  Always moving, rarely still. Co-leading developer communities at{' '}
+                  <InlineBrandLink item={BEYOND_LINKS.gdgoc} />, studying Software Engineering at{' '}
+                  <InlineBrandLink item={BEYOND_LINKS.telkom} />, and making videos around{' '}
+                  <InlineBrandLink item={BEYOND_LINKS.groupy} />, with plenty of coffee and lifting in
+                  between.
+                </>
+              )}
+            </p>
+          </FadeContent>
 
           {/* Unified CTA Pill (text + arrow are ONE single interactive link; hovering parts front cards & launches arrow) */}
           <div
