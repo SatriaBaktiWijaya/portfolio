@@ -15,12 +15,12 @@ import {
 const SCENE_W = 160;
 const SCENE_H = 90;
 const GROUND_Y = 66;
-const MIN_DISPLAY_MS = 1050;
-const REDUCED_MIN_DISPLAY_MS = 260;
-const HARD_TIMEOUT_MS = 3600;
-const SKIP_REVEAL_MS = 1800;
-const EXIT_DURATION_MS = 480;
-const REDUCED_EXIT_MS = 220;
+const MIN_DISPLAY_MS = 520;
+const REDUCED_MIN_DISPLAY_MS = 180;
+const HARD_TIMEOUT_MS = 2400;
+const SKIP_REVEAL_MS = 1100;
+const EXIT_DURATION_MS = 380;
+const REDUCED_EXIT_MS = 180;
 
 interface SkyCloud {
   x: number;
@@ -686,8 +686,8 @@ export function InitialPreloader(): ReactElement | null {
         ? Math.min(100, timeProgress)
         : Math.min(96, Math.max(realPercentRef.current, Math.min(82, timeProgress * 0.85)));
 
-      s.progress += (targetProgress - s.progress) * Math.min(1, 0.14 * dt);
-      if (targetProgress >= 99.6 && s.progress > 98.8) {
+      s.progress += (targetProgress - s.progress) * Math.min(1, 0.24 * dt);
+      if (targetProgress >= 99.4 && s.progress > 97.5) {
         s.progress = 100;
       }
 
@@ -725,7 +725,7 @@ export function InitialPreloader(): ReactElement | null {
               });
             }
           }
-        } else if (now - readyAtMs >= (reducedMotion ? 80 : 180)) {
+        } else if (now - readyAtMs >= (reducedMotion ? 60 : 110)) {
           triggerExit();
         }
       }

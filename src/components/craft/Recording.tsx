@@ -23,10 +23,43 @@ export function Recording({
   className = '',
   aspectRatio = '16 / 10',
 }: RecordingProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [isMoving, setIsMoving] = useState(false);
+  const [shouldLoad, setShouldLoad] = useState(() => playMode === 'always');
+
+  // Defer attaching video src until near viewport (or on hover/focus in hover mode)
+  useEffect(() => {
+    if (shouldLoad) return;
+    const host = containerRef.current;
+    if (!host) return;
+
+    if (playMode === 'hover') {
+      const target = host.closest('a, button') ?? host;
+      const activate = () => setShouldLoad(true);
+      target.addEventListener('pointerenter', activate, { once: true });
+      target.addEventListener('focusin', activate, { once: true });
+      return () => {
+        target.removeEventListener('pointerenter', activate);
+        target.removeEventListener('focusin', activate);
+      };
+    }
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShouldLoad(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: '260px 0px' },
+    );
+    io.observe(host);
+    return () => io.disconnect();
+  }, [playMode, shouldLoad]);
 
   useEffect(() => {
+    if (!shouldLoad) return;
     const video = videoRef.current;
     if (!video) return;
 
@@ -74,6 +107,11 @@ export function Recording({
       });
       io.observe(video);
 
+      // If pointer is already hovering when src finishes mounting, start immediately
+      if (host?.matches(':hover') && !document.hidden) {
+        play();
+      }
+
       host?.addEventListener('pointerenter', onEnter);
       host?.addEventListener('pointerleave', pause);
       host?.addEventListener('focusin', onFocus);
@@ -96,7 +134,7 @@ export function Recording({
     const sync = () => {
       window.clearTimeout(timer);
       if (inView && !document.hidden) {
-        timer = window.setTimeout(play, 200);
+        timer = window.setTimeout(play, 160);
       } else {
         pause();
       }
@@ -116,10 +154,11 @@ export function Recording({
       document.removeEventListener('visibilitychange', sync);
       pause();
     };
-  }, [playMode, playbackRate, src]);
+  }, [playMode, playbackRate, shouldLoad, src]);
 
   return (
     <div
+      ref={containerRef}
       className={`relative overflow-hidden bg-slate-100 ${className}`}
       style={{ aspectRatio }}
     >
@@ -130,17 +169,18 @@ export function Recording({
           aria-hidden="true"
           width={1280}
           height={800}
+          loading="lazy"
           decoding="async"
           className="absolute inset-0 h-full w-full object-cover"
         />
       ) : null}
       <video
         ref={videoRef}
-        src={src}
+        src={shouldLoad ? src : undefined}
         muted
         loop
         playsInline
-        preload={playMode === 'always' ? 'auto' : playMode === 'viewport' ? 'metadata' : 'none'}
+        preload={shouldLoad ? (playMode === 'always' ? 'auto' : 'metadata') : 'none'}
         aria-hidden="true"
         width={1280}
         height={800}

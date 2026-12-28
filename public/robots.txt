@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://satriabaktiwijaya.vercel.app/sitemap.xml

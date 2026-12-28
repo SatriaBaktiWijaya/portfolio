@@ -48,7 +48,7 @@ function RouteDocumentTitle() {
 function renderRouteCard(routeLocation: Location) {
   return (
     <div className="min-h-screen flex flex-col flex-1 bg-[var(--bg-page)]">
-      <main className="relative flex-1">
+      <main id="main-content" tabIndex={-1} className="relative flex-1 outline-none">
         <Routes location={routeLocation}>
           <Route path="/" element={<HomePage />} />
           <Route path="/work/:slug" element={<ProjectDetailPage />} />
@@ -71,6 +71,12 @@ export function App() {
             <SmoothScroll />
             <InitialPreloader />
             <div className="min-h-screen flex flex-col text-[var(--ink)]">
+              <a
+                href="#main-content"
+                className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:inline-flex focus:min-h-[44px] focus:items-center focus:rounded-full focus:bg-[#0b0d10] focus:px-4 focus:text-sm focus:font-medium focus:text-white focus:shadow-lg"
+              >
+                Skip to content
+              </a>
               <Navbar />
               <PageTransitionStage renderRoute={renderRouteCard} />
               <HighlighterBar />

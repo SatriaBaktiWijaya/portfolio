@@ -83,12 +83,7 @@ function collectAssetManifest() {
     ...projectExtraImages,
   ]).filter((url) => !criticalSet.has(url));
 
-  const videos = dedupeUrls([
-    ...PROJECTS.map((p) => p.media?.video),
-    ...BEYOND_PHOTOS.map((slot) => slot.video),
-  ]);
-
-  return { criticalImages, secondaryImages, videos };
+  return { criticalImages, secondaryImages };
 }
 
 function preloadFonts(timeoutMs = 1800): Promise<void> {
@@ -146,40 +141,6 @@ function preloadAndDecodeImage(src: string, timeoutMs = 2400): Promise<void> {
   });
 }
 
-function warmVideoMetadata(src: string, timeoutMs = 1400): Promise<void> {
-  if (typeof document === 'undefined') return Promise.resolve();
-
-  return new Promise((resolve) => {
-    let settled = false;
-    const video = document.createElement('video');
-
-    const finish = () => {
-      if (settled) return;
-      settled = true;
-      window.clearTimeout(timer);
-      video.removeEventListener('loadedmetadata', finish);
-      video.removeEventListener('loadeddata', finish);
-      video.removeEventListener('error', finish);
-      resolve();
-    };
-
-    const timer = window.setTimeout(finish, timeoutMs);
-
-    video.muted = true;
-    video.playsInline = true;
-    video.preload = 'metadata';
-    video.addEventListener('loadedmetadata', finish, { once: true });
-    video.addEventListener('loadeddata', finish, { once: true });
-    video.addEventListener('error', finish, { once: true });
-    video.src = src;
-    try {
-      video.load();
-    } catch {
-      finish();
-    }
-  });
-}
-
 function emitProgress(next: PreloadProgress): void {
   latestProgress = next;
   for (const listener of progressListeners) {
@@ -188,12 +149,13 @@ function emitProgress(next: PreloadProgress): void {
 }
 
 /**
- * Preloads fonts, decodes Hero/Work/Beyond/About images into the browser image cache,
- * and lightly warms Selected Work video metadata with non-blocking per-asset timeouts
- * and a hard ceiling so slow connections never stall.
+ * Preloads critical Tier-1 resources upfront (fonts, Hero portrait, Selected Work posters)
+ * so fast connections finish snappily without waiting on heavy videos or below-the-fold
+ * images. Secondary images (Beyond, logos, certificates) warm quietly in the background
+ * after boot resolves.
  */
 export function preloadSiteResources(options: PreloadOptions = {}): Promise<void> {
-  const { onProgress, maxTimeoutMs = 3600 } = options;
+  const { onProgress, maxTimeoutMs = 2400 } = options;
 
   if (bootPreloadCompleted) {
     const doneSnapshot: PreloadProgress = {
@@ -217,7 +179,7 @@ export function preloadSiteResources(options: PreloadOptions = {}): Promise<void
     });
   }
 
-  const { criticalImages, secondaryImages, videos } = collectAssetManifest();
+  const { criticalImages, secondaryImages } = collectAssetManifest();
 
   interface WeightedTask {
     weight: number;
@@ -225,26 +187,17 @@ export function preloadSiteResources(options: PreloadOptions = {}): Promise<void
     run: () => Promise<void>;
   }
 
+  // Gate initial boot ONLY on fonts + critical above/near-the-fold posters
   const tasks: WeightedTask[] = [
     {
-      weight: 14,
+      weight: 28,
       stage: 'fonts',
-      run: () => preloadFonts(1800),
+      run: () => preloadFonts(1400),
     },
     ...criticalImages.map((src) => ({
-      weight: 42 / Math.max(1, criticalImages.length),
+      weight: 72 / Math.max(1, criticalImages.length),
       stage: 'media' as const,
-      run: () => preloadAndDecodeImage(src, 2500),
-    })),
-    ...secondaryImages.map((src) => ({
-      weight: 34 / Math.max(1, secondaryImages.length),
-      stage: 'media' as const,
-      run: () => preloadAndDecodeImage(src, 2200),
-    })),
-    ...videos.map((src) => ({
-      weight: 10 / Math.max(1, videos.length),
-      stage: 'demos' as const,
-      run: () => warmVideoMetadata(src, 1400),
+      run: () => preloadAndDecodeImage(src, 1800),
     })),
   ];
 
@@ -260,6 +213,24 @@ export function preloadSiteResources(options: PreloadOptions = {}): Promise<void
     stage: 'fonts',
   });
 
+  const warmSecondaryInBackground = () => {
+    const kickOff = () => {
+      for (const src of secondaryImages) {
+        void preloadAndDecodeImage(src, 2200);
+      }
+    };
+    const rIC =
+      typeof window !== 'undefined'
+        ? (window as unknown as { requestIdleCallback?: (cb: () => void) => void })
+            .requestIdleCallback
+        : undefined;
+    if (typeof rIC === 'function') {
+      rIC(kickOff);
+    } else if (typeof window !== 'undefined') {
+      window.setTimeout(kickOff, 350);
+    }
+  };
+
   activeRunPromise = new Promise<void>((resolve) => {
     let finished = false;
 
@@ -273,7 +244,8 @@ export function preloadSiteResources(options: PreloadOptions = {}): Promise<void
         totalCount,
         stage: 'ready',
       });
-      // Release warm bitmap refs a few seconds after boot so memory stays lean
+      warmSecondaryInBackground();
+      // Release warm bitmap refs shortly after boot so memory stays lean
       window.setTimeout(() => {
         warmDecodedRefs.length = 0;
       }, 6000);
@@ -289,13 +261,7 @@ export function preloadSiteResources(options: PreloadOptions = {}): Promise<void
         completedWeight += task.weight;
         const pct = Math.min(99, Math.round((completedWeight / totalWeight) * 100));
         const stage: PreloadStage =
-          loadedCount >= totalCount
-            ? 'ready'
-            : pct >= 76
-              ? 'demos'
-              : pct >= 14
-                ? 'media'
-                : 'fonts';
+          loadedCount >= totalCount ? 'ready' : pct >= 28 ? 'media' : 'fonts';
         emitProgress({
           percent: pct,
           loadedCount,
@@ -304,24 +270,7 @@ export function preloadSiteResources(options: PreloadOptions = {}): Promise<void
         });
       });
 
-    // Launch fonts + critical images immediately; start secondary images + video metadata
-    // right alongside with slight stagger for video warmers so critical bitmaps win bandwidth.
-    const immediateTasks = tasks.filter((t) => t.stage !== 'demos');
-    const demoTasks = tasks.filter((t) => t.stage === 'demos');
-
-    const immediateAll = Promise.allSettled(immediateTasks.map(runTask));
-
-    const demoAll = new Promise<void>((resolveDemos) => {
-      window.setTimeout(() => {
-        if (finished) {
-          resolveDemos();
-          return;
-        }
-        Promise.allSettled(demoTasks.map(runTask)).finally(() => resolveDemos());
-      }, 120);
-    });
-
-    Promise.allSettled([immediateAll, demoAll]).finally(finalize);
+    Promise.allSettled(tasks.map(runTask)).finally(finalize);
   });
 
   return activeRunPromise.finally(() => {
