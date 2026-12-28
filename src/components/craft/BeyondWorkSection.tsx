@@ -245,12 +245,11 @@ export function BeyondWorkSection() {
       const h = stageH;
       const isDesktop = w >= 768;
 
-      // Orbit geometry: surrounds upper-center copy on desktop with clean vertical clearance
-      // below the "More about me" CTA button; compact horizontal 3D ring on mobile
+      // Orbit geometry: surrounds centered copy on desktop; compact horizontal 3D ring on mobile
       const cx = w / 2;
-      const cy = isDesktop ? h * 0.585 : h * 0.49;
+      const cy = isDesktop ? h * 0.5 : h * 0.49;
       const rx = isDesktop ? Math.min(w * 0.41, 495) : w * 0.36;
-      const ry = isDesktop ? h * 0.24 : h * 0.2;
+      const ry = isDesktop ? h * 0.3 : h * 0.2;
       const baseCardScale = isDesktop ? (w < 1024 ? 0.82 : 1) : w < 420 ? 0.54 : 0.6;
 
       // Update orbit angle (drag -> target glide -> smooth momentum -> calm idle drift)
@@ -355,13 +354,13 @@ export function BeyondWorkSection() {
           parallaxY -
           boost * 10;
 
-        // Back half sits behind copy (z=2..10); front half sweeps cleanly below CTA (z=17..24)
+        // Back half sits cleanly behind center copy (z=15); front half sweeps above (z=17..28)
         const z =
           boost > 0.35
             ? 29
             : depth < 0.46
               ? Math.round(2 + depth * 18)
-              : Math.round(17 + (depth - 0.46) * 13);
+              : Math.round(17 + (depth - 0.46) * 20);
 
         // Soft atmospheric depth-of-field via opacity & scale (composite-only, zero blur repaint)
         const baseOpacity =
@@ -543,9 +542,9 @@ export function BeyondWorkSection() {
       <BeyondMistTransition />
 
       <div className="relative z-10 mx-auto w-full max-w-[1320px] px-4 sm:px-8">
-        <div className="relative flex flex-col items-center md:justify-start md:pt-6 lg:pt-8 md:min-h-[640px] lg:min-h-[690px]">
-        {/* Centered Editorial Copy + Inline Brand-Badge Hyperlinks (z-26: always clearly visible & clickable above orbit arc) */}
-        <div className="pointer-events-none relative z-[26] mx-auto max-w-[500px] text-center px-2 sm:px-4 py-3">
+        <div className="relative flex flex-col items-center md:justify-center md:min-h-[600px] lg:min-h-[650px]">
+        {/* Centered Editorial Copy + Inline Brand-Badge Hyperlinks (z-15: back cards pass behind, front cards sweep ahead & part on CTA hover) */}
+        <div className="pointer-events-none relative z-[15] mx-auto max-w-[500px] text-center px-2 sm:px-4 py-3">
           {/* Organic pure-white radial clear-zone guaranteeing effortless text readability over orbiting back cards & sky mist */}
           <div
             aria-hidden="true"
