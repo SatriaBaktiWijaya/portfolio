@@ -121,85 +121,108 @@ export function HomePage() {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-4">
             {PROJECTS.map((project, idx) => (
               <ScrollRevealCard key={project.slug} index={idx}>
-                <TiltGlareCard className="rounded-[20px]">
-                <Link
-                  to={`/work/${project.slug}`}
-                  data-project-slug={project.slug}
-                  className="work-card group relative block overflow-hidden rounded-[20px] border border-black/8 aspect-[16/10] touch-manipulation active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
-                  style={{ backgroundColor: project.accentTint }}
-                >
-                {/* Uncropped 16:10 Video Surface matching exact 1600x1000 render ratio */}
-                <div className="work-card-media h-full w-full">
-                  {project.media?.video ? (
-                    <Recording
-                      src={project.media.video}
-                      poster={project.media.poster}
-                      playMode="hover"
-                      aspectRatio="16 / 10"
-                      className="h-full w-full"
-                    />
-                  ) : project.media?.poster ? (
-                    <img
-                      src={project.media.poster}
-                      alt={project.title}
-                      width={1600}
-                      height={1000}
-                      loading="lazy"
-                      decoding="async"
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <div className="relative h-full w-full flex flex-col items-center justify-center p-6">
+                <TiltGlareCard className="md:rounded-[20px]">
+                  <Link
+                    to={`/work/${project.slug}`}
+                    data-project-slug={project.slug}
+                    className="work-card group block rounded-[18px] touch-manipulation active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] md:relative md:overflow-hidden md:rounded-[20px] md:border md:border-black/8 md:aspect-[16/10]"
+                  >
+                    {/* Clean 16:10 Media Frame (unobstructed on mobile; full-bleed inside card on md+) */}
+                    <div
+                      className="relative overflow-hidden rounded-[18px] border border-black/8 aspect-[16/10] md:h-full md:w-full md:aspect-auto md:rounded-none md:border-0"
+                      style={{ backgroundColor: project.accentTint }}
+                    >
+                      {/* Uncropped 16:10 Video Surface matching exact 1600x1000 render ratio */}
+                      <div className="work-card-media h-full w-full">
+                        {project.media?.video ? (
+                          <Recording
+                            src={project.media.video}
+                            poster={project.media.poster}
+                            playMode="hover"
+                            aspectRatio="16 / 10"
+                            className="h-full w-full"
+                          />
+                        ) : project.media?.poster ? (
+                          <img
+                            src={project.media.poster}
+                            alt={project.title}
+                            width={1600}
+                            height={1000}
+                            loading="lazy"
+                            decoding="async"
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <div className="relative h-full w-full flex flex-col items-center justify-center p-6">
+                            <div
+                              aria-hidden="true"
+                              className="absolute inset-5 rounded-2xl border border-dashed border-black/12"
+                            />
+                            <span className="font-display italic text-4xl text-[#0b0d10]/85">
+                              {project.title}
+                            </span>
+                            <span className="mt-2 text-xs uppercase tracking-wider text-[var(--ink-faint)] tabular-nums">
+                              Placeholder · /media/{project.slug}.webp
+                            </span>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Desktop Hover Scrim + Staggered Motion Overlay Inside Card */}
                       <div
                         aria-hidden="true"
-                        className="absolute inset-5 rounded-2xl border border-dashed border-black/12"
+                        className="work-card-scrim hidden md:block pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-black/85 via-black/35 to-transparent"
                       />
-                      <span className="font-display italic text-4xl text-[#0b0d10]/85">
-                        {project.title}
+
+                      <span
+                        aria-hidden="true"
+                        className="work-card-arrow hidden md:inline-flex pointer-events-none absolute top-4 right-4 z-20 h-10 w-10 items-center justify-center rounded-full bg-white text-[#0b0d10] shadow-md"
+                      >
+                        <ArrowUpRight className="h-4 w-4" />
                       </span>
-                      <span className="mt-2 text-xs uppercase tracking-wider text-[var(--ink-faint)] tabular-nums">
-                        Placeholder · /media/{project.slug}.webp
+
+                      <div className="hidden md:block pointer-events-none absolute inset-x-0 bottom-0 z-20 p-6">
+                        <div className="work-card-reveal work-card-reveal-1 flex flex-wrap gap-1.5">
+                          {project.cardTags.map((tag) => (
+                            <span
+                              key={tag}
+                              className="rounded-md bg-white/18 backdrop-blur-md border border-white/20 px-2.5 py-1 text-xs font-medium text-white"
+                            >
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+                        <h3 className="work-card-reveal work-card-reveal-2 mt-2.5 text-2xl font-semibold leading-[1.15] tracking-[-0.02em] text-white">
+                          {pick(project.cardHeadline)}
+                        </h3>
+                        <p className="work-card-reveal work-card-reveal-3 mt-1 text-xs text-white/85 line-clamp-1">
+                          {pick(project.cardSubline)}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Minimal Mobile Caption Row beneath unobstructed 16:10 artwork */}
+                    <div className="flex md:hidden items-center justify-between gap-3 px-1 pt-2.5 pb-1">
+                      <div className="min-w-0">
+                        <h3 className="truncate text-[15px] font-semibold tracking-tight text-[var(--ink)] leading-snug">
+                          {project.title}
+                        </h3>
+                        <p className="truncate text-xs text-[var(--ink-faint)] leading-snug mt-0.5">
+                          {project.cardTags.slice(0, 2).join(' · ')}
+                        </p>
+                      </div>
+                      <span
+                        aria-hidden="true"
+                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--line-faded)] bg-[#f6f8fb] text-[var(--ink)]"
+                      >
+                        <ArrowUpRight className="h-3.5 w-3.5" />
                       </span>
                     </div>
-                  )}
-                </div>
-
-                {/* Hover Scrim + Staggered Motion Overlay Inside Card (always legible on touch screens) */}
-                <div
-                  aria-hidden="true"
-                  className="work-card-scrim pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-black/85 via-black/35 to-transparent"
-                />
-
-                <span
-                  aria-hidden="true"
-                  className="work-card-arrow pointer-events-none absolute top-3 right-3 sm:top-4 sm:right-4 z-20 inline-flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-white text-[#0b0d10] shadow-md"
-                >
-                  <ArrowUpRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                </span>
-
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 p-3.5 sm:p-6">
-                  <div className="work-card-reveal work-card-reveal-1 flex flex-wrap gap-1 sm:gap-1.5">
-                    {project.cardTags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="rounded-md bg-white/18 backdrop-blur-md border border-white/20 px-2 sm:px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs font-medium text-white"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                  <h3 className="work-card-reveal work-card-reveal-2 mt-1.5 sm:mt-2.5 text-[17px] sm:text-2xl font-semibold leading-[1.15] tracking-[-0.02em] text-white">
-                    {pick(project.cardHeadline)}
-                  </h3>
-                  <p className="work-card-reveal work-card-reveal-3 mt-0.5 sm:mt-1 text-xs text-white/85 line-clamp-1">
-                    {pick(project.cardSubline)}
-                  </p>
-                </div>
-              </Link>
-              </TiltGlareCard>
+                  </Link>
+                </TiltGlareCard>
               </ScrollRevealCard>
             ))}
           </div>

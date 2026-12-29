@@ -301,11 +301,12 @@ export function KnightTrainingCamp({ currentStreak }: KnightTrainingCampProps) {
 
     const measureTrack = () => {
       const w = track.clientWidth || 320;
-      const knightW = 66;
-      const leftPad = w < 460 ? 12 : 106;
-      const rightPad = w < 460 ? 112 : 156;
+      const isCompactTrack = window.innerWidth < 640 || w < 440;
+      const knightW = knightEl.offsetWidth || (isCompactTrack ? 44 : 66);
+      const leftPad = isCompactTrack ? 68 : 106;
+      const rightPad = isCompactTrack ? 90 : 156;
       minX = leftPad;
-      maxX = Math.max(minX + 16, w - rightPad - knightW);
+      maxX = Math.max(minX + 12, w - rightPad - knightW);
       x = Math.min(Math.max(x, minX), maxX);
       knightEl.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0) scaleX(${facing})`;
     };
@@ -407,7 +408,8 @@ export function KnightTrainingCamp({ currentStreak }: KnightTrainingCampProps) {
       const detail = (ev as CustomEvent<KnightPatrolDetail>).detail;
       if (!detail) return;
       const rect = track.getBoundingClientRect();
-      const localX = detail.clientX - rect.left - 33;
+      const knightHalfW = (knightEl.offsetWidth || 44) / 2;
+      const localX = detail.clientX - rect.left - knightHalfW;
       targetX = Math.min(Math.max(localX, minX), maxX);
       mode = 'inspect';
       pauseUntil = 0;
@@ -453,9 +455,12 @@ export function KnightTrainingCamp({ currentStreak }: KnightTrainingCampProps) {
 
     const ro = new ResizeObserver(measureTrack);
     ro.observe(track);
+    ro.observe(knightEl);
 
     window.addEventListener(KNIGHT_PATROL_EVENT, onPatrol);
     window.addEventListener(KNIGHT_STRIKE_EVENT, onStrike);
+    window.addEventListener('app:page-mounted', measureTrack);
+    window.addEventListener('app:preloader-done', measureTrack);
     mq.addEventListener('change', onReducedChange);
 
     return () => {
@@ -464,6 +469,8 @@ export function KnightTrainingCamp({ currentStreak }: KnightTrainingCampProps) {
       ro.disconnect();
       window.removeEventListener(KNIGHT_PATROL_EVENT, onPatrol);
       window.removeEventListener(KNIGHT_STRIKE_EVENT, onStrike);
+      window.removeEventListener('app:page-mounted', measureTrack);
+      window.removeEventListener('app:preloader-done', measureTrack);
       mq.removeEventListener('change', onReducedChange);
     };
   }, []);
@@ -491,7 +498,7 @@ export function KnightTrainingCamp({ currentStreak }: KnightTrainingCampProps) {
   return (
     <div
       ref={rootRef}
-      className="pointer-events-none relative z-20 mx-auto w-[80%] sm:w-[70%] lg:w-[62%] -mb-[10px] sm:-mb-[12px] select-none"
+      className="pointer-events-none relative z-20 mx-auto w-[88%] sm:w-[70%] lg:w-[62%] -mb-[8px] sm:-mb-[12px] select-none"
       aria-label={pick({
         en: 'Floating island knight training camp',
         id: 'Kamp latihan ksatria di atas pulau terbang',
@@ -512,10 +519,10 @@ export function KnightTrainingCamp({ currentStreak }: KnightTrainingCampProps) {
         }
       `}</style>
 
-      {/* Island Back Ridge Track (3px exact native pixel scale, planted on 3D plateau) */}
+      {/* Island Back Ridge Track (scaled cleanly for phones, 3px native pixel scale on sm+) */}
       <div
         ref={trackRef}
-        className="relative z-10 flex items-end justify-between px-3 sm:px-6 pt-1"
+        className="relative z-10 flex items-end justify-between px-2 sm:px-6 pt-1"
       >
         {/* Left: Sky-Blue Command Tent */}
         <svg
@@ -524,7 +531,7 @@ export function KnightTrainingCamp({ currentStreak }: KnightTrainingCampProps) {
           height={63}
           shapeRendering="crispEdges"
           aria-hidden="true"
-          className="hidden min-[460px]:block shrink-0"
+          className="block shrink-0 w-[56px] h-[42px] sm:w-[84px] sm:h-[63px]"
         >
           <rect x={1} y={20} width={26} height={1} fill="var(--sky-mid)" fillOpacity={0.34} />
           <PixelLayer rects={sprites.tent} />
@@ -543,7 +550,7 @@ export function KnightTrainingCamp({ currentStreak }: KnightTrainingCampProps) {
             width={66}
             height={51}
             shapeRendering="crispEdges"
-            className="block"
+            className="block w-[44px] h-[34px] sm:w-[66px] sm:h-[51px]"
           >
             <rect x={3} y={15} width={14} height={1} fill="var(--sky-mid)" fillOpacity={0.36} />
             <g data-pose="a">
@@ -559,14 +566,14 @@ export function KnightTrainingCamp({ currentStreak }: KnightTrainingCampProps) {
         </div>
 
         {/* Right: Quiet Sky-Blue Campfire + 1 Clickable Training Dummy */}
-        <div className="ml-auto flex items-end gap-3 sm:gap-4">
+        <div className="ml-auto flex items-end gap-2 sm:gap-4">
           <svg
             viewBox="0 0 16 21"
             width={48}
             height={63}
             shapeRendering="crispEdges"
             aria-hidden="true"
-            className="shrink-0"
+            className="shrink-0 w-[32px] h-[42px] sm:w-[48px] sm:h-[63px]"
           >
             <rect x={1} y={20} width={14} height={1} fill="var(--sky-mid)" fillOpacity={0.34} />
             <g className="ktc-flame-a">
@@ -594,7 +601,7 @@ export function KnightTrainingCamp({ currentStreak }: KnightTrainingCampProps) {
               height={63}
               shapeRendering="crispEdges"
               aria-hidden="true"
-              className="origin-bottom transition-transform duration-150 ease-out"
+              className="origin-bottom transition-transform duration-150 ease-out w-[32px] h-[42px] sm:w-[48px] sm:h-[63px]"
               style={{
                 transform: tilted ? 'translate3d(2px, 0, 0) rotate(7deg)' : 'translate3d(0, 0, 0)',
               }}

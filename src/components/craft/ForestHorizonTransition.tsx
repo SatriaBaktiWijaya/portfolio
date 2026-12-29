@@ -4,6 +4,7 @@ import {
   DITHER,
   drawDitheredCloudBank,
   fillBayerRect,
+  getHorizonWorldScale,
   readSkyPalette,
   snap,
   UNIT,
@@ -237,9 +238,14 @@ export function ForestHorizonTransition() {
   const size = useContainerSize(rootRef);
   const inkRevision = useInkRevision();
 
+  const worldScale = getHorizonWorldScale(
+    size.w || (typeof window !== 'undefined' ? window.innerWidth : 1024),
+  );
+  const cssBleedY = Math.round(BLEED_Y * worldScale);
+
   useDescendingParallax(rootRef, [
-    { ref: farWrapRef, speed: 74 },
-    { ref: midWrapRef, speed: 38 },
+    { ref: farWrapRef, speed: 74 * worldScale },
+    { ref: midWrapRef, speed: 38 * worldScale },
   ]);
 
   // Static background sky, distant pines, forest floor ridge & foreground white mist bank
@@ -255,42 +261,43 @@ export function ForestHorizonTransition() {
     if (!farCtx || !midCtx || !foreCtx) return;
 
     const pal = readSkyPalette();
-    const vw = size.w;
-    const vh = size.h;
-    const bleedH = vh + BLEED_Y * 2;
+    const scale = getHorizonWorldScale(size.w);
+    const logicalW = Math.max(1, Math.round(size.w / scale));
+    const logicalH = Math.max(1, Math.round(size.h / scale));
+    const bleedH = logicalH + BLEED_Y * 2;
 
-    farCanvas.width = vw;
+    farCanvas.width = logicalW;
     farCanvas.height = bleedH;
-    midCanvas.width = vw;
+    midCanvas.width = logicalW;
     midCanvas.height = bleedH;
-    foreCanvas.width = vw;
-    foreCanvas.height = vh;
+    foreCanvas.width = logicalW;
+    foreCanvas.height = logicalH;
 
     farCtx.imageSmoothingEnabled = false;
     midCtx.imageSmoothingEnabled = false;
     foreCtx.imageSmoothingEnabled = false;
 
-    const ox = snap((vw - WORLD_W) / 2, UNIT);
-    const oyFore = snap(vh - WORLD_H, UNIT);
+    const ox = snap((logicalW - WORLD_W) / 2, UNIT);
+    const oyFore = snap(logicalH - WORLD_H, UNIT);
     const oyBleed = oyFore + BLEED_Y;
 
-    drawSoftForestSkyOpening(farCtx, vw, bleedH, ox, oyBleed, pal);
+    drawSoftForestSkyOpening(farCtx, logicalW, bleedH, ox, oyBleed, pal);
     for (const pine of FAR_PINES) {
       drawPixelPine(farCtx, ox, oyBleed, pine, pal, 0);
     }
 
     // Forest floor ridge behind the swaying foreground pines
-    midCtx.clearRect(0, 0, vw, bleedH);
+    midCtx.clearRect(0, 0, logicalW, bleedH);
     midCtx.fillStyle = pal.mid;
-    midCtx.fillRect(0, snap(oyBleed + 312, UNIT), vw, bleedH - snap(oyBleed + 312, UNIT));
+    midCtx.fillRect(0, snap(oyBleed + 312, UNIT), logicalW, bleedH - snap(oyBleed + 312, UNIT));
 
-    foreCtx.clearRect(0, 0, vw, vh);
+    foreCtx.clearRect(0, 0, logicalW, logicalH);
     drawDitheredCloudBank(
       foreCtx,
       ox,
       oyFore,
-      vw,
-      vh,
+      logicalW,
+      logicalH,
       FOREST_MIST_CLOUDS,
       pal.bgPage,
       pal.pale,
@@ -376,29 +383,30 @@ function drawSwayingCachedPine(
     const midCtx = midAnimCanvas.getContext('2d');
     if (!farCtx || !midCtx) return;
 
-    const vw = size.w;
-    const vh = size.h;
-    const bleedH = vh + BLEED_Y * 2;
-    farAnimCanvas.width = vw;
+    const scale = getHorizonWorldScale(size.w);
+    const logicalW = Math.max(1, Math.round(size.w / scale));
+    const logicalH = Math.max(1, Math.round(size.h / scale));
+    const bleedH = logicalH + BLEED_Y * 2;
+    farAnimCanvas.width = logicalW;
     farAnimCanvas.height = bleedH;
-    midAnimCanvas.width = vw;
+    midAnimCanvas.width = logicalW;
     midAnimCanvas.height = bleedH;
     farCtx.imageSmoothingEnabled = false;
     midCtx.imageSmoothingEnabled = false;
 
     const pal = readSkyPalette();
-    const ox = snap((vw - WORLD_W) / 2, UNIT);
-    const oyFore = snap(vh - WORLD_H, UNIT);
+    const ox = snap((logicalW - WORLD_W) / 2, UNIT);
+    const oyFore = snap(logicalH - WORLD_H, UNIT);
     const oyBleed = oyFore + BLEED_Y;
     const center = ox + WORLD_W / 2;
 
     // Pre-cache every visible pine tree once per resize/theme
     const cachedMidPines = MID_PINES.filter((p) => p.tone === 'mid')
       .map((p) => buildCachedPine(ox, oyBleed, p, pal))
-      .filter((c) => c.drawX + c.w >= -24 && c.drawX <= vw + 24);
+      .filter((c) => c.drawX + c.w >= -24 && c.drawX <= logicalW + 24);
     const cachedDeepPines = MID_PINES.filter((p) => p.tone === 'deep')
       .map((p) => buildCachedPine(ox, oyBleed, p, pal))
-      .filter((c) => c.drawX + c.w >= -24 && c.drawX <= vw + 24);
+      .filter((c) => c.drawX + c.w >= -24 && c.drawX <= logicalW + 24);
 
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     let reduced = mq.matches;
@@ -407,15 +415,15 @@ function drawSwayingCachedPine(
     let lastTick = 0;
 
     const drawFrame = (tSec: number) => {
-      farCtx.clearRect(0, 0, vw, bleedH);
-      midCtx.clearRect(0, 0, vw, bleedH);
+      farCtx.clearRect(0, 0, logicalW, bleedH);
+      midCtx.clearRect(0, 0, logicalW, bleedH);
 
       // 1. Calm pixel birds gliding above the pine canopy
       for (let i = 0; i < FOREST_BIRDS.length; i++) {
         const b = FOREST_BIRDS[i];
-        const span = vw + 120;
+        const span = logicalW + 120;
         const bx = reduced
-          ? vw * (0.24 + i * 0.26)
+          ? logicalW * (0.24 + i * 0.26)
           : ((b.offset * span + tSec * b.speed) % span) - 60;
         const by = oyBleed + b.y + (reduced ? 0 : Math.sin(tSec * 0.8 + b.phase) * 4);
         const wingsUp = reduced ? i % 2 === 0 : Math.floor((tSec * 2.3 + b.phase) % 2) === 0;
@@ -523,11 +531,12 @@ function drawSwayingCachedPine(
     <div
       ref={rootRef}
       aria-hidden="true"
-      className="pointer-events-none relative z-0 w-full overflow-hidden select-none bg-[var(--sky-pale)] h-[250px] sm:h-[290px] lg:h-[320px]"
+      className="pointer-events-none relative z-0 w-full overflow-hidden select-none bg-[var(--sky-pale)] h-[210px] sm:h-[290px] lg:h-[320px]"
     >
       <div
         ref={farWrapRef}
-        className="pointer-events-none absolute inset-x-0 -top-[96px] -bottom-[96px]"
+        style={{ top: -cssBleedY, bottom: -cssBleedY }}
+        className="pointer-events-none absolute inset-x-0"
       >
         <canvas
           ref={farCanvasRef}
@@ -543,7 +552,8 @@ function drawSwayingCachedPine(
 
       <div
         ref={midWrapRef}
-        className="pointer-events-none absolute inset-x-0 -top-[96px] -bottom-[96px]"
+        style={{ top: -cssBleedY, bottom: -cssBleedY }}
+        className="pointer-events-none absolute inset-x-0"
       >
         <canvas
           ref={midCanvasRef}

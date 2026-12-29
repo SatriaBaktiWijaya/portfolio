@@ -51,6 +51,12 @@ export function snap(v: number, step = UNIT): number {
   return Math.round(v / step) * step;
 }
 
+export function getHorizonWorldScale(vw: number): number {
+  if (vw < 640) return 0.5;
+  if (vw < 1024) return 0.75;
+  return 1;
+}
+
 const bayerPatternCache = new WeakMap<CanvasRenderingContext2D, Map<string, CanvasPattern | null>>();
 
 function getBayerPattern(

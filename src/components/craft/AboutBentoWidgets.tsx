@@ -86,7 +86,7 @@ export function PurwokertoMapCard() {
   }, []);
 
   return (
-    <SpotlightCard className="group aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-4 sm:p-5 lg:p-6 transition-colors hover:border-[var(--line-strong)]">
+    <SpotlightCard className="group grid sm:block w-full flex-1 min-h-[340px] sm:flex-none sm:min-h-0 sm:aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-4 sm:p-5 lg:p-6 transition-colors hover:border-[var(--line-strong)]">
       {/* Map Frame */}
       <div
         ref={rootRef}
@@ -297,7 +297,7 @@ export function ImpactNumbersCard() {
   const { pick } = useLang();
 
   return (
-    <SpotlightCard className="aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-4 sm:p-5 lg:p-6 transition-colors hover:border-[var(--line-strong)]">
+    <SpotlightCard className="grid sm:block w-full flex-1 min-h-[340px] sm:flex-none sm:min-h-0 sm:aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-3.5 sm:p-5 lg:p-6 transition-colors hover:border-[var(--line-strong)]">
       {/* Header row */}
       <div className="flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#0077d4]">
@@ -314,14 +314,14 @@ export function ImpactNumbersCard() {
         {IMPACT_METRICS.map((item) => (
           <div
             key={item.label.en}
-            className="group/stat min-w-0 rounded-[14px] border border-[var(--line-faded)] bg-white p-3 sm:p-3.5 flex flex-col justify-between transition-all duration-200 hover:border-[#57c1ff] hover:-translate-y-0.5 hover:shadow-[0_6px_16px_rgba(0,153,255,0.08)]"
+            className="group/stat min-w-0 rounded-[14px] border border-[var(--line-faded)] bg-white p-2.5 sm:p-3.5 flex flex-col justify-between transition-all duration-200 hover:border-[#57c1ff] hover:-translate-y-0.5 hover:shadow-[0_6px_16px_rgba(0,153,255,0.08)]"
           >
-            <p className="font-bold text-[26px] sm:text-[24px] md:text-[28px] lg:text-[30px] leading-none tracking-tight text-[var(--ink)] tabular-nums whitespace-nowrap">
+            <p className="font-bold text-[22px] sm:text-[26px] md:text-[30px] lg:text-[32px] leading-none tracking-tight text-[var(--ink)] tabular-nums whitespace-nowrap">
               <CountUp to={item.value} padZero={item.padZero} />
               {item.unit}
               {item.suffix && <span className="text-[#0099ff]">{item.suffix}</span>}
             </p>
-            <p className="mt-1.5 text-[11px] sm:text-xs leading-snug font-medium text-[var(--ink-muted)]">
+            <p className="mt-1.5 text-[11px] sm:text-xs leading-snug font-medium text-[var(--ink-muted)] break-words">
               {pick(item.label)}
             </p>
           </div>
@@ -828,7 +828,7 @@ export function PocketKingdomCard() {
   };
 
   return (
-    <SpotlightCard className="group aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-4 sm:p-5 lg:p-6 transition-colors hover:border-[var(--line-strong)]">
+    <SpotlightCard className="group grid sm:block w-full flex-1 min-h-[340px] sm:flex-none sm:min-h-0 sm:aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-4 sm:p-5 lg:p-6 transition-colors hover:border-[var(--line-strong)]">
       <div ref={containerRef} className="flex h-full w-full flex-col justify-between">
       {/* Interactive Pixel Canvas Stage */}
       <button
@@ -1187,7 +1187,7 @@ export function MiniVinylPlayerCard() {
   };
 
   return (
-    <SpotlightCard className="aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-4 sm:p-5 lg:p-6 transition-colors hover:border-[var(--line-strong)]">
+    <SpotlightCard className="grid sm:block w-full flex-1 min-h-[340px] sm:flex-none sm:min-h-0 sm:aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-4 sm:p-5 lg:p-6 transition-colors hover:border-[var(--line-strong)]">
       {/* Top Status & Track Switcher */}
       <div className="flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line-faded)] bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[var(--ink)] whitespace-nowrap">
@@ -1248,7 +1248,7 @@ export function MiniVinylPlayerCard() {
                 ? pick({ en: `Pause ${track.title}`, id: `Jeda ${track.title}` })
                 : pick({ en: `Play ${track.title}`, id: `Putar ${track.title}` })
             }
-            className="group/disc relative h-[140px] w-[140px] sm:h-[120px] sm:w-[120px] md:h-[138px] md:w-[138px] lg:h-[144px] lg:w-[144px] rounded-full p-0.5 shadow-[0_14px_30px_rgba(11,13,16,0.18)] active:scale-[0.98] touch-manipulation select-none transition-transform focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus-ring)] cursor-pointer"
+            className="group/disc relative h-[132px] w-[132px] sm:h-[120px] sm:w-[120px] md:h-[138px] md:w-[138px] lg:h-[144px] lg:w-[144px] rounded-full p-0.5 shadow-[0_14px_30px_rgba(11,13,16,0.18)] active:scale-[0.98] touch-manipulation select-none transition-transform focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus-ring)] cursor-pointer"
           >
             <div
               className={`vinyl-disc-spin ${isPlaying ? 'is-playing' : ''} relative h-full w-full rounded-full overflow-hidden`}

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, Copy, FileText, FolderKanban, Mail } from 'lucide-react';
+import { Check, Copy, FileText, FolderKanban, Mail, Wrench } from 'lucide-react';
 import { useLang } from '@/context/LangContext';
 import { PROFILE, type ExperienceItem } from '@/data/profile';
 import { useContactModal } from '@/components/layout/ContactModal';
@@ -302,6 +302,28 @@ export function AboutPage() {
                       <FolderKanban className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>{pick({ en: 'See work', id: 'Lihat karya' })}</span>
                     </Link>
+                  </Magnet>
+
+                  <Magnet magnetStrength={6}>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        window.dispatchEvent(
+                          new CustomEvent('app:smooth-scroll', {
+                            detail: { target: 'skills-toolkit', offset: -92 },
+                          }),
+                        )
+                      }
+                      aria-label={pick({
+                        en: 'Jump to skills and toolkit',
+                        id: 'Lompat ke keahlian dan teknologi',
+                      })}
+                      title={pick({ en: 'Skills & Toolkit', id: 'Keahlian & Teknologi' })}
+                      className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[var(--line-faded)] bg-[#f6f8fb] px-3.5 text-xs font-medium text-[var(--ink-muted)] hover:border-[var(--line-strong)] hover:bg-white hover:text-[var(--ink)] active:scale-[0.97] touch-manipulation select-none transition-[border-color,background-color,color,transform]"
+                    >
+                      <Wrench className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{pick({ en: 'Skills', id: 'Keahlian' })}</span>
+                    </button>
                   </Magnet>
               </div>
             </div>

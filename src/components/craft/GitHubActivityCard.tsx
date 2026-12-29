@@ -105,9 +105,20 @@ export function GitHubActivityCard() {
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [plants, setPlants] = useState<IslandPlant[]>([]);
   const [settleRev, setSettleRev] = useState(0);
+  const [isCompact, setIsCompact] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 639px)').matches : false,
+  );
   const floraWaveRef = useRef(0);
   const floraTimerRef = useRef<number | null>(null);
   const plantCountRef = useRef(0);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 639px)');
+    const onChange = (e: MediaQueryListEvent) => setIsCompact(e.matches);
+    setIsCompact(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   useEffect(() => {
     const onSettle = () => setSettleRev((n) => n + 1);
@@ -144,8 +155,8 @@ export function GitHubActivityCard() {
     return () => controller.abort();
   }, []);
 
-  // Build Sunday-aligned weekly columns + accurate month labels (including Jan) + telemetry stats
-  const { weeks, monthLabels, totalCount, currentStreak, bestDay } = useMemo(() => {
+  // Build Sunday-aligned weekly columns + telemetry stats
+  const { weeks, totalCount, currentStreak, bestDay } = useMemo(() => {
     const sorted = [...days].sort((a, b) => a.date.localeCompare(b.date));
     const total = sorted.reduce((acc, d) => acc + d.count, 0);
 
@@ -178,18 +189,36 @@ export function GitHubActivityCard() {
       cols.push(slice);
     }
 
+    return {
+      weeks: cols,
+      totalCount: total,
+      currentStreak: streak,
+      bestDay: peak,
+    };
+  }, [days]);
+
+  // Mobile displays the most recent 18 weeks (~4 months) cleanly with zero horizontal scrollbar
+  const { displayWeeks, displayMonthLabels } = useMemo(() => {
+    const sliced = isCompact ? weeks.slice(-18) : weeks;
     const months = lang === 'id' ? MONTHS_ID : MONTHS_EN;
     const labels: Array<{ colIndex: number; label: string }> = [];
+    const minColGap = isCompact ? 3 : 2;
+    const rightGuard = isCompact ? 2 : 1;
 
-    cols.forEach((col, colIndex) => {
+    sliced.forEach((col, colIndex) => {
       if (colIndex === 0) {
-        const firstValid = col.find((c): c is ContributionDay => c !== null);
+        const firstOfMonth = col.find(
+          (c): c is ContributionDay => c !== null && parseUtcDate(c.date).getUTCDate() === 1,
+        );
+        const firstValid = firstOfMonth ?? col.find((c): c is ContributionDay => c !== null);
         if (firstValid) {
           const m = parseUtcDate(firstValid.date).getUTCMonth();
           labels.push({ colIndex: 0, label: months[m] });
         }
         return;
       }
+
+      if (colIndex > sliced.length - rightGuard) return;
 
       const firstOfMonth = col.find(
         (c): c is ContributionDay => c !== null && parseUtcDate(c.date).getUTCDate() === 1,
@@ -200,30 +229,26 @@ export function GitHubActivityCard() {
       const prev = labels[labels.length - 1];
       if (!prev) {
         labels.push({ colIndex, label: months[m] });
-      } else if (colIndex - prev.colIndex >= 2) {
+      } else if (colIndex - prev.colIndex >= minColGap) {
         labels.push({ colIndex, label: months[m] });
       } else if (prev.colIndex === 0) {
         labels[0] = { colIndex, label: months[m] };
       }
     });
 
-    return {
-      weeks: cols,
-      monthLabels: labels,
-      totalCount: total,
-      currentStreak: streak,
-      bestDay: peak,
-    };
-  }, [days, lang]);
+    return { displayWeeks: sliced, displayMonthLabels: labels };
+  }, [weeks, isCompact, lang]);
 
-  // On narrow viewports where the grid scrolls horizontally, start on the most recent months (Oct–Dec)
+  // On narrow tablet viewports where 52 weeks scroll horizontally, start on recent months (Oct-Dec)
   useEffect(() => {
     const el = scrollWrapRef.current;
     if (!el) return;
-    if (el.scrollWidth > el.clientWidth) {
+    if (!isCompact && el.scrollWidth > el.clientWidth) {
       el.scrollLeft = el.scrollWidth - el.clientWidth;
+    } else {
+      el.scrollLeft = 0;
     }
-  }, [weeks.length]);
+  }, [displayWeeks.length, isCompact]);
 
   const handleInspect = (cell: ContributionDay, target: HTMLButtonElement) => {
     const wrap = plateauRef.current;
@@ -339,10 +364,13 @@ export function GitHubActivityCard() {
     setSelectedDate(isDeselect ? null : cell.date);
 
     const cellRect = target.getBoundingClientRect();
+    const normalizedWeekIndex = Math.round(
+      (weekIndex / Math.max(1, displayWeeks.length - 1)) * Math.max(1, weeks.length - 1),
+    );
     emitKnightPatrol({
       clientX: cellRect.left + cellRect.width / 2,
       clientY: cellRect.top,
-      weekIndex,
+      weekIndex: normalizedWeekIndex,
     });
 
     const dateNum = Number(cell.date.replace(/-/g, '')) || 1;
@@ -369,36 +397,45 @@ export function GitHubActivityCard() {
           </a>
         </div>
 
-        <div className="mt-6 grid grid-cols-3 gap-4 sm:gap-10 border-y border-[var(--line-faded)] py-4 sm:py-5">
-          <div>
-            <span className="block text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--ink-faint)]">
-              {pick({ en: 'Last 12 months', id: '12 bulan terakhir' })}
+        <div className="mt-5 sm:mt-6 grid grid-cols-3 gap-2 sm:gap-10 sm:border-y sm:border-[var(--line-faded)] py-1 sm:py-5">
+          <div className="flex flex-col rounded-2xl border border-[var(--line-faded)] bg-[#f6f8fb] px-2.5 py-2.5 sm:block sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0">
+            <span className="block whitespace-nowrap text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.06em] sm:tracking-[0.08em] text-[var(--ink-faint)]">
+              <span className="sm:hidden">{pick({ en: '12M TOTAL', id: '12B TOTAL' })}</span>
+              <span className="hidden sm:inline">
+                {pick({ en: 'Last 12 months', id: '12 bulan terakhir' })}
+              </span>
             </span>
-            <span className="mt-1 block text-2xl sm:text-4xl font-semibold tracking-tight text-[var(--ink)] tabular-nums">
+            <span className="mt-1 block text-xl sm:text-4xl font-semibold tracking-tight text-[var(--ink)] tabular-nums leading-tight">
               <CountUp to={totalCount} />
             </span>
           </div>
 
-          <div>
-            <span className="block text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--ink-faint)]">
-              {pick({ en: 'Current streak', id: 'Streak aktif' })}
+          <div className="flex flex-col rounded-2xl border border-[var(--line-faded)] bg-[#f6f8fb] px-2.5 py-2.5 sm:block sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0">
+            <span className="block whitespace-nowrap text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.06em] sm:tracking-[0.08em] text-[var(--ink-faint)]">
+              <span className="sm:hidden">STREAK</span>
+              <span className="hidden sm:inline">
+                {pick({ en: 'Current streak', id: 'Streak aktif' })}
+              </span>
             </span>
-            <span className="mt-1 block text-2xl sm:text-4xl font-semibold tracking-tight text-[var(--ink)] tabular-nums">
+            <span className="mt-1 block text-xl sm:text-4xl font-semibold tracking-tight text-[var(--ink)] tabular-nums leading-tight">
               <CountUp to={currentStreak} />
-              <span className="ml-1.5 text-sm sm:text-base font-medium tracking-normal text-[var(--ink-muted)]">
+              <span className="ml-1 sm:ml-1.5 text-xs sm:text-base font-medium tracking-normal text-[var(--ink-muted)]">
                 {pick({ en: 'days', id: 'hari' })}
               </span>
             </span>
           </div>
 
-          <div>
-            <span className="block text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--ink-faint)]">
-              {pick({ en: 'Peak day', id: 'Hari terpadat' })}
+          <div className="flex flex-col rounded-2xl border border-[var(--line-faded)] bg-[#f6f8fb] px-2.5 py-2.5 sm:block sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0">
+            <span className="block whitespace-nowrap text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.06em] sm:tracking-[0.08em] text-[var(--ink-faint)]">
+              <span className="sm:hidden">{pick({ en: 'PEAK DAY', id: 'TERPADAT' })}</span>
+              <span className="hidden sm:inline">
+                {pick({ en: 'Peak day', id: 'Hari terpadat' })}
+              </span>
             </span>
-            <span className="mt-1 block text-2xl sm:text-4xl font-semibold tracking-tight text-[var(--ink)] tabular-nums">
+            <span className="mt-1 block text-xl sm:text-4xl font-semibold tracking-tight text-[var(--ink)] tabular-nums leading-tight">
               {bestDay ? bestDay.count : 0}
               {bestDay && bestDay.count > 0 && (
-                <span className="ml-1.5 hidden sm:inline text-sm sm:text-base font-medium tracking-normal text-[var(--ink-muted)]">
+                <span className="mt-0.5 sm:mt-0 block sm:inline sm:ml-1.5 text-[11px] sm:text-base font-medium tracking-normal text-[var(--ink-muted)]">
                   {formatShortDate(bestDay.date, lang)}
                 </span>
               )}
@@ -410,7 +447,7 @@ export function GitHubActivityCard() {
       {/* 3D Perspective Floating Sky Island Stage + Sleek Sculpted Cliff Bottom */}
       <div
         ref={stageRef}
-        className="relative mt-5 sm:mt-6 w-full pt-2 pb-[118px] sm:pb-[146px] lg:pb-[162px]"
+        className="relative mt-5 sm:mt-6 w-full pt-2 pb-[98px] sm:pb-[146px] lg:pb-[162px]"
       >
         {/* 3-Layer Pixel Floating Island: 3D Plateau + Organic Cliff + Detached Fragments + Cloud Wisps */}
         <FloatingIslandCanvas stageRef={stageRef} plateauRef={plateauRef} />
@@ -424,7 +461,7 @@ export function GitHubActivityCard() {
         {/* 3D Perspective Contribution Ground inlaid onto the island's clean white plateau */}
         <div
           ref={plateauRef}
-          className="relative z-20 mx-auto w-[92%] sm:w-[86%] lg:w-[80%] pt-3 pb-3 px-2 sm:px-5"
+          className="relative z-20 mx-auto w-[94%] sm:w-[86%] lg:w-[80%] pt-2.5 sm:pt-3 pb-2.5 sm:pb-3 px-2 sm:px-5"
         >
           {/* Upright 2D Tooltip (kept outside rotated 3D plane so text stays razor sharp) */}
           {tooltip && (
@@ -457,17 +494,19 @@ export function GitHubActivityCard() {
           )}
 
           <div ref={scrollWrapRef} className="no-scrollbar overflow-x-auto lg:overflow-visible pt-1 pb-2">
-            <div className="gh-island-perspective min-w-[680px] lg:min-w-0 px-5 sm:px-7">
+            <div className="gh-island-perspective min-w-0 sm:min-w-[680px] lg:min-w-0 px-3 sm:px-7">
               <div className="gh-island-plane">
-                {/* Month labels aligned accurately over the week columns */}
-                <div className="flex items-center gap-2 mb-2">
-                  <div className="w-8 sm:w-9 shrink-0" aria-hidden="true" />
+                {/* Month labels aligned accurately over the visible week columns */}
+                <div className="flex items-center gap-1.5 sm:gap-2 mb-1.5 sm:mb-2">
+                  <div className="w-7 sm:w-9 shrink-0" aria-hidden="true" />
                   <div className="relative flex-1 h-4">
-                    {monthLabels.map((m) => (
+                    {displayMonthLabels.map((m) => (
                       <span
                         key={`${m.colIndex}-${m.label}`}
-                        className="absolute top-0 text-[11px] font-medium text-[var(--ink-muted)]"
-                        style={{ left: `${(m.colIndex / Math.max(1, weeks.length)) * 100}%` }}
+                        className="absolute top-0 text-[10px] sm:text-[11px] font-medium text-[var(--ink-muted)] whitespace-nowrap"
+                        style={{
+                          left: `${(m.colIndex / Math.max(1, displayWeeks.length)) * 100}%`,
+                        }}
                       >
                         {m.label}
                       </span>
@@ -475,9 +514,9 @@ export function GitHubActivityCard() {
                   </div>
                 </div>
 
-                <div className="flex items-stretch gap-2 py-1 px-0.5">
+                <div className="flex items-stretch gap-1.5 sm:gap-2 py-1 px-0.5">
                   {/* Day-of-week markers with generous left room & crisp contrast */}
-                  <div className="grid grid-rows-7 gap-[4px] w-8 sm:w-9 pr-2 shrink-0 text-right text-[11px] font-medium text-[var(--ink-muted)] leading-none">
+                  <div className="grid grid-rows-7 gap-[3px] sm:gap-[4px] w-7 sm:w-9 pr-1.5 sm:pr-2 shrink-0 text-right text-[10px] sm:text-[11px] font-medium text-[var(--ink-muted)] leading-none">
                     <span />
                     <span className="self-center">{lang === 'id' ? 'Sen' : 'Mon'}</span>
                     <span />
@@ -487,14 +526,14 @@ export function GitHubActivityCard() {
                     <span />
                   </div>
 
-                  {/* 52-week 3D extruded pixel terrain tiles */}
+                  {/* 3D extruded pixel terrain tiles (18 recent weeks on phones, 52 weeks on tablet/desktop) */}
                   <div
-                    className="grid flex-1 gap-[4px]"
-                    style={{ gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))` }}
+                    className="grid flex-1 gap-[3px] sm:gap-[4px]"
+                    style={{ gridTemplateColumns: `repeat(${displayWeeks.length}, minmax(0, 1fr))` }}
                     onMouseLeave={handleClearInspect}
                   >
-                    {weeks.map((col, wIdx) => (
-                      <div key={wIdx} className="grid grid-rows-7 gap-[4px]">
+                    {displayWeeks.map((col, wIdx) => (
+                      <div key={wIdx} className="grid grid-rows-7 gap-[3px] sm:gap-[4px]">
                         {col.map((cell, dIdx) => {
                           if (!cell) {
                             return (
@@ -556,15 +595,18 @@ export function GitHubActivityCard() {
             </div>
           </div>
 
-          {/* 3D Legend strictly synced with grid colors & aligned with bottom-right Dec edge */}
-          <div className="mt-1 pr-5 sm:pr-7 flex justify-end text-xs">
+          {/* 3D Legend strictly synced with grid colors + subtle mobile range hint */}
+          <div className="mt-1.5 px-3 sm:px-0 sm:pr-7 flex items-center justify-between sm:justify-end gap-2 text-xs">
+            <span className="sm:hidden text-[11px] font-medium text-[var(--ink-faint)]">
+              {pick({ en: 'Last 4 months', id: '4 bulan terakhir' })}
+            </span>
             <div className="inline-flex items-center gap-1.5 text-[var(--ink-muted)]">
               <span>{pick({ en: 'Less', id: 'Sedikit' })}</span>
               {([0, 1, 2, 3, 4] as const).map((lvl) => (
                 <span
                   key={lvl}
                   aria-hidden="true"
-                  className="inline-block h-3 w-3 rounded-[2px]"
+                  className="inline-block h-2.5 w-2.5 sm:h-3 sm:w-3 rounded-[2px]"
                   style={{
                     backgroundColor: LEVEL_COLORS[lvl],
                     boxShadow: TILE_SHADOWS[lvl],

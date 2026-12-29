@@ -49,20 +49,24 @@ export interface IslandFrame {
 export function computeIslandFrame(geom: StageGeometry): IslandFrame {
   const { w, h, platLeft, platTop, platW, platH } = geom;
   const isWide = w >= 760;
+  const isCompact = w < 640;
   const cx = snap(platLeft + platW / 2, UNIT);
   const topY = snap(Math.max(UNIT * 2, platTop - UNIT), UNIT);
-  const frontBaseY = snap(platTop + platH + 8, UNIT);
+  const frontBaseY = snap(platTop + platH + (isCompact ? 6 : 8), UNIT);
   const plateauH = Math.max(UNIT * 10, frontBaseY - topY);
 
   // Tight, buoyant silhouette hug around the heatmap (avoids heavy boxy overhang)
-  const halfWBack = platW * 0.475;
+  const halfWBack = isCompact ? platW * 0.485 : platW * 0.475;
   const halfWFront = platW * 0.515 + (isWide ? 10 : 4);
   const islandLeft = snap(Math.max(UNIT * 2, cx - halfWFront), UNIT);
   const islandRight = snap(Math.min(w - UNIT * 2, cx + halfWFront), UNIT);
   const islandW = Math.max(UNIT * 16, islandRight - islandLeft);
 
   const cliffTopY = frontBaseY + UNIT * 2;
-  const maxCliffDrop = Math.max(UNIT * 10, snap(h - cliffTopY - UNIT * 6, UNIT));
+  const maxCliffDrop = Math.max(
+    UNIT * 10,
+    snap(h - cliffTopY - (isCompact ? UNIT * 4 : UNIT * 6), UNIT),
+  );
   const rimPad = isWide ? UNIT * 3 : UNIT * 2;
 
   const rowEdges = (y: number) => {
@@ -419,6 +423,7 @@ export function FloatingIslandCanvas({ stageRef, plateauRef }: FloatingIslandCan
 
     const pal = readSkyPalette();
     const { w, h, platLeft, platW } = geom;
+    const isCompact = w < 640;
     const frame = computeIslandFrame(geom);
     const {
       topY,
@@ -451,15 +456,15 @@ export function FloatingIslandCanvas({ stageRef, plateauRef }: FloatingIslandCan
     drawCloudCluster(
       farCtx,
       [
-        { cx: islandLeft + islandW * 0.24, cy: cloudY, rx: 42, ry: 12 },
-        { cx: islandLeft + islandW * 0.74, cy: cloudY + UNIT, rx: 48, ry: 12 },
+        { cx: islandLeft + islandW * 0.24, cy: cloudY, rx: isCompact ? 30 : 42, ry: isCompact ? 6 : 12 },
+        { cx: islandLeft + islandW * 0.74, cy: cloudY + UNIT, rx: isCompact ? 34 : 48, ry: isCompact ? 6 : 12 },
       ],
       pal,
       'ghost',
     );
 
     // ------------------------------------------------------------------------
-    // LAYER 2A — Slender, Bevelled 3D Top Deck + Crisp Clean Zone
+    // LAYER 2A: Slender, Bevelled 3D Top Deck + Crisp Clean Zone
     // ------------------------------------------------------------------------
     const innerTopY = topY + UNIT * 2;
 
@@ -492,8 +497,8 @@ export function FloatingIslandCanvas({ stageRef, plateauRef }: FloatingIslandCan
       }
     }
 
-    // Tapered front lip (bevelled cleanly inward by 2 units on both flanks)
-    const lipInset = UNIT * 3;
+    // Tapered front lip (bevelled cleanly inward on both flanks)
+    const lipInset = isCompact ? UNIT * 2 : UNIT * 3;
     const lipX = islandLeft + lipInset;
     const lipW = Math.max(UNIT * 10, islandW - lipInset * 2);
 
@@ -582,15 +587,16 @@ export function FloatingIslandCanvas({ stageRef, plateauRef }: FloatingIslandCan
     }
 
     // ------------------------------------------------------------------------
-    // LAYER 3 — 2 Crisp Buoyant Detached Floating Pebbles
+    // LAYER 3: 2 Crisp Buoyant Detached Floating Pebbles
     // ------------------------------------------------------------------------
+    const pebbleGap = isCompact ? UNIT * 3 : UNIT * 4;
     const frag1X = islandLeft + islandW * 0.26;
-    const frag1Y = cliffTopY + snap(sampleCliffDepthNorm(0.26) * maxCliffDrop, UNIT) + UNIT * 4;
-    drawDetachedRockChunk(satCtx, frag1X, frag1Y, 24, 18, pal);
+    const frag1Y = cliffTopY + snap(sampleCliffDepthNorm(0.26) * maxCliffDrop, UNIT) + pebbleGap;
+    drawDetachedRockChunk(satCtx, frag1X, frag1Y, isCompact ? 18 : 24, isCompact ? 12 : 18, pal);
 
     const frag2X = islandLeft + islandW * 0.66;
-    const frag2Y = cliffTopY + snap(sampleCliffDepthNorm(0.66) * maxCliffDrop, UNIT) + UNIT * 4;
-    drawDetachedRockChunk(satCtx, frag2X, frag2Y, 24, 12, pal);
+    const frag2Y = cliffTopY + snap(sampleCliffDepthNorm(0.66) * maxCliffDrop, UNIT) + pebbleGap;
+    drawDetachedRockChunk(satCtx, frag2X, frag2Y, isCompact ? 18 : 24, 12, pal);
   }, [geom, inkRevision]);
 
   const playState = inView ? 'running' : 'paused';

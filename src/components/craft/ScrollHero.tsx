@@ -461,7 +461,7 @@ export function ScrollHero() {
             ref={h1BoxRef}
             aria-label={`${beforeCopy.line1} ${beforeCopy.line2}`}
             className="grid place-items-center font-display italic font-medium tracking-[-0.025em] text-[var(--ink)] leading-[0.96]"
-            style={{ fontSize: 'clamp(3.5rem, 8.6vw, 7.25rem)' }}
+            style={{ fontSize: 'clamp(2.85rem, 8.6vw, 7.25rem)' }}
           >
             {/* BEFORE Headline (visible at p = 0, fades out word-by-word) */}
             {!reducedMotion && (
@@ -531,8 +531,8 @@ export function ScrollHero() {
                   ref={slotRef}
                   className="inline-block align-middle mx-1 sm:mx-2 shrink-0"
                   style={{
-                    width: 'clamp(68px, 8.2vw, 114px)',
-                    height: 'clamp(68px, 8.2vw, 114px)',
+                    width: 'clamp(52px, 8.2vw, 114px)',
+                    height: 'clamp(52px, 8.2vw, 114px)',
                   }}
                 >
                   {reducedMotion && <AsciiPortrait onActiveChange={setMindOpen} />}
@@ -575,7 +575,7 @@ export function ScrollHero() {
             </span>
           </h1>
 
-          <p className="mx-auto mt-7 sm:mt-8 max-w-[540px] text-base leading-relaxed text-[var(--ink-muted)]">
+          <p className="mx-auto mt-4 sm:mt-8 max-w-[540px] text-[15px] sm:text-base leading-relaxed text-[var(--ink-muted)]">
             {pick(PROFILE.heroSubtitle)}
           </p>
         </div>

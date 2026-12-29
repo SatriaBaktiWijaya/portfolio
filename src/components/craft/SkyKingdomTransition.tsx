@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { fillBayerRect } from './pixelSkyEngine';
+import { fillBayerRect, getHorizonWorldScale } from './pixelSkyEngine';
 
 interface SkyPalette {
   bgPage: string;
@@ -598,6 +598,11 @@ export function SkyKingdomTransition() {
     };
   }, []);
 
+  const worldScale = getHorizonWorldScale(
+    size.w || (typeof window !== 'undefined' ? window.innerWidth : 1024),
+  );
+  const cssBleedY = Math.round(BLEED_Y * worldScale);
+
   // Draw all 3 native pixel-art layers whenever viewport size or Sky Ink palette changes
   useEffect(() => {
     const farCanvas = farCanvasRef.current;
@@ -611,48 +616,49 @@ export function SkyKingdomTransition() {
     if (!farCtx || !midCtx || !foreCtx) return;
 
     const pal = readSkyPalette();
-    const vw = size.w;
-    const vh = size.h;
-    const bleedH = vh + BLEED_Y * 2;
+    const scale = getHorizonWorldScale(size.w);
+    const logicalW = Math.max(1, Math.round(size.w / scale));
+    const logicalH = Math.max(1, Math.round(size.h / scale));
+    const bleedH = logicalH + BLEED_Y * 2;
 
-    farCanvas.width = vw;
+    farCanvas.width = logicalW;
     farCanvas.height = bleedH;
-    midCanvas.width = vw;
+    midCanvas.width = logicalW;
     midCanvas.height = bleedH;
-    foreCanvas.width = vw;
-    foreCanvas.height = vh;
+    foreCanvas.width = logicalW;
+    foreCanvas.height = logicalH;
 
     farCtx.imageSmoothingEnabled = false;
     midCtx.imageSmoothingEnabled = false;
     foreCtx.imageSmoothingEnabled = false;
 
-    // Centered horizontal world offset snapped to native UNIT (6px) — zero stretching on mobile!
-    const ox = snap((vw - WORLD_W) / 2, UNIT);
+    // Centered horizontal world offset snapped to native UNIT (6px) with zero stretch on mobile
+    const ox = snap((logicalW - WORLD_W) / 2, UNIT);
     // Align logical WORLD_H bottom with container bottom so cloud bank sits flush
-    const oyFore = snap(vh - WORLD_H, UNIT);
+    const oyFore = snap(logicalH - WORLD_H, UNIT);
     const oyBleed = oyFore + BLEED_Y;
 
     // ------------------------------------------------------------------------
-    // LAYER 1 — Far Horizon: Seamless White-to-Sky Bayer Opening + Distant Spires
+    // LAYER 1: Far Horizon - Seamless White-to-Sky Bayer Opening + Distant Spires
     // ------------------------------------------------------------------------
-    farCtx.clearRect(0, 0, vw, bleedH);
+    farCtx.clearRect(0, 0, logicalW, bleedH);
     farCtx.fillStyle = pal.bgPage;
-    farCtx.fillRect(0, 0, vw, bleedH);
+    farCtx.fillRect(0, 0, logicalW, bleedH);
 
     // Organic stair-stepped top cloud opening from #ffffff into atmospheric --sky-pale haze
     const skyStartY = Math.max(BLEED_Y, oyBleed + 24);
-    fillBayerRect(farCtx, 0, skyStartY, vw, UNIT * 4, pal.bgPage, pal.pale, 0.25, DITHER);
-    fillBayerRect(farCtx, 0, skyStartY + UNIT * 4, vw, UNIT * 5, pal.bgPage, pal.pale, 0.5, DITHER);
-    fillBayerRect(farCtx, 0, skyStartY + UNIT * 9, vw, UNIT * 4, pal.bgPage, pal.pale, 0.75, DITHER);
+    fillBayerRect(farCtx, 0, skyStartY, logicalW, UNIT * 4, pal.bgPage, pal.pale, 0.25, DITHER);
+    fillBayerRect(farCtx, 0, skyStartY + UNIT * 4, logicalW, UNIT * 5, pal.bgPage, pal.pale, 0.5, DITHER);
+    fillBayerRect(farCtx, 0, skyStartY + UNIT * 9, logicalW, UNIT * 4, pal.bgPage, pal.pale, 0.75, DITHER);
 
     // Solid pale atmospheric sky haze behind kingdom
     const solidSkyY = skyStartY + UNIT * 13;
     farCtx.fillStyle = pal.pale;
-    farCtx.fillRect(0, solidSkyY, vw, bleedH - solidSkyY);
+    farCtx.fillRect(0, solidSkyY, logicalW, bleedH - solidSkyY);
 
     // Subtle deeper sky-mid Bayer haze near lower horizon behind the citadel
     const midHazeY = oyBleed + 240;
-    fillBayerRect(farCtx, 0, midHazeY, vw, bleedH - midHazeY, pal.pale, pal.mid, 0.25, DITHER);
+    fillBayerRect(farCtx, 0, midHazeY, logicalW, bleedH - midHazeY, pal.pale, pal.mid, 0.25, DITHER);
 
     // Crisp stair-stepped white upper-cloud scallops breaking up any horizontal top line
     for (let wx = -960; wx <= 960; wx += 180) {
@@ -683,9 +689,9 @@ export function SkyKingdomTransition() {
     }
 
     // ------------------------------------------------------------------------
-    // LAYER 2 — Mid-ground Royal Citadel Silhouette (Aerial Perspective Sky Palette)
+    // LAYER 2: Mid-ground Royal Citadel Silhouette (Aerial Perspective Sky Palette)
     // ------------------------------------------------------------------------
-    midCtx.clearRect(0, 0, vw, bleedH);
+    midCtx.clearRect(0, 0, logicalW, bleedH);
 
     // Connecting royal arched sky-bridges & stepped fortress curtain walls
     drawArchedWall(midCtx, ox, oyBleed, -820, -540, 290, 420, UNIT * 4, 'mid', pal);
@@ -707,15 +713,15 @@ export function SkyKingdomTransition() {
     }
 
     // ------------------------------------------------------------------------
-    // LAYER 3 — Foreground White Cloud Bank (Seamless Ordered Bayer Merge to #ffffff)
+    // LAYER 3: Foreground White Cloud Bank (Seamless Ordered Bayer Merge to #ffffff)
     // ------------------------------------------------------------------------
-    foreCtx.clearRect(0, 0, vw, vh);
+    foreCtx.clearRect(0, 0, logicalW, logicalH);
     drawDitheredCloudBank(
       foreCtx,
       ox,
       oyFore,
-      vw,
-      vh,
+      logicalW,
+      logicalH,
       FOREGROUND_CLOUDS,
       pal.bgPage,
       pal.pale,
@@ -746,19 +752,20 @@ export function SkyKingdomTransition() {
     const midCtx = midAnimCanvas.getContext('2d');
     if (!farCtx || !midCtx) return;
 
-    const vw = size.w;
-    const vh = size.h;
-    const bleedH = vh + BLEED_Y * 2;
-    farAnimCanvas.width = vw;
+    const scale = getHorizonWorldScale(size.w);
+    const logicalW = Math.max(1, Math.round(size.w / scale));
+    const logicalH = Math.max(1, Math.round(size.h / scale));
+    const bleedH = logicalH + BLEED_Y * 2;
+    farAnimCanvas.width = logicalW;
     farAnimCanvas.height = bleedH;
-    midAnimCanvas.width = vw;
+    midAnimCanvas.width = logicalW;
     midAnimCanvas.height = bleedH;
     farCtx.imageSmoothingEnabled = false;
     midCtx.imageSmoothingEnabled = false;
 
     const pal = readSkyPalette();
-    const ox = snap((vw - WORLD_W) / 2, UNIT);
-    const oyFore = snap(vh - WORLD_H, UNIT);
+    const ox = snap((logicalW - WORLD_W) / 2, UNIT);
+    const oyFore = snap(logicalH - WORLD_H, UNIT);
     const oyBleed = oyFore + BLEED_Y;
     const worldCenter = ox + WORLD_W / 2;
 
@@ -771,8 +778,8 @@ export function SkyKingdomTransition() {
     let lastTick = 0;
 
     const drawAnimFrame = (tSec: number) => {
-      farCtx.clearRect(0, 0, vw, bleedH);
-      midCtx.clearRect(0, 0, vw, bleedH);
+      farCtx.clearRect(0, 0, logicalW, bleedH);
+      midCtx.clearRect(0, 0, logicalW, bleedH);
 
       // 1. Slowly drifting atmospheric pixel cloud wisps
       for (let i = 0; i < FLOATING_WISPS.length; i++) {
@@ -788,9 +795,9 @@ export function SkyKingdomTransition() {
       // 2. Calm gliding pixel birds behind the citadel spires
       for (let i = 0; i < GLIDING_BIRDS.length; i++) {
         const b = GLIDING_BIRDS[i];
-        const span = vw + 120;
+        const span = logicalW + 120;
         const bx = reduced
-          ? vw * (0.28 + i * 0.24)
+          ? logicalW * (0.28 + i * 0.24)
           : ((b.offset * span + tSec * b.speed) % span) - 60;
         const by = oyBleed + b.y + (reduced ? 0 : Math.sin(tSec * 0.9 + b.flapOffset) * 4);
         const wingsUp = reduced ? i % 2 === 0 : Math.floor((tSec * 2.4 + b.flapOffset) % 2) === 0;
@@ -909,8 +916,9 @@ export function SkyKingdomTransition() {
       const norm = Math.max(-1, Math.min(1, centerOffset));
 
       // Deep aerial parallax: far spires lag strongly, royal citadel glides at mid-depth, foreground clouds stay 1:1
-      farWrap.style.transform = `translate3d(0, ${(norm * 84).toFixed(1)}px, 0)`;
-      midWrap.style.transform = `translate3d(0, ${(norm * 42).toFixed(1)}px, 0)`;
+      const ws = getHorizonWorldScale(rect.width || window.innerWidth);
+      farWrap.style.transform = `translate3d(0, ${(norm * 84 * ws).toFixed(1)}px, 0)`;
+      midWrap.style.transform = `translate3d(0, ${(norm * 42 * ws).toFixed(1)}px, 0)`;
     };
 
     const schedule = () => {
@@ -977,12 +985,13 @@ export function SkyKingdomTransition() {
     <div
       ref={rootRef}
       aria-hidden="true"
-      className="pointer-events-none relative z-0 w-full overflow-hidden select-none bg-[var(--bg-page)] h-[340px] sm:h-[420px] lg:h-[480px]"
+      className="pointer-events-none relative z-0 w-full overflow-hidden select-none bg-[var(--bg-page)] h-[255px] sm:h-[380px] lg:h-[480px]"
     >
       {/* Layer 1: Far Horizon (lightest atmospheric sky haze + distant spires + drifting wisps/birds) */}
       <div
         ref={farWrapRef}
-        className="pointer-events-none absolute inset-x-0 -top-[96px] -bottom-[96px]"
+        style={{ top: -cssBleedY, bottom: -cssBleedY }}
+        className="pointer-events-none absolute inset-x-0"
       >
         <canvas
           ref={farCanvasRef}
@@ -999,7 +1008,8 @@ export function SkyKingdomTransition() {
       {/* Layer 2: Mid-ground Royal Citadel Silhouette + waving royal pennant flags */}
       <div
         ref={midWrapRef}
-        className="pointer-events-none absolute inset-x-0 -top-[96px] -bottom-[96px]"
+        style={{ top: -cssBleedY, bottom: -cssBleedY }}
+        className="pointer-events-none absolute inset-x-0"
       >
         <canvas
           ref={midCanvasRef}

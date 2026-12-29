@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight, X, ZoomIn } from 'lucide-react';
 import { useLang, type LocalizedText } from '@/context/LangContext';
 import { useContactModal } from '@/components/layout/ContactModal';
@@ -172,7 +172,7 @@ function CertificateDeckCard({
   };
 
   return (
-    <SpotlightCard className="group aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-4 sm:p-6 transition-colors hover:border-[var(--line-strong)]">
+    <SpotlightCard className="group grid sm:block w-full flex-1 min-h-[340px] sm:flex-none sm:min-h-0 sm:aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-4 sm:p-6 transition-colors hover:border-[var(--line-strong)]">
       <div
         ref={cardRef}
         onPointerEnter={(e) => {
@@ -301,7 +301,7 @@ function PhotoDeckCard({
   layers.sort((a, b) => b.offset - a.offset);
 
   return (
-    <SpotlightCard className="group aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-4 sm:p-6 transition-colors hover:border-[var(--line-strong)]">
+    <SpotlightCard className="group grid sm:block w-full flex-1 min-h-[340px] sm:flex-none sm:min-h-0 sm:aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-4 sm:p-6 transition-colors hover:border-[var(--line-strong)]">
       <div className="flex h-full w-full flex-col items-center justify-between">
       {/* Subtle zoom trigger (visible on touch, hover-revealed on desktop) */}
       <button
@@ -393,11 +393,46 @@ function PhotoDeckCard({
   );
 }
 
+const BENTO_SLOT_CLASS =
+  'w-[84vw] max-w-[330px] shrink-0 snap-center sm:w-auto sm:max-w-none flex flex-col';
+
+function BentoCardSlot({
+  isCompact,
+  delay,
+  y,
+  children,
+}: {
+  isCompact: boolean;
+  delay: number;
+  y: number;
+  children: ReactNode;
+}) {
+  if (isCompact) {
+    return <div className={BENTO_SLOT_CLASS}>{children}</div>;
+  }
+  return (
+    <FadeContent delay={delay} y={y} className={BENTO_SLOT_CLASS}>
+      {children}
+    </FadeContent>
+  );
+}
+
 export function AboutBentoGrid() {
   const { pick } = useLang();
   const { openContact } = useContactModal();
   const [helmetHovered, setHelmetHovered] = useState(false);
   const [lightbox, setLightbox] = useState<LightboxState | null>(null);
+  const [isCompact, setIsCompact] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 639px)').matches : false,
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 639px)');
+    const onChange = (e: MediaQueryListEvent) => setIsCompact(e.matches);
+    setIsCompact(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   useEffect(() => {
     if (!lightbox) return;
@@ -425,10 +460,20 @@ export function AboutBentoGrid() {
   return (
     <>
       <section aria-label={pick({ en: 'Life and snapshots', id: 'Galeri dan cerita singkat' })}>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+        {/* Compact mobile header strip for horizontal snap Bento Deck */}
+        <div className="flex sm:hidden items-center justify-between mb-2.5">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-faint)]">
+            {pick({ en: 'Snapshots & Toys', id: 'Galeri & Mainan' })}
+          </h2>
+          <span aria-hidden="true" className="text-xs font-medium text-[#0077d4]">
+            {pick({ en: 'Swipe →', id: 'Geser →' })}
+          </span>
+        </div>
+
+        <div className="flex items-stretch overflow-x-auto snap-x snap-mandatory gap-3.5 pb-3 -mx-4 px-4 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:gap-6 no-scrollbar">
           {/* Card 1: Portrait + Azure Pixel Sky Backdrop + Postage Stamp + Tilted Sticky Note */}
-          <FadeContent delay={0} y={20}>
-            <SpotlightCard className="aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-5 sm:p-6 transition-colors hover:border-[var(--line-strong)]">
+          <BentoCardSlot isCompact={isCompact} delay={0} y={20}>
+            <SpotlightCard className="grid sm:block w-full flex-1 min-h-[340px] sm:flex-none sm:min-h-0 sm:aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-5 sm:p-6 transition-colors hover:border-[var(--line-strong)]">
             <div className="flex h-full w-full items-center justify-center">
               <TiltGlareCard maxTilt={3.2} className="w-[76%] sm:w-[74%] aspect-square rounded-[20px]">
                 <div className="relative h-full w-full rounded-[20px] bg-[#57c1ff] shadow-[0_10px_24px_rgba(0,153,255,0.16)] overflow-visible">
@@ -465,7 +510,7 @@ export function AboutBentoGrid() {
               <PixelSkyStamp />
 
               {/* Tilted warm sticky note overlapping bottom-left shoulder without covering face or clipping */}
-              <div className="absolute -bottom-4 -left-4 sm:-bottom-5 sm:-left-5 z-20 w-[58%] sm:w-[56%] max-w-[162px] -rotate-[4deg] rounded-[4px] bg-[#fef1b3] px-2.5 py-2 sm:px-3 sm:py-2 shadow-[0_8px_20px_rgba(11,13,16,0.12)] border border-[#ead98a]/70">
+              <div className="absolute -bottom-3 -left-3 sm:-bottom-5 sm:-left-5 z-20 w-[62%] sm:w-[56%] max-w-[156px] sm:max-w-[162px] -rotate-[4deg] rounded-[4px] bg-[#fef1b3] px-2.5 py-2 sm:px-3 sm:py-2 shadow-[0_8px_20px_rgba(11,13,16,0.12)] border border-[#ead98a]/70">
                 <p className="font-display italic font-medium text-[13px] sm:text-[14px] leading-[1.2] text-[#2b2412]">
                   {pick({
                     en: 'Communities, websites & a little content. Ship it ;)',
@@ -477,18 +522,18 @@ export function AboutBentoGrid() {
               </TiltGlareCard>
             </div>
           </SpotlightCard>
-          </FadeContent>
+          </BentoCardSlot>
 
           {/* Card 2: Auto-switching 3-Certificate Deck (NASA, Krenova ETAPE, LKS Juara 1) */}
-          <FadeContent delay={0.07} y={20}>
+          <BentoCardSlot isCompact={isCompact} delay={0.07} y={20}>
             <CertificateDeckCard
               certificates={FEATURED_CERTIFICATES}
               onInspect={setLightbox}
             />
-          </FadeContent>
+          </BentoCardSlot>
 
           {/* Card 3: Community & Stage Deck */}
-          <FadeContent delay={0.14} y={20}>
+          <BentoCardSlot isCompact={isCompact} delay={0.14} y={20}>
             <PhotoDeckCard
               photos={[
                 {
@@ -519,31 +564,31 @@ export function AboutBentoGrid() {
               }}
               onInspect={setLightbox}
             />
-          </FadeContent>
+          </BentoCardSlot>
 
           {/* Card 4: Live Purwokerto Map + WIB Clock */}
-          <FadeContent delay={0} y={22}>
+          <BentoCardSlot isCompact={isCompact} delay={0} y={22}>
             <PurwokertoMapCard />
-          </FadeContent>
+          </BentoCardSlot>
 
           {/* Card 5: Impact "By the Numbers" */}
-          <FadeContent delay={0.07} y={22}>
+          <BentoCardSlot isCompact={isCompact} delay={0.07} y={22}>
             <ImpactNumbersCard />
-          </FadeContent>
+          </BentoCardSlot>
 
-          {/* Card 6: Pocket Kingdom — Mini Interactive 4-Color Azure Pixel Toy */}
-          <FadeContent delay={0.14} y={22}>
+          {/* Card 6: Pocket Kingdom (Mini Interactive 4-Color Azure Pixel Toy) */}
+          <BentoCardSlot isCompact={isCompact} delay={0.14} y={22}>
             <PocketKingdomCard />
-          </FadeContent>
+          </BentoCardSlot>
 
           {/* Card 7: On Repeat / Interactive Mini Vinyl Player */}
-          <FadeContent delay={0} y={22}>
+          <BentoCardSlot isCompact={isCompact} delay={0} y={22}>
             <MiniVinylPlayerCard />
-          </FadeContent>
+          </BentoCardSlot>
 
           {/* Card 8: Knight Helmet Brand Mark Story */}
-          <FadeContent delay={0.07} y={22}>
-            <SpotlightCard className="aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-5 sm:p-6 transition-colors hover:border-[var(--line-strong)]">
+          <BentoCardSlot isCompact={isCompact} delay={0.07} y={22}>
+            <SpotlightCard className="grid sm:block w-full flex-1 min-h-[340px] sm:flex-none sm:min-h-0 sm:aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-5 sm:p-6 transition-colors hover:border-[var(--line-strong)]">
               <button
                 type="button"
                 onPointerEnter={(e) => {
@@ -557,15 +602,15 @@ export function AboutBentoGrid() {
                   en: 'Toggle knight helmet mark pose',
                   id: 'Ubah arah logo helm ksatria',
                 })}
-                className="flex h-full w-full flex-col items-center justify-between touch-manipulation select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] rounded-[18px]"
+                className="flex h-full w-full flex-col items-center justify-between gap-2 touch-manipulation select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] rounded-[18px]"
               >
                 <div className="flex-1 flex items-center justify-center">
-                  <div className="text-[#0099ff]">
+                  <div className="text-[#0099ff] scale-90 sm:scale-100">
                     <SatriaKnightMark size={118} lookForward={helmetHovered} />
                   </div>
                 </div>
 
-                <p className="text-center text-xs text-[var(--ink-faint)]">
+                <p className="px-2 text-center text-xs leading-snug text-balance text-[var(--ink-faint)]">
                   {pick({
                     en: 'Knight mark, straight from my name: Satria. lol',
                     id: 'Logo ksatria, dari namaku: Satria. wkwk',
@@ -573,11 +618,11 @@ export function AboutBentoGrid() {
                 </p>
               </button>
             </SpotlightCard>
-          </FadeContent>
+          </BentoCardSlot>
 
           {/* Card 9: Quick Snapshot / Currently Card */}
-          <FadeContent delay={0.14} y={22}>
-            <SpotlightCard className="aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-4 sm:p-5 lg:p-6 transition-colors hover:border-[var(--line-strong)]">
+          <BentoCardSlot isCompact={isCompact} delay={0.14} y={22}>
+            <SpotlightCard className="grid sm:block w-full flex-1 min-h-[340px] sm:flex-none sm:min-h-0 sm:aspect-square rounded-[24px] border border-[var(--line-faded)] bg-[#f6f8fb] p-4 sm:p-5 lg:p-6 transition-colors hover:border-[var(--line-strong)]">
             <div className="flex h-full w-full flex-col items-center justify-center">
             <div className="w-full h-full rounded-[18px] bg-white border border-[var(--line-faded)] shadow-[0_8px_24px_rgba(11,13,16,0.05)] overflow-hidden flex flex-col justify-between">
               {/* Mini 4-color Azure pixel horizon bar */}
@@ -597,13 +642,13 @@ export function AboutBentoGrid() {
                 </svg>
               </div>
 
-              <div className="p-4 sm:p-3.5 md:p-4 lg:p-5 flex-1 flex flex-col justify-between min-h-0">
+              <div className="p-3.5 sm:p-4 lg:p-5 flex-1 flex flex-col justify-between min-h-0">
                 <div>
                   <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#0077d4]">
                     <span className="h-1.5 w-1.5 rounded-full bg-[#0099ff]" aria-hidden="true" />
                     {pick({ en: 'Right now', id: 'Saat ini' })}
                   </span>
-                  <dl className="mt-2.5 space-y-2 sm:space-y-2.5 text-xs">
+                  <dl className="mt-2 space-y-1.5 sm:mt-2.5 sm:space-y-2.5 text-xs">
                     <div>
                       <dt className="text-[var(--ink-faint)]">
                         {pick({ en: 'Studying', id: 'Kuliah' })}
@@ -652,7 +697,7 @@ export function AboutBentoGrid() {
             </div>
             </div>
           </SpotlightCard>
-          </FadeContent>
+          </BentoCardSlot>
         </div>
       </section>
 

@@ -70,7 +70,11 @@ export function SkillsToolkitSection() {
     : groups;
 
   return (
-    <section className="mt-14 sm:mt-20" aria-labelledby="skills-toolkit-heading">
+    <section
+      id="skills-toolkit"
+      className="mt-14 sm:mt-20 scroll-mt-24"
+      aria-labelledby="skills-toolkit-heading"
+    >
       {/* Header + Interactive Category Filter Pills */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5 sm:mb-6">
         <h2

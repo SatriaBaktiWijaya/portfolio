@@ -6,6 +6,7 @@ import {
   BEYOND_LINKS,
   BEYOND_PHOTOS,
   type BeyondLinkItem,
+  type BeyondPhotoSlot,
 } from '@/data/beyondWork';
 import { emitSnowBurst } from '@/data/pixelWorld';
 import { DITHER, fillBayerRect, readSkyPalette } from './pixelSkyEngine';
@@ -17,6 +18,149 @@ import { FadeContent } from '@/components/reactbits/FadeContent';
 const CARD_COUNT = BEYOND_PHOTOS.length;
 const IDLE_SPEED = 0.11; // rad/s (~57s per full orbit)
 const TWO_PI = Math.PI * 2;
+const MOBILE_TOP_PHOTOS = BEYOND_PHOTOS.slice(0, 5);
+const MOBILE_BOTTOM_PHOTOS = BEYOND_PHOTOS.slice(5, 10);
+
+const RIBBON_STYLES = `
+@keyframes beyond-ribbon-left {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+@keyframes beyond-ribbon-right {
+  0% { transform: translate3d(-50%, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+.beyond-ribbon-track-left {
+  animation: beyond-ribbon-left 32s linear infinite;
+  will-change: transform;
+}
+.beyond-ribbon-track-right {
+  animation: beyond-ribbon-right 36s linear infinite;
+  will-change: transform;
+}
+.beyond-ribbon-wrap:active .beyond-ribbon-track-left,
+.beyond-ribbon-wrap:active .beyond-ribbon-track-right {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .beyond-ribbon-track-left,
+  .beyond-ribbon-track-right {
+    animation: none;
+  }
+}
+`;
+
+function PhotoFrostLip() {
+  return (
+    <svg
+      viewBox="0 0 36 6"
+      preserveAspectRatio="none"
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-[14px] w-full"
+    >
+      <path
+        d="M0 3h3v1h4v-1h5v1h6v-2h4v1h5v-1h4v1h5v3H0z"
+        fill="var(--sky-pale)"
+        fillOpacity={0.78}
+      />
+      <path
+        d="M0 4h4v1h3v-1h6v1h5v-1h6v1h5v-1h7v2H0z"
+        fill="#ffffff"
+        fillOpacity={0.94}
+      />
+      <rect x="6" y="4" width="2" height="1" fill="var(--sky-mid)" fillOpacity={0.45} />
+      <rect x="15" y="3" width="2" height="1" fill="var(--sky-mid)" fillOpacity={0.4} />
+      <rect x="27" y="4" width="2" height="1" fill="var(--sky-mid)" fillOpacity={0.45} />
+    </svg>
+  );
+}
+
+function MobilePhotoRibbon({
+  photos,
+  startIndex,
+  direction,
+  cardSizeClass,
+  onSelect,
+}: {
+  photos: BeyondPhotoSlot[];
+  startIndex: number;
+  direction: 'left' | 'right';
+  cardSizeClass: string;
+  onSelect: (index: number, el: HTMLButtonElement) => void;
+}) {
+  const { pick } = useLang();
+  const trackClass =
+    direction === 'left' ? 'beyond-ribbon-track-left' : 'beyond-ribbon-track-right';
+
+  const renderGroup = (isClone: boolean) => (
+    <div
+      aria-hidden={isClone || undefined}
+      className="flex shrink-0 items-center gap-3 pr-3"
+    >
+      {photos.map((slot, localIdx) => {
+        const origIdx = startIndex + localIdx;
+        const tiltClass = localIdx % 2 === 0 ? '-rotate-[1.5deg]' : 'rotate-[1.5deg]';
+        return (
+          <button
+            key={`${slot.id}-${isClone ? 'dup' : 'src'}`}
+            type="button"
+            tabIndex={isClone ? -1 : undefined}
+            data-snow-card="true"
+            onClick={(e) => onSelect(origIdx, e.currentTarget)}
+            aria-label={isClone ? undefined : `${slot.tag}: ${pick(slot.caption)}`}
+            className={`relative shrink-0 overflow-hidden rounded-[18px] border border-black/10 text-left shadow-[0_8px_18px_rgba(11,13,16,0.1)] touch-manipulation select-none active:scale-[0.97] transition-transform duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sky-deep)] ${cardSizeClass} ${tiltClass}`}
+            style={{ background: slot.tint }}
+          >
+            {slot.src ? (
+              <>
+                <img
+                  src={slot.src}
+                  alt={isClone ? '' : slot.tag}
+                  draggable={false}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover pointer-events-none"
+                />
+                {slot.video && (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute bottom-3.5 right-2 z-10 inline-flex h-6 w-6 items-center justify-center rounded-full bg-black/72 text-white border border-white/20"
+                  >
+                    <Play className="h-2.5 w-2.5 fill-current translate-x-[0.5px]" />
+                  </span>
+                )}
+                <PhotoFrostLip />
+              </>
+            ) : (
+              <div className="relative flex h-full w-full flex-col justify-between p-2.5 pointer-events-none">
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-2 rounded-[12px] border border-dashed border-black/10"
+                />
+                <span className="relative z-10 text-[10px] text-[var(--ink-faint)] tabular-nums">
+                  {slot.label}
+                </span>
+                <span className="relative z-10 inline-flex w-fit rounded-full bg-white/85 px-2 py-0.5 text-[10px] text-[var(--ink-muted)]">
+                  {slot.tag}
+                </span>
+              </div>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  return (
+    <div className="beyond-ribbon-wrap md:hidden relative z-10 w-full overflow-hidden py-2.5 select-none">
+      <div className={`flex w-max ${trackClass}`}>
+        {renderGroup(false)}
+        {renderGroup(true)}
+      </div>
+    </div>
+  );
+}
 
 function BrandGlyph({ id }: { id: BeyondLinkItem['id'] }) {
   switch (id) {
@@ -207,7 +351,7 @@ export function BeyondWorkSection() {
     return () => window.removeEventListener('keydown', onKey);
   }, [selectedIdx]);
 
-  // 60fps imperative 3D elliptical orbit engine (pauses automatically offscreen)
+  // 60fps imperative 3D elliptical orbit engine (desktop md+ only; pauses automatically offscreen & on mobile)
   useEffect(() => {
     const section = sectionRef.current;
     const stage = stageRef.current;
@@ -217,20 +361,14 @@ export function BeyondWorkSection() {
     let rafId = 0;
     let lastTs = 0;
 
-    let stageW = stage.clientWidth || 1000;
-    let stageH = stage.clientHeight || 720;
+    let stageW = stage.clientWidth;
+    let stageH = stage.clientHeight;
 
     const syncCardSizes = () => {
-      stageW = stage.clientWidth || 1000;
-      stageH = stage.clientHeight || 720;
-      const isDesktop = stageW >= 768;
-      const baseCardScale = isDesktop
-        ? stageW < 1024
-          ? 0.82
-          : 1
-        : stageW < 420
-          ? 0.54
-          : 0.6;
+      stageW = stage.clientWidth;
+      stageH = stage.clientHeight;
+      if (stageW < 768 || stageH === 0) return;
+      const baseCardScale = stageW < 1024 ? 0.82 : 1;
       for (let i = 0; i < CARD_COUNT; i++) {
         const el = cardRefs.current[i];
         if (!el) continue;
@@ -243,14 +381,14 @@ export function BeyondWorkSection() {
     const layoutFrame = (dt: number) => {
       const w = stageW;
       const h = stageH;
-      const isDesktop = w >= 768;
+      if (w < 768 || h === 0) return;
 
-      // Orbit geometry: surrounds centered copy on desktop; compact horizontal 3D ring on mobile
+      // Desktop 3D orbit geometry surrounding centered copy
       const cx = w / 2;
-      const cy = isDesktop ? h * 0.5 : h * 0.49;
-      const rx = isDesktop ? Math.min(w * 0.41, 495) : w * 0.36;
-      const ry = isDesktop ? h * 0.3 : h * 0.2;
-      const baseCardScale = isDesktop ? (w < 1024 ? 0.82 : 1) : w < 420 ? 0.54 : 0.6;
+      const cy = h * 0.5;
+      const rx = Math.min(w * 0.41, 495);
+      const ry = h * 0.3;
+      const baseCardScale = w < 1024 ? 0.82 : 1;
 
       // Update orbit angle (drag -> target glide -> smooth momentum -> calm idle drift)
       if (!dragRef.current.active) {
@@ -294,7 +432,7 @@ export function BeyondWorkSection() {
       tilt.y += (tilt.ty - tilt.y) * tiltLerp;
 
       const baseAngle = angleRef.current;
-      const clearHalfW = isDesktop ? Math.min(230, w * 0.22) : Math.min(148, w * 0.34);
+      const clearHalfW = Math.min(230, w * 0.22);
 
       for (let i = 0; i < CARD_COUNT; i++) {
         const el = cardRefs.current[i];
@@ -375,7 +513,7 @@ export function BeyondWorkSection() {
 
     const tick = (ts: number) => {
       rafId = 0;
-      if (!inViewRef.current) return;
+      if (!inViewRef.current || stageW < 768 || stageH === 0) return;
       const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
       lastTs = ts;
       layoutFrame(dt);
@@ -383,15 +521,17 @@ export function BeyondWorkSection() {
     };
 
     const startLoop = () => {
-      if (!rafId && inViewRef.current) {
+      if (!rafId && inViewRef.current && stageW >= 768 && stageH > 0) {
         lastTs = 0;
         rafId = requestAnimationFrame(tick);
       }
     };
 
-    // Paint initial static frame immediately
+    // Paint initial static frame immediately on desktop
     syncCardSizes();
-    layoutFrame(0);
+    if (stageW >= 768 && stageH > 0) {
+      layoutFrame(0);
+    }
 
     const io = new IntersectionObserver(
       (entries) => {
@@ -410,7 +550,13 @@ export function BeyondWorkSection() {
 
     const ro = new ResizeObserver(() => {
       syncCardSizes();
-      layoutFrame(0);
+      if (stageW >= 768 && stageH > 0) {
+        layoutFrame(0);
+        startLoop();
+      } else if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
     });
     ro.observe(stage);
 
@@ -528,6 +674,17 @@ export function BeyondWorkSection() {
     }
   };
 
+  const handleMobileRibbonSelect = (index: number, el: HTMLButtonElement) => {
+    const r = el.getBoundingClientRect();
+    emitSnowBurst({
+      clientX: r.left + r.width / 2,
+      clientY: r.bottom - 2,
+      width: r.width,
+      count: 14,
+    });
+    setSelectedIdx(index);
+  };
+
   const selectedSlot = selectedIdx !== null ? BEYOND_PHOTOS[selectedIdx] : null;
 
   return (
@@ -538,11 +695,23 @@ export function BeyondWorkSection() {
       aria-label={pick({ en: 'Beyond work', id: 'Di luar proyek' })}
       className="relative w-full bg-transparent pt-2 sm:pt-3 pb-0"
     >
+      {/* Scoped keyframes for mobile counter-drifting floating photo ribbons */}
+      <style>{RIBBON_STYLES}</style>
+
       {/* Continuous full-height Bayer pixel sky fading seamlessly down into ForestHorizonTransition */}
       <BeyondMistTransition />
 
+      {/* Mobile Top Counter-Drifting Floating Photo Ribbon (above centered copy) */}
+      <MobilePhotoRibbon
+        photos={MOBILE_TOP_PHOTOS}
+        startIndex={0}
+        direction="left"
+        cardSizeClass="w-[132px] h-[96px]"
+        onSelect={handleMobileRibbonSelect}
+      />
+
       <div className="relative z-10 mx-auto w-full max-w-[1320px] px-4 sm:px-8">
-        <div className="relative flex flex-col items-center md:justify-center md:min-h-[600px] lg:min-h-[650px]">
+        <div className="relative flex flex-col items-center py-3 md:py-0 md:justify-center md:min-h-[600px] lg:min-h-[650px]">
         {/* Centered Editorial Copy + Inline Brand-Badge Hyperlinks (z-15: back cards pass behind, front cards sweep ahead & part on CTA hover) */}
         <div className="pointer-events-none relative z-[15] mx-auto max-w-[500px] text-center px-2 sm:px-4 py-3">
           {/* Organic pure-white radial clear-zone guaranteeing effortless text readability over orbiting back cards & sky mist */}
@@ -624,7 +793,7 @@ export function BeyondWorkSection() {
           </div>
         </div>
 
-        {/* Interactive 3D Orbiting Stage (full surround on desktop; compact swipeable 3D ring below copy on mobile) */}
+        {/* Interactive 3D Orbiting Stage (desktop md+ full surround; mobile uses dual-track ribbons) */}
         <div
           ref={stageRef}
           onPointerDown={handleStagePointerDown}
@@ -632,7 +801,7 @@ export function BeyondWorkSection() {
           onPointerUp={handleStagePointerUp}
           onPointerCancel={handleStagePointerUp}
           onPointerLeave={handleStagePointerLeave}
-          className={`relative mt-5 mb-2 h-[256px] sm:h-[276px] w-full md:mt-0 md:mb-0 md:h-auto md:absolute md:inset-0 select-none touch-pan-y ${
+          className={`hidden md:block md:absolute md:inset-0 select-none touch-pan-y ${
             dragging ? 'cursor-grabbing' : 'cursor-grab'
           }`}
         >
@@ -669,6 +838,7 @@ export function BeyondWorkSection() {
                     alt={slot.tag}
                     draggable={false}
                     loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-cover pointer-events-none"
                   />
                   {slot.video && (
@@ -679,28 +849,7 @@ export function BeyondWorkSection() {
                       <Play className="h-3 w-3 fill-current translate-x-[0.5px]" />
                     </span>
                   )}
-                  {/* Crisp pixel frost/snow bank & tiny icicles clinging to bottom edge */}
-                  <svg
-                    viewBox="0 0 36 6"
-                    preserveAspectRatio="none"
-                    shapeRendering="crispEdges"
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-[14px] w-full"
-                  >
-                    <path
-                      d="M0 3h3v1h4v-1h5v1h6v-2h4v1h5v-1h4v1h5v3H0z"
-                      fill="var(--sky-pale)"
-                      fillOpacity={0.78}
-                    />
-                    <path
-                      d="M0 4h4v1h3v-1h6v1h5v-1h6v1h5v-1h7v2H0z"
-                      fill="#ffffff"
-                      fillOpacity={0.94}
-                    />
-                    <rect x="6" y="4" width="2" height="1" fill="var(--sky-mid)" fillOpacity={0.45} />
-                    <rect x="15" y="3" width="2" height="1" fill="var(--sky-mid)" fillOpacity={0.4} />
-                    <rect x="27" y="4" width="2" height="1" fill="var(--sky-mid)" fillOpacity={0.45} />
-                  </svg>
+                  <PhotoFrostLip />
                 </>
               ) : (
                 <div className="relative flex h-full w-full flex-col justify-between p-3 sm:p-4 pointer-events-none">
@@ -720,6 +869,17 @@ export function BeyondWorkSection() {
           ))}
         </div>
         </div>
+      </div>
+
+      {/* Mobile Bottom Counter-Drifting Floating Photo Ribbon (below CTA, gliding above ForestHorizonTransition) */}
+      <div className="md:hidden pt-1 pb-2">
+        <MobilePhotoRibbon
+          photos={MOBILE_BOTTOM_PHOTOS}
+          startIndex={5}
+          direction="right"
+          cardSizeClass="w-[148px] h-[108px]"
+          onSelect={handleMobileRibbonSelect}
+        />
       </div>
 
       {/* Focused Card Preview Lightbox (click any foreground card) */}

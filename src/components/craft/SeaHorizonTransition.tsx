@@ -5,6 +5,7 @@ import {
   drawDitheredCloudBank,
   drawTopSkyOpening,
   fillBayerRect,
+  getHorizonWorldScale,
   readSkyPalette,
   snap,
   UNIT,
@@ -283,9 +284,14 @@ export function SeaHorizonTransition() {
   const size = useContainerSize(rootRef);
   const inkRevision = useInkRevision();
 
+  const worldScale = getHorizonWorldScale(
+    size.w || (typeof window !== 'undefined' ? window.innerWidth : 1024),
+  );
+  const cssBleedY = Math.round(BLEED_Y * worldScale);
+
   useDescendingParallax(rootRef, [
-    { ref: farWrapRef, speed: 72 },
-    { ref: midWrapRef, speed: 36 },
+    { ref: farWrapRef, speed: 72 * worldScale },
+    { ref: midWrapRef, speed: 36 * worldScale },
   ]);
 
   useEffect(() => {
@@ -300,30 +306,32 @@ export function SeaHorizonTransition() {
     if (!farCtx || !midCtx || !foreCtx) return;
 
     const pal = readSkyPalette();
-    const vw = size.w;
-    const vh = size.h;
-    const bleedH = vh + BLEED_Y * 2;
+    const scale = getHorizonWorldScale(size.w);
+    const logicalW = Math.max(1, Math.round(size.w / scale));
+    const logicalH = Math.max(1, Math.round(size.h / scale));
+    const bleedH = logicalH + BLEED_Y * 2;
 
-    farCanvas.width = vw;
+    farCanvas.width = logicalW;
     farCanvas.height = bleedH;
-    midCanvas.width = vw;
+    midCanvas.width = logicalW;
     midCanvas.height = bleedH;
-    foreCanvas.width = vw;
-    foreCanvas.height = vh;
+    foreCanvas.width = logicalW;
+    foreCanvas.height = logicalH;
 
     farCtx.imageSmoothingEnabled = false;
     midCtx.imageSmoothingEnabled = false;
     foreCtx.imageSmoothingEnabled = false;
 
-    const ox = snap((vw - WORLD_W) / 2, UNIT);
-    const oyFore = snap(vh - WORLD_H, UNIT);
+    const ox = snap((logicalW - WORLD_W) / 2, UNIT);
+    const oyFore = snap(logicalH - WORLD_H, UNIT);
     const oyBleed = oyFore + BLEED_Y;
     const center = ox + WORLD_W / 2;
+    const isCompactWorld = logicalW < 920;
 
     // ------------------------------------------------------------------------
-    // LAYER 1 — Far Sea Sky + Distant Islets + Drifting Sky Wisps
+    // LAYER 1: Far Sea Sky + Distant Islets + Drifting Sky Wisps
     // ------------------------------------------------------------------------
-    drawTopSkyOpening(farCtx, vw, bleedH, ox, oyBleed, pal, 240);
+    drawTopSkyOpening(farCtx, logicalW, bleedH, ox, oyBleed, pal, 240);
 
     // Distant faint sea islets sitting on the horizon line
     const horizonY = snap(oyBleed + 246, UNIT);
@@ -344,40 +352,56 @@ export function SeaHorizonTransition() {
         );
       }
     };
-    drawFarIslet(center - 540, 144, 30);
-    drawFarIslet(center + 490, 168, 36);
+    drawFarIslet(center - (isCompactWorld ? 270 : 540), 144, 30);
+    drawFarIslet(center + (isCompactWorld ? 265 : 490), 168, 36);
 
     // ------------------------------------------------------------------------
-    // LAYER 2 — Mid-ground Sea Bands + Pixel Lighthouse + Pier + Mini Knight Sailboat
+    // LAYER 2: Mid-ground Sea Bands + Pixel Lighthouse + Pier + Mini Knight Sailboat
     // ------------------------------------------------------------------------
-    midCtx.clearRect(0, 0, vw, bleedH);
+    midCtx.clearRect(0, 0, logicalW, bleedH);
 
     // Ordered Bayer layered sea depth bands from horizon down
     midCtx.fillStyle = pal.pale;
-    midCtx.fillRect(0, horizonY, vw, UNIT * 3);
-    fillBayerRect(midCtx, 0, horizonY + UNIT * 3, vw, UNIT * 5, pal.pale, pal.mid, 0.5, DITHER);
+    midCtx.fillRect(0, horizonY, logicalW, UNIT * 3);
+    fillBayerRect(midCtx, 0, horizonY + UNIT * 3, logicalW, UNIT * 5, pal.pale, pal.mid, 0.5, DITHER);
     midCtx.fillStyle = pal.mid;
-    midCtx.fillRect(0, horizonY + UNIT * 8, vw, UNIT * 7);
-    fillBayerRect(midCtx, 0, horizonY + UNIT * 15, vw, bleedH - (horizonY + UNIT * 15), pal.mid, pal.deep, 0.5, DITHER);
+    midCtx.fillRect(0, horizonY + UNIT * 8, logicalW, UNIT * 7);
+    fillBayerRect(
+      midCtx,
+      0,
+      horizonY + UNIT * 15,
+      logicalW,
+      bleedH - (horizonY + UNIT * 15),
+      pal.mid,
+      pal.deep,
+      0.5,
+      DITHER,
+    );
 
     // Static sea shimmer glints, beacon beam & bobbing sailboat moved to animated midAnimCanvas
 
     // Lighthouse (framed cleanly left-of-center so visible on mobile, tablet & desktop)
     drawPixelLighthouse(midCtx, center - 156, horizonY + UNIT * 2, pal);
 
-    // Wooden Pier (framed right-of-center)
-    drawPixelPier(midCtx, center + 168, horizonY + UNIT * 4, 240, pal);
+    // Wooden Pier (framed right-of-center, pulled closer on narrow logical viewports)
+    drawPixelPier(
+      midCtx,
+      center + (isCompactWorld ? 148 : 168),
+      horizonY + UNIT * 4,
+      isCompactWorld ? 228 : 240,
+      pal,
+    );
 
     // ------------------------------------------------------------------------
-    // LAYER 3 — Foreground White Bayer Sea-Foam Bank (Seamless Merge to Footer)
+    // LAYER 3: Foreground White Bayer Sea-Foam Bank (Seamless Merge to Footer)
     // ------------------------------------------------------------------------
-    foreCtx.clearRect(0, 0, vw, vh);
+    foreCtx.clearRect(0, 0, logicalW, logicalH);
     drawDitheredCloudBank(
       foreCtx,
       ox,
       oyFore,
-      vw,
-      vh,
+      logicalW,
+      logicalH,
       SEA_FOAM_BANKS,
       pal.bgPage,
       pal.pale,
@@ -396,19 +420,20 @@ export function SeaHorizonTransition() {
     const midCtx = midAnimCanvas.getContext('2d');
     if (!farCtx || !midCtx) return;
 
-    const vw = size.w;
-    const vh = size.h;
-    const bleedH = vh + BLEED_Y * 2;
-    farAnimCanvas.width = vw;
+    const scale = getHorizonWorldScale(size.w);
+    const logicalW = Math.max(1, Math.round(size.w / scale));
+    const logicalH = Math.max(1, Math.round(size.h / scale));
+    const bleedH = logicalH + BLEED_Y * 2;
+    farAnimCanvas.width = logicalW;
     farAnimCanvas.height = bleedH;
-    midAnimCanvas.width = vw;
+    midAnimCanvas.width = logicalW;
     midAnimCanvas.height = bleedH;
     farCtx.imageSmoothingEnabled = false;
     midCtx.imageSmoothingEnabled = false;
 
     const pal = readSkyPalette();
-    const ox = snap((vw - WORLD_W) / 2, UNIT);
-    const oyFore = snap(vh - WORLD_H, UNIT);
+    const ox = snap((logicalW - WORLD_W) / 2, UNIT);
+    const oyFore = snap(logicalH - WORLD_H, UNIT);
     const oyBleed = oyFore + BLEED_Y;
     const center = ox + WORLD_W / 2;
     const horizonY = snap(oyBleed + 246, UNIT);
@@ -420,8 +445,8 @@ export function SeaHorizonTransition() {
     let lastTick = 0;
 
     const drawFrame = (tSec: number) => {
-      farCtx.clearRect(0, 0, vw, bleedH);
-      midCtx.clearRect(0, 0, vw, bleedH);
+      farCtx.clearRect(0, 0, logicalW, bleedH);
+      midCtx.clearRect(0, 0, logicalW, bleedH);
 
       // 1. Calm drifting sky cloud wisps above horizon
       const drift1 = reduced ? 0 : Math.sin(tSec * 0.25) * 26;
@@ -452,9 +477,9 @@ export function SeaHorizonTransition() {
       // 2. Tiny gliding pixel seagulls over the open sea
       for (let i = 0; i < SEA_GULLS.length; i++) {
         const g = SEA_GULLS[i];
-        const span = vw + 120;
+        const span = logicalW + 120;
         const gx = reduced
-          ? vw * (0.28 + i * 0.24)
+          ? logicalW * (0.28 + i * 0.24)
           : ((g.offset * span + tSec * g.speed) % span) - 60;
         const gy = oyBleed + g.y + (reduced ? 0 : Math.sin(tSec * 0.9 + g.phase) * 4);
         const wingsUp = reduced ? i % 2 === 0 : Math.floor((tSec * 2.2 + g.phase) % 2) === 0;
@@ -536,11 +561,12 @@ export function SeaHorizonTransition() {
     <div
       ref={rootRef}
       aria-hidden="true"
-      className="pointer-events-none relative z-0 w-full overflow-hidden select-none bg-[var(--bg-page)] h-[300px] sm:h-[360px] lg:h-[420px]"
+      className="pointer-events-none relative z-0 w-full overflow-hidden select-none bg-[var(--bg-page)] h-[235px] sm:h-[340px] lg:h-[420px]"
     >
       <div
         ref={farWrapRef}
-        className="pointer-events-none absolute inset-x-0 -top-[96px] -bottom-[96px]"
+        style={{ top: -cssBleedY, bottom: -cssBleedY }}
+        className="pointer-events-none absolute inset-x-0"
       >
         <canvas
           ref={farCanvasRef}
@@ -556,7 +582,8 @@ export function SeaHorizonTransition() {
 
       <div
         ref={midWrapRef}
-        className="pointer-events-none absolute inset-x-0 -top-[96px] -bottom-[96px]"
+        style={{ top: -cssBleedY, bottom: -cssBleedY }}
+        className="pointer-events-none absolute inset-x-0"
       >
         <canvas
           ref={midCanvasRef}
