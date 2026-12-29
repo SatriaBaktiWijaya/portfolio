@@ -50,8 +50,13 @@ export function Navbar() {
     }
 
     let idleTimer = 0;
+    let lastScrollY = window.scrollY;
+    const isCompactTouch = () =>
+      window.matchMedia('(max-width: 767px), (hover: none)').matches;
+
     const cancelFold = (cooldownMs = 0) => {
       window.clearTimeout(idleTimer);
+      lastScrollY = window.scrollY;
       setIsScrolling(false);
       if (cooldownMs > 0) {
         suppressFoldUntilRef.current = Math.max(
@@ -68,6 +73,7 @@ export function Navbar() {
 
     const onPageMounted = () => {
       suppressFoldRef.current = false;
+      lastScrollY = window.scrollY;
       cancelFold(320);
     };
 
@@ -86,14 +92,53 @@ export function Navbar() {
     };
 
     const onScroll = () => {
+      const y = window.scrollY;
+      const delta = y - lastScrollY;
+      lastScrollY = y;
+
       if (suppressFoldRef.current || performance.now() < suppressFoldUntilRef.current) {
         return;
       }
-      if (window.scrollY > 40) {
-        setIsScrolling((prev) => (prev ? prev : true));
-      } else {
+
+      if (y <= 40) {
+        window.clearTimeout(idleTimer);
         setIsScrolling(false);
+        return;
       }
+
+      if (isCompactTouch()) {
+        if (Math.abs(delta) > 8) {
+          setLeftHovered(false);
+        }
+
+        if (delta < -18) {
+          window.clearTimeout(idleTimer);
+          setIsScrolling(false);
+          return;
+        }
+
+        if (delta > 3) {
+          setIsScrolling((prev) => (prev ? prev : true));
+          window.clearTimeout(idleTimer);
+          idleTimer = window.setTimeout(() => {
+            setIsScrolling(false);
+          }, 1350);
+          return;
+        }
+
+        setIsScrolling((prev) => {
+          if (prev) {
+            window.clearTimeout(idleTimer);
+            idleTimer = window.setTimeout(() => {
+              setIsScrolling(false);
+            }, 1350);
+          }
+          return prev;
+        });
+        return;
+      }
+
+      setIsScrolling((prev) => (prev ? prev : true));
       window.clearTimeout(idleTimer);
       idleTimer = window.setTimeout(() => {
         setIsScrolling(false);
